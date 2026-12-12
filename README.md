@@ -88,7 +88,7 @@ With a paid account you can install the full iPhone app, including the widget, S
 | iPhone | Xcode 26 | `ios/ezcall.xcodeproj` · [guide](ios/README.md) |
 | Push server | Node.js | [`services/push`](services/push) |
 
-To publish a release, set the same version in `android/app`, `android/receiver` and the iOS project, then push a tag such as `v1.0.1`. [`release.yml`](.github/workflows/release.yml) builds everything, signs the APKs with the `BATSIGN_ANDROID_SIGNING_PASSPHRASE` secret and publishes the release. Never change that secret: Android refuses updates signed with a different key.
+To publish a release, set the same new version in `android/app`, `android/receiver` and the iOS project and merge it into `main`. [`release.yml`](.github/workflows/release.yml) then creates the `v<version>` tag, builds everything, signs the APKs with the `BATSIGN_ANDROID_SIGNING_PASSPHRASE` secret and publishes the release. Never change that secret: Android refuses updates signed with a different key.
 
 ## Credits and license
 
