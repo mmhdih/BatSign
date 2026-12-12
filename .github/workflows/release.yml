@@ -240,21 +240,21 @@ jobs:
           ### دانلود
           | دستگاه | فایل |
           |---|---|
-          | گوشی اندرویدی که سیم‌کارت دارد | [$SENDER]($base/$SENDER) |
-          | گوشی اندرویدی دوم (گیرنده) | [$RECEIVER]($base/$RECEIVER) |
+          | گوشیِ سیم‌کارت‌دار (اندروید) | [$SENDER]($base/$SENDER) |
+          | گوشی دوم، اندروید (گیرنده) | [$RECEIVER]($base/$RECEIVER) |
           | آیفون (نصب رایگان با Sideloadly، AltStore یا SideStore) | [$IPA]($base/$IPA) |
 
           - اگر گوشی دوم آیفون است، Receiver اندروید لازم نیست.
           - اگر نسخهٔ اصلی EZcall نصب است، اول آن را حذف کنید؛ امضای Bat Sign فرق دارد.
           - نسخهٔ آیفون را باید هر ۷ روز دوباره امضا کنید. ویجت، پرکردن خودکار کد پیامکی، Siri و بیدارشدن با Push در نسخهٔ رایگان نیست.
-          - راهنمای کامل نصب و جفت‌کردن: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.fa.md)
+          - راهنمای کامل نصب و جفت‌کردن: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.md)
 
           ### Download
           - **Sender** (Android phone with the SIM): [$SENDER]($base/$SENDER)
           - **Receiver** (second Android phone): [$RECEIVER]($base/$RECEIVER)
           - **iPhone** (free sideload, re-sign every 7 days): [$IPA]($base/$IPA)
 
-          Full install and pairing guide: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.md)
+          Full install and pairing guide: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.en.md)
 
           ### Verify
           - Android signing certificate SHA-256: \`$FINGERPRINT\`
