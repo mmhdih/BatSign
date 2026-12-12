@@ -1,3 +1,16 @@
+# Bat Sign
+
+<img src="docs/assets/batsign-icon.svg" width="120" alt="Bat Sign logo: a signal beam in the night sky carrying a winged phone handset">
+
+**Bat Sign** is a personal fork of [EZcall](https://github.com/ehsatn/EZcall) with a new name and logo, an iPhone UI modelled on Apple's Phone app, iPhone-style personalization (appearance, accent color, ringtone, app icon, layout, keypad sounds, contact posters) and many security and reliability fixes across the apps and the push server.
+
+- **Free iPhone install:** download `BatSign-…-free.ipa` from [Releases → batsign-free](https://github.com/mmhdih/TACALL/releases/tag/batsign-free) and sign it with your Apple ID in Sideloadly, AltStore or SideStore (re-sign every 7 days). The widget, SMS-code AutoFill, Siri and push wake need a paid developer account.
+- **TestFlight:** see the instructions at the top of [`.github/workflows/testflight.yml`](.github/workflows/testflight.yml).
+
+The rest of this README is the original EZcall documentation.
+
+---
+
 # ezcall
 
 [English website](https://ehsatn.github.io/EZcall/en.html) · [Releases](https://github.com/ehsatn/EZcall/releases) · [فارسی](README.fa.md)
