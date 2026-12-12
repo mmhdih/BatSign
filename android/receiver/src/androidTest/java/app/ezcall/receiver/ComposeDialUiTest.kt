@@ -28,7 +28,7 @@ class ComposeDialUiTest {
     ))
 
     @Test fun fullscreenDialAndInlineRecipientSelection() {
-        assumeTrue(context.packageName == "app.ezcall.receiver.uiqa")
+        assumeTrue(context.packageName == "io.github.mmhdih.batsign.receiver.uiqa")
         val pairing = PairKey(context)
         if (pairing.exists()) pairing.forget()
         ReceiverVault(context).save(data)

@@ -10,8 +10,8 @@ class AdbIdentityTest {
     private val nonce = "00112233445566778899aabbccddeeff"
 
     @Test fun buildsOnlySafeCallbackCommands() {
-        assertEquals("content call --user 0 --uri content://app.ezcall.android.adbcheck --method verify --arg $nonce",
-            AdbIdentity.command("app.ezcall.android.adbcheck", 0, nonce))
+        assertEquals("content call --user 0 --uri content://io.github.mmhdih.batsign.sender.adbcheck --method verify --arg $nonce",
+            AdbIdentity.command("io.github.mmhdih.batsign.sender.adbcheck", 0, nonce))
         assertThrows(IllegalArgumentException::class.java) { AdbIdentity.command("a; rm -rf /", 0, nonce) }
         assertThrows(IllegalArgumentException::class.java) { AdbIdentity.command("app.adbcheck", -1, nonce) }
         assertThrows(IllegalArgumentException::class.java) { AdbIdentity.command("app.adbcheck", 0, "$nonce;id") }

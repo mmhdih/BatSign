@@ -313,7 +313,7 @@ internal class SenderSmsInbox(private val context: Context) {
 
     companion object {
         fun deleteAccessCommand(packageName: String, uid: Int): String {
-            require(packageName == "app.ezcall.android" && uid >= Process.FIRST_APPLICATION_UID)
+            require(packageName == BuildConfig.APPLICATION_ID && uid >= Process.FIRST_APPLICATION_UID)
             return "cmd appops set --user ${uid / 100_000} $packageName WRITE_SMS allow"
         }
 

@@ -54,7 +54,8 @@ Every file is on the [latest release page](https://github.com/mmhdih/BatSign/rel
 ## Install on Android
 
 1. Download and open the APK on the phone that will use it. Allow installs from that source if Android asks.
-2. If the original EZcall app is installed, uninstall it first. Bat Sign is signed with a different key.
+2. From version 1.1.1, Bat Sign has its own package name and installs separately from EZcall. If EZcall is installed too, keep only one of them running: both use the same Bluetooth service.
+   - If you installed Bat Sign 1.1.0 or earlier, uninstall it once, install the new version and pair the two phones again.
 3. Later versions are offered and installed from inside the app.
 
 ## Install on iPhone

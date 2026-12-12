@@ -6,7 +6,9 @@ The basic Sender runs on Android 8 or later. The phone must support advertising 
 
 Open **Settings → Check for app updates** in Sender or Receiver to check the public EZcall GitHub Releases. After you confirm the download, the app verifies GitHub's SHA-256 digest, the package and build version, the installed app's signing certificate, and Android/device compatibility. You confirm the update again in the Android installer. If Android asks for permission, allow installs from this app in Android settings, then return to continue the selected update.
 
-Sender 0.1.9 uses the new application ID `app.ezcall.android`. Android installs it separately from Sender 0.1.8. Set up sharing and pair the receiver with the new Sender, then repeat Wireless debugging pairing if using call audio. The receiver’s **Forget sending phone** action clears its local synced history.
+Bat Sign 1.1.1 uses its own application IDs, `io.github.mmhdih.batsign.sender` and `io.github.mmhdih.batsign.receiver`, so Android installs it separately from EZcall and from Bat Sign 1.1.0 and earlier, which used EZcall's IDs. Uninstall the older app, then pair again.
+
+Sender 0.1.9 used the application ID `app.ezcall.android`. Android installs it separately from Sender 0.1.8. Set up sharing and pair the receiver with the new Sender, then repeat Wireless debugging pairing if using call audio. The receiver’s **Forget sending phone** action clears its local synced history.
 
 Open this directory in Android Studio with Android SDK 36 and JDK 21. The checked-in Gradle wrapper can also build and check the app from PowerShell.
 
@@ -68,7 +70,7 @@ Sender keeps a journal of connection and call audio events on the phone: relay s
 On a test device or a cloud test lab with ADB, print the local diagnostic profile and journal as JSON without a call or a paired receiver:
 
 ```powershell
-adb shell am broadcast -a app.ezcall.android.PROBE -n app.ezcall.android/.ProbeReceiver
+adb shell am broadcast -a app.ezcall.android.PROBE -n io.github.mmhdih.batsign.sender/app.ezcall.android.ProbeReceiver
 ```
 
 The output is in `data=` and in Logcat under `EzcallProbe`. The receiver requires the `DUMP` permission, which only ADB's shell user and the system hold. Firmware audio support appears once the call audio component is running, for example after USB setup.

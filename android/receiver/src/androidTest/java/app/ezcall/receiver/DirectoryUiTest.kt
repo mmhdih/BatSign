@@ -20,7 +20,7 @@ class DirectoryUiTest {
     private val device = UiDevice.getInstance(instrumentation)
 
     @Test fun directoriesKeepSearchAndActionsInReach() {
-        assumeTrue(context.packageName == "app.ezcall.receiver.uiqa")
+        assumeTrue(context.packageName == "io.github.mmhdih.batsign.receiver.uiqa")
         val contacts = listOf("Layla Rahimi", "Daniel Reyes", "Amelia Brooks", "Ariana Noor", "Mina Farzan",
             "Nora Bennett", "Olivia Chen", "Sara Ahmadi").mapIndexed { index, name ->
             ReceivedContact("$index", name, listOf("+120255501${(index + 10)}"), revision = "sample")

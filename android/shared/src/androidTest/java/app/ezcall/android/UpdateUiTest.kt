@@ -25,7 +25,7 @@ class UpdateUiTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
     private val context = instrumentation.targetContext
     private val device = UiDevice.getInstance(instrumentation)
-    private val role = if (context.packageName == "app.ezcall.receiver") UpdateRole.RECEIVER else UpdateRole.SENDER
+    private val role = if (context.packageName.startsWith("io.github.mmhdih.batsign.receiver")) UpdateRole.RECEIVER else UpdateRole.SENDER
 
     @Test fun updateCheckIsDiscoverableWithoutPairing() {
         launch().use {

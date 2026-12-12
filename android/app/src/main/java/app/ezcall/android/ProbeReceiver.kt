@@ -8,7 +8,7 @@ import android.util.Log
 
 /**
  * Prints the device profile for test labs and support:
- * `adb shell am broadcast -a app.ezcall.android.PROBE -n app.ezcall.android/.ProbeReceiver`.
+ * `adb shell am broadcast -a app.ezcall.android.PROBE -n io.github.mmhdih.batsign.sender/app.ezcall.android.ProbeReceiver`.
  * The manifest requires android.permission.DUMP, which ADB's shell user holds and ordinary apps can't get.
  */
 class ProbeReceiver : BroadcastReceiver() {
