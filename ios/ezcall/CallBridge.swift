@@ -26,18 +26,39 @@ final class CallBridge: NSObject {
     private var reconciling = Set<UUID>()
     private var takeoverActions = Set<UUID>()
 
+    /// UserDefaults key naming a ringtone file in the app bundle, such as "ring-signal.wav".
+    /// A missing, empty or unknown name keeps the system ringtone.
+    static let ringtonePreference = "BatSignRingtone"
+
     override init() {
+        provider = CXProvider(configuration: Self.makeConfiguration())
+        super.init()
+        provider.setDelegate(self, queue: nil)
+        controller.callObserver.setDelegate(self, queue: nil)
+    }
+
+    static func makeConfiguration(includesCallsInRecents: Bool = true) -> CXProviderConfiguration {
         let configuration = CXProviderConfiguration()
         configuration.supportsVideo = false
         configuration.maximumCallGroups = 2
         configuration.maximumCallsPerCallGroup = 1
         configuration.supportedHandleTypes = [.phoneNumber, .generic]
-        configuration.includesCallsInRecents = true
+        configuration.includesCallsInRecents = includesCallsInRecents
         configuration.iconTemplateImageData = UIImage(named: "CallProviderIcon")?.pngData()
-        provider = CXProvider(configuration: configuration)
-        super.init()
-        provider.setDelegate(self, queue: nil)
-        controller.callObserver.setDelegate(self, queue: nil)
+        configuration.ringtoneSound = ringtoneSound(named: UserDefaults.standard.string(forKey: ringtonePreference))
+        return configuration
+    }
+
+    /// The bundled sound file for a ringtone preference, or nil for the system ringtone.
+    static func ringtoneSound(named name: String?) -> String? {
+        guard let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty,
+              !name.contains("/"), Bundle.main.url(forResource: name, withExtension: nil) != nil else { return nil }
+        return name
+    }
+
+    /// Applies a changed ringtone preference to the next incoming call.
+    func applyRingtonePreference() {
+        provider.configuration = Self.makeConfiguration()
     }
 
     var hasOngoingCall: Bool {
@@ -92,22 +113,47 @@ final class CallBridge: NSObject {
         }
     }
 
-    func reportPush(_ id: UUID, valid: Bool, completion: @escaping () -> Void) {
+    /// Presents an authenticated call wake-up until Android reports the call over Bluetooth.
+    func reportPush(_ id: UUID, completion: @escaping () -> Void) {
         let label = ezText("Incoming call on Android")
         let details = CXCallUpdate()
         details.remoteHandle = CXHandle(type: .generic, value: label)
         details.localizedCallerName = label
+        details.hasVideo = false
         let wasReported = entries[id] != nil
-        if valid, !wasReported { entries[id] = Entry(outgoing: false) }
+        if !wasReported { entries[id] = Entry(outgoing: false) }
         provider.reportNewIncomingCall(with: id, update: details) { [weak self] error in
             Task { @MainActor in
-                if !valid, error == nil { self?.provider.reportCall(with: id, endedAt: nil, reason: .failed) }
-                if valid, !wasReported {
+                if !wasReported {
                     if error == nil {
                         self?.entries[id]?.incomingPresented = true
                         self?.relay?.ringPresented(id)
                     } else { self?.entries[id] = nil }
                 }
+                completion()
+            }
+        }
+    }
+
+    /// PushKit requires every VoIP push to report a call. A push that must not ring (unverified, stale, or for a
+    /// call that already finished) is reported and ended in the same callback, before iOS starts ringing.
+    /// CallKit has no per-call Recents option, so while no other call is live the provider briefly stops adding
+    /// calls to Recents. This is best effort: iOS may still log the ended call.
+    func reportEndedPush(_ id: UUID, reason: CXCallEndedReason, completion: @escaping () -> Void) {
+        let hideFromRecents = entries.isEmpty
+        if hideFromRecents { provider.configuration = Self.makeConfiguration(includesCallsInRecents: false) }
+        let details = CXCallUpdate()
+        details.localizedCallerName = ezText("Incoming call on Android")
+        details.hasVideo = false
+        details.supportsHolding = false
+        details.supportsGrouping = false
+        details.supportsUngrouping = false
+        details.supportsDTMF = false
+        let provider = self.provider
+        provider.reportNewIncomingCall(with: id, update: details) { [weak self] error in
+            if error == nil { provider.reportCall(with: id, endedAt: nil, reason: reason) }
+            Task { @MainActor in
+                if hideFromRecents { self?.provider.configuration = Self.makeConfiguration() }
                 completion()
             }
         }
@@ -303,7 +349,15 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     func provider(_ provider: CXProvider, perform action: CXEndCallAction) {
         let id = action.callUUID
         if relay?.canEndRelayCall(id) == false {
-            action.fail()
+            // Android doesn't let this iPhone end calls, but a failed end action leaves a ringing call that can't
+            // be declined on the Lock Screen. Only the iPhone presentation ends; the call continues on Android.
+            if let entry = entries.removeValue(forKey: id) {
+                finishHold(id, with: nil)
+                finishAnswer(id)
+                relay?.endPresentationOnly(id, ringing: !entry.outgoing && !entry.answered && !entry.connected)
+                relay?.phoneCallEnded(id)
+            }
+            action.fulfill()
             return
         }
         if let entry = entries.removeValue(forKey: id) {
