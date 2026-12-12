@@ -4,7 +4,7 @@
 
 **Your Android phone's SIM calls and texts, on your iPhone or a second phone.**
 
-[Download the latest release](https://github.com/mmhdih/TACALL/releases/latest) · [فارسی](README.fa.md) · [Report a problem](https://github.com/mmhdih/TACALL/issues)
+[Download the latest release](https://github.com/mmhdih/BatSign/releases/latest) · [فارسی](README.fa.md) · [Report a problem](https://github.com/mmhdih/BatSign/issues)
 
 Keep the SIM in an Android phone and use your other phone, iPhone or Android, to place and answer calls and to send and read SMS. The two phones talk over Bluetooth Low Energy with end-to-end encryption. Pairing and everyday use need no internet connection and no account.
 
@@ -24,7 +24,7 @@ Keep the SIM in an Android phone and use your other phone, iPhone or Android, to
 
 ## Download
 
-Every file is on the [latest release page](https://github.com/mmhdih/TACALL/releases/latest):
+Every file is on the [latest release page](https://github.com/mmhdih/BatSign/releases/latest):
 
 | Phone | File | Requires |
 |---|---|---|
@@ -68,7 +68,7 @@ A Sender remembers up to eight paired phones.
 - If you force-quit the app on iPhone, iOS stops background delivery until you open it again.
 - The phones must be within Bluetooth range. Waking the iPhone remotely needs a paid Apple account and your own push server ([`services/push`](services/push)).
 - Relaying call audio depends on the Android phone's hardware and does not work on every model.
-- This release has not been tested on every phone yet. Please [report problems](https://github.com/mmhdih/TACALL/issues).
+- This release has not been tested on every phone yet. Please [report problems](https://github.com/mmhdih/BatSign/issues).
 
 ## Privacy and security
 
