@@ -1,0 +1,137 @@
+name: Bat Sign to TestFlight
+
+# Archives the iPhone app, signs it with your Apple Developer team and uploads it
+# to App Store Connect / TestFlight. Run it from Actions → "Bat Sign to TestFlight".
+#
+# Repository secrets (Settings → Secrets and variables → Actions → Secrets):
+#   APPLE_TEAM_ID       10-character Team ID from developer.apple.com → Membership
+#   ASC_KEY_ID          App Store Connect API key ID (Users and Access → Integrations → Keys)
+#   ASC_ISSUER_ID       Issuer ID shown above the API key list
+#   ASC_KEY_P8          Full text of the downloaded AuthKey_XXXX.p8 file (key role: Admin)
+# Repository variables (same page → Variables):
+#   BATSIGN_BUNDLE_ID   Bundle ID you registered for the app, e.g. com.yourname.batsign
+#   BATSIGN_PUSH_SERVER Optional URL of your own push server (services/push). Empty disables PushKit wake.
+
+on:
+  workflow_dispatch:
+    inputs:
+      marketing_version:
+        description: Version shown in TestFlight (leave empty to keep the project version)
+        required: false
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testflight
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      BUNDLE_ID: ${{ vars.BATSIGN_BUNDLE_ID }}
+      PUSH_SERVER: ${{ vars.BATSIGN_PUSH_SERVER }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check configuration
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          missing=""
+          [ -n "$TEAM_ID" ] || missing="$missing APPLE_TEAM_ID"
+          [ -n "$KEY_ID" ] || missing="$missing ASC_KEY_ID"
+          [ -n "$ISSUER_ID" ] || missing="$missing ASC_ISSUER_ID"
+          [ -n "$KEY_P8" ] || missing="$missing ASC_KEY_P8"
+          [ -n "$BUNDLE_ID" ] || missing="$missing BATSIGN_BUNDLE_ID(variable)"
+          if [ -n "$missing" ]; then
+            echo "::error::Missing repository settings:$missing. See the comment at the top of .github/workflows/testflight.yml."
+            exit 1
+          fi
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Install the App Store Connect key
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          key="$RUNNER_TEMP/AuthKey_${KEY_ID}.p8"
+          printf '%s\n' "$KEY_P8" > "$key"
+          chmod 600 "$key"
+          echo "ASC_KEY_PATH=$key" >> "$GITHUB_ENV"
+
+      - name: Archive
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MARKETING_VERSION_INPUT: ${{ inputs.marketing_version }}
+        run: |
+          build_number=$(( $(date -u +%s) / 60 ))
+          version_args=()
+          if [ -n "$MARKETING_VERSION_INPUT" ]; then version_args=("MARKETING_VERSION=$MARKETING_VERSION_INPUT"); fi
+          set -o pipefail
+          xcodebuild archive \
+            -project ios/ezcall.xcodeproj -scheme ezcall -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/BatSign.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID" \
+            CODE_SIGN_STYLE=Automatic \
+            EZCALL_BUNDLE_IDENTIFIER="$BUNDLE_ID" \
+            EZCALL_CALLING_APP_ENTITLEMENTS=BatSignTestFlight.entitlements \
+            BATSIGN_PUSH_SERVER="$PUSH_SERVER" \
+            CURRENT_PROJECT_VERSION="$build_number" \
+            "${version_args[@]}" \
+            | xcbeautify --renderer github-actions
+
+      - name: Upload to TestFlight
+        env:
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+            <key>testFlightInternalTestingOnly</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          set -o pipefail
+          xcodebuild -exportArchive \
+            -archivePath "$RUNNER_TEMP/BatSign.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
+            -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$ASC_KEY_PATH" \
+            -authenticationKeyID "$KEY_ID" \
+            -authenticationKeyIssuerID "$ISSUER_ID" \
+            | xcbeautify --renderer github-actions
+          echo "Uploaded. The build appears in App Store Connect → TestFlight after Apple finishes processing (usually 5–30 minutes)." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Remove the key
+        if: always()
+        run: rm -f "$RUNNER_TEMP"/AuthKey_*.p8
