@@ -6,7 +6,17 @@ enum EzcallLanguage: String, CaseIterable {
     static let preference = "ezcall.language"
 
     static var current: Self {
-        UserDefaults.standard.string(forKey: preference).flatMap(Self.init(rawValue:)) ?? .en
+        UserDefaults.standard.string(forKey: preference).flatMap(Self.init(rawValue:)) ?? system
+    }
+
+    /// The iPhone's language for this app (Settings → Apps → Language), used until one is chosen here.
+    static var system: Self {
+        for identifier in Bundle.main.preferredLocalizations + Locale.preferredLanguages {
+            let code = identifier.lowercased()
+            if code.hasPrefix("fa") { return .fa }
+            if code.hasPrefix("en") { return .en }
+        }
+        return .en
     }
 
     var name: String {
@@ -35,7 +45,17 @@ func ezText(_ key: String, _ arguments: CVarArg...) -> String {
 enum EzcallAppearance: String, CaseIterable {
     case system = "System", light = "Light", dark = "Dark"
 
-    static let preference = "ezcall.appearance"
+    static let preference = "BatSignAppearance"
+    private static let legacyPreference = "ezcall.appearance"
+
+    /// Keeps the appearance chosen before the Personalization settings.
+    static func migrateLegacyPreference(_ defaults: UserDefaults = .standard) {
+        guard defaults.object(forKey: preference) == nil, let domain = Bundle.main.bundleIdentifier,
+              let legacy = defaults.persistentDomain(forName: domain)?[legacyPreference] as? String,
+              Self(rawValue: legacy) != nil else { return }
+        defaults.set(legacy, forKey: preference)
+        defaults.removeObject(forKey: legacyPreference)
+    }
 
     var colorScheme: ColorScheme? {
         switch self {
@@ -61,7 +81,7 @@ struct EzcallAppearancePicker: View {
 }
 
 struct EzcallLanguagePicker: View {
-    @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.en
+    @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.system
 
     var body: some View {
         Picker(selection: $language) {

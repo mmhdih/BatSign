@@ -136,32 +136,60 @@ enum RelayDates {
     }
 }
 
-/// A shared contact monogram for calls, contacts and messages.
+/// Keeps a phone number left-to-right inside Persian text.
+func phoneIsolated(_ value: String) -> String { "\u{2066}\(value)\u{2069}" }
+
+/// Isolates a name or number so it doesn't reorder the right-to-left text around it.
+func bidiIsolated(_ value: String) -> String { "\u{2068}\(value)\u{2069}" }
+
+/// A count with the digits of the app's language, such as ۳ in Persian.
+func ezNumber(_ value: Int) -> String {
+    value.formatted(.number.locale(EzcallLanguage.current.locale))
+}
+
+/// The app's name as it appears on the Home Screen.
+var batSignAppName: String {
+    if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String, !name.isEmpty { return name }
+    if let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String, !name.isEmpty { return name }
+    return "Bat Sign"
+}
+
+/// A shared contact photo or monogram for calls, contacts and messages.
+@MainActor
 struct Avatar: View {
     let name: String?
     var size: CGFloat = 40
+    /// The phone number whose Contact Photo & Poster should be shown, if one is saved.
+    var address: String? = nil
+    @ObservedObject private var posters = ContactPosters.shared
 
     @ViewBuilder var body: some View {
-        let blue = Color(uiColor: .systemBlue)
-        let label = Group {
-            if let initials = Self.initials(name) {
-                Text(initials)
-                    .font(.system(size: size * 0.4, weight: .medium))
-                    .minimumScaleFactor(0.5)
-                    .padding(size * 0.1)
-            } else {
-                Image(systemName: "person.fill")
-                    .font(.system(size: size * 0.5))
-            }
-        }
-        .foregroundStyle(blue)
-        .frame(width: size, height: size)
-        .accessibilityHidden(true)
-
-        if #available(iOS 26, *) {
-            label.glassEffect(.regular.tint(blue.opacity(0.20)), in: Circle())
+        let photo = address.flatMap { posters.image(for: $0) }
+        if let photo {
+            Image(uiImage: photo)
+                .resizable()
+                .scaledToFill()
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
         } else {
-            label.background(blue.opacity(0.13), in: Circle())
+            let tint = address.flatMap { posters.poster(for: $0)?.color?.color }
+            let colors = tint.map { [$0.opacity(0.78), $0] } ?? [Color(white: 0.62), Color(white: 0.46)]
+            Group {
+                if let initials = Self.initials(name) {
+                    Text(verbatim: initials)
+                        .font(.system(size: size * 0.4, weight: .semibold))
+                        .minimumScaleFactor(0.5)
+                        .padding(size * 0.1)
+                } else {
+                    Image(systemName: "person.fill")
+                        .font(.system(size: size * 0.5))
+                }
+            }
+            .foregroundStyle(.white)
+            .frame(width: size, height: size)
+            .background(LinearGradient(colors: colors, startPoint: .top, endPoint: .bottom), in: Circle())
+            .accessibilityHidden(true)
         }
     }
 
@@ -174,7 +202,8 @@ struct Avatar: View {
     }
 }
 
-/// A contact card for a synced contact or a bare number, reached from Recents, Contacts and Messages.
+/// A contact card in the style of Phone, for a synced contact or a bare number,
+/// reached from Favorites, Recents, Contacts and Messages.
 @MainActor
 struct ContactCard: View {
     @Environment(\.relaySceneID) private var sceneID
@@ -184,7 +213,11 @@ struct ContactCard: View {
     var calls: [RelayCall] = []
     var showsMessage = true
     @Environment(\.colorScheme) private var colorScheme
+    @ObservedObject private var posters = ContactPosters.shared
+    @ObservedObject private var favorites = BatSignFavorites.shared
     @State private var conversation: String?
+    @State private var editingPoster = false
+    @State private var favoriteProblem = false
 
     init(relay: RelayController, name: String?, numbers: [String], calls: [RelayCall] = [], showsMessage: Bool = true) {
         self.relay = relay
@@ -195,6 +228,8 @@ struct ContactCard: View {
     }
 
     private var title: String { name ?? numbers.first ?? ezText("No Name") }
+    private var poster: ContactPoster? { numbers.first.flatMap { posters.poster(for: $0) } }
+    private var contact: RelayContact? { numbers.first.flatMap { relay.contact(for: $0) } }
     private var rowBackground: Color {
         colorScheme == .dark ? .white.opacity(0.10) : Color(uiColor: .secondarySystemGroupedBackground)
     }
@@ -202,30 +237,44 @@ struct ContactCard: View {
     var body: some View {
         List {
             Section {
-                VStack(spacing: 10) {
-                    Avatar(name: name, size: 176)
-                        .overlay {
-                            Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1)
+                header
+                    .frame(maxWidth: .infinity)
+                    .listRowBackground(Color.clear)
+                    .listRowInsets(EdgeInsets(top: 20, leading: 0, bottom: 12, trailing: 0))
+            }
+
+            if !numbers.isEmpty {
+                Section {
+                    ForEach(numbers, id: \.self) { number in
+                        Button { relay.dial(number, sceneID: sceneID) } label: {
+                            HStack {
+                                VStack(alignment: .leading, spacing: 3) {
+                                    Text("Phone").font(.subheadline).foregroundStyle(.primary)
+                                    Text(verbatim: phoneIsolated(number)).foregroundStyle(.tint)
+                                }
+                                Spacer()
+                                Image(systemName: "phone.fill")
+                                    .foregroundStyle(.tint)
+                                    .accessibilityHidden(true)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
                         }
-                    Text(title)
-                        .font(.title.weight(.semibold))
-                        .multilineTextAlignment(.center)
-                        .accessibilityAddTraits(.isHeader)
-                    if let number = numbers.first {
-                        HStack(spacing: 8) {
+                        .buttonStyle(.plain)
+                        .listRowBackground(rowBackground)
+                        .accessibilityLabel(ezText("Call %@", number))
+                        .contextMenu {
+                            Button { UIPasteboard.general.string = number } label: { Label("Copy", systemImage: "doc.on.doc") }
                             if showsMessage {
-                                actionTile("message", systemImage: "message.fill") {
+                                Button {
                                     conversation = relay.threadAddress(for: number)
+                                } label: {
+                                    Label("Send Message", systemImage: "message")
                                 }
                             }
-                            actionTile("call", systemImage: "phone.fill") { relay.dial(number, sceneID: sceneID) }
                         }
-                        .padding(.top, 6)
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets(top: 20, leading: 0, bottom: 16, trailing: 0))
             }
 
             if !calls.isEmpty {
@@ -237,6 +286,7 @@ struct ContactCard: View {
                     ForEach(calls) { call in
                         HStack(spacing: 12) {
                             Text(call.state == .ended ? ezText(call.historyLabel) : Self.label(call.state))
+                                .foregroundStyle(call.historyLabel == "Missed" ? Color.red : Color.primary)
                             if let duration = call.duration, duration > 0 {
                                 Text(Duration.seconds(duration).formatted(.time(pattern: .minuteSecond)))
                                     .foregroundStyle(.secondary)
@@ -253,49 +303,75 @@ struct ContactCard: View {
 
             if !numbers.isEmpty {
                 Section {
-                    ForEach(numbers, id: \.self) { number in
-                        Button { relay.dial(number, sceneID: sceneID) } label: {
-                            HStack {
-                                VStack(alignment: .leading, spacing: 3) {
-                                    Text("Phone").font(.subheadline).foregroundStyle(.secondary)
-                                    Text(number)
-                                }
-                                Spacer()
-                                Image(systemName: "phone.fill").accessibilityHidden(true)
-                            }
-                            .foregroundStyle(.primary)
-                            .frame(maxWidth: .infinity, alignment: .leading)
+                    let favorite = favorites.isFavorite(contact, numbers: numbers, relay: relay)
+                    Button {
+                        if !favorites.toggle(contact, name: name ?? "", numbers: numbers, relay: relay) {
+                            favoriteProblem = true
                         }
-                        .listRowBackground(rowBackground)
-                        .accessibilityLabel(ezText("Call %@", number))
-                        .contextMenu {
-                            Button { UIPasteboard.general.string = number } label: { Label("Copy", systemImage: "doc.on.doc") }
-                            if showsMessage {
-                                Button {
-                                    conversation = relay.threadAddress(for: number)
-                                } label: {
-                                    Label("Send Message", systemImage: "message")
-                                }
-                            }
-                        }
+                    } label: {
+                        Label(favorite ? LocalizedStringKey("Remove from Favorites") : LocalizedStringKey("Add to Favorites"),
+                              systemImage: favorite ? "star.slash" : "star")
                     }
+                    .listRowBackground(rowBackground)
+                    Button { editingPoster = true } label: {
+                        Label("Contact Photo & Poster", systemImage: "person.crop.rectangle")
+                    }
+                    .listRowBackground(rowBackground)
                 }
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
-        .background {
+        .background { backdrop.ignoresSafeArea() }
+        .navigationBarTitleDisplayMode(.inline)
+        .ezcallDestination(item: $conversation) { address in
+            ConversationView(relay: relay, address: address)
+        }
+        .sheet(isPresented: $editingPoster) {
+            ContactPosterEditor(name: name ?? "", numbers: numbers)
+        }
+        .alert("Couldn’t save the contact change. Try again.", isPresented: $favoriteProblem) {
+            Button("OK", role: .cancel) {}
+        }
+    }
+
+    private var header: some View {
+        VStack(spacing: 12) {
+            Avatar(name: name, size: 120, address: numbers.first)
+                .overlay { Circle().strokeBorder(.white.opacity(0.25), lineWidth: 1) }
+            Text(title)
+                .font(.largeTitle.weight(poster?.weight.fontWeight ?? .regular))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 20)
+                .accessibilityAddTraits(.isHeader)
+            if let number = numbers.first {
+                HStack(spacing: 10) {
+                    if showsMessage {
+                        actionTile("message", systemImage: "message.fill") {
+                            conversation = relay.threadAddress(for: number)
+                        }
+                    }
+                    actionTile("call", systemImage: "phone.fill") { relay.dial(number, sceneID: sceneID) }
+                }
+                .padding(.horizontal, 20)
+                .padding(.top, 4)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var backdrop: some View {
+        if let color = poster?.color?.color {
+            LinearGradient(colors: [color.opacity(colorScheme == .dark ? 0.55 : 0.35),
+                                    Color(uiColor: .systemGroupedBackground)],
+                           startPoint: .top, endPoint: .center)
+        } else {
             let colors: [Color] = colorScheme == .dark
                 ? [Color(red: 0.40, green: 0.43, blue: 0.52),
                    Color(red: 0.24, green: 0.19, blue: 0.37),
                    Color(red: 0.09, green: 0.07, blue: 0.16)]
                 : [.indigo.opacity(0.16), Color(uiColor: .systemGroupedBackground)]
             LinearGradient(colors: colors, startPoint: .topLeading, endPoint: .bottomTrailing)
-                .ignoresSafeArea()
-        }
-        .navigationBarTitleDisplayMode(.inline)
-        .ezcallDestination(item: $conversation) { address in
-            ConversationView(relay: relay, address: address)
         }
     }
 
@@ -309,17 +385,20 @@ struct ContactCard: View {
         }
     }
 
+    /// The rounded quick-action buttons under the name, as in Contacts.
     private func actionTile(_ title: LocalizedStringKey, systemImage: String,
                             action: @escaping () -> Void) -> some View {
         Button(action: action) {
-            Image(systemName: systemImage).font(.title2)
-                .foregroundStyle(.primary)
-                .frame(width: 58, height: 58)
-                .background(.thinMaterial, in: Circle())
-                .overlay { Circle().strokeBorder(Color.primary.opacity(0.22), lineWidth: 1) }
+            VStack(spacing: 4) {
+                Image(systemName: systemImage).font(.title3)
+                Text(title).font(.caption.weight(.medium)).lineLimit(1).minimumScaleFactor(0.7)
+            }
+            .foregroundStyle(.tint)
+            .frame(minWidth: 76, maxWidth: 110, minHeight: 58)
+            .background(rowBackground, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(.borderless)
-        .accessibilityLabel(title)
+        .buttonStyle(.plain)
     }
 }
 

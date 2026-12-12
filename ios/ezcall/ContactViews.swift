@@ -150,8 +150,10 @@ struct ContactImportPicker: UIViewControllerRepresentable {
         func contactPickerDidCancel(_ picker: CNContactPickerViewController) { finish([]) }
 
         func contactPicker(_ picker: CNContactPickerViewController, didSelect contacts: [CNContact]) {
+            let managedCopies = ContactCopies.managedContactIdentifiers()
             let selected = contacts.compactMap { contact -> RelayContact? in
-                guard contact.isKeyAvailable(CNContactPhoneNumbersKey), !contact.phoneNumbers.isEmpty else { return nil }
+                guard contact.isKeyAvailable(CNContactPhoneNumbersKey), !contact.phoneNumbers.isEmpty,
+                      !managedCopies.contains(contact.identifier) else { return nil }
                 if contact.isKeyAvailable(CNContactUrlAddressesKey),
                    contact.urlAddresses.contains(where: { ($0.value as String).hasPrefix("x-easycall-managed:") }) { return nil }
                 let formatterKeys = CNContactFormatter.descriptorForRequiredKeys(for: .fullName)
@@ -283,7 +285,7 @@ struct ContactImportReview: View {
     private func contactRow(_ contact: RelayContact) -> some View {
         VStack(alignment: .leading) {
             Text(contact.name.isEmpty ? ezText("No Name") : contact.name)
-            Text(contact.numbers.joined(separator: "\n"))
+            Text(verbatim: contact.numbers.map(phoneIsolated).joined(separator: "\n"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
         }

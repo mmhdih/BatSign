@@ -83,37 +83,28 @@ final class SettingsPreviewTests: XCTestCase {
 
     @MainActor
     private func verifyTabs(in app: XCUIApplication) {
-        let calls = app.navigationBars["Calls"]
-        XCTAssertTrue(calls.waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Dana Example"].exists)
+        let recents = app.navigationBars["Recents"]
+        XCTAssertTrue(recents.waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "Dana Example")).firstMatch.exists)
+        for tab in ["Favorites", "Recents", "Contacts", "Keypad", "Messages"] {
+            XCTAssertTrue(app.tabBars.buttons[tab].exists, tab)
+        }
         let contacts = app.tabBars.buttons["Contacts"]
-        XCTAssertTrue(contacts.waitForExistence(timeout: 5))
         contacts.tap()
         XCTAssertTrue(app.navigationBars["Contacts"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Dana Example"].exists)
         let messages = app.tabBars.buttons["Messages"]
         XCTAssertTrue(messages.isHittable)
-        if #available(iOS 26, *) {
-            XCTAssertGreaterThan(messages.frame.midX, app.tabBars.buttons["Search"].frame.midX)
-        }
         messages.tap()
         XCTAssertTrue(app.navigationBars["Messages"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "A retained message")).firstMatch.exists)
-        let search = app.textFields["Search messages"]
-        XCTAssertTrue(search.isHittable)
-        if #available(iOS 26, *) {
-            let back = app.buttons["Back to Calls"]
-            XCTAssertTrue(back.isHittable)
-            XCTAssertGreaterThan(search.frame.midY, app.frame.height * 0.6)
-            XCTAssertGreaterThan(back.frame.midX, search.frame.maxX)
-            back.tap()
-        } else {
-            XCTAssertTrue(messages.isSelected)
-            contacts.tap()
-        }
+        XCTAssertTrue(app.searchFields.firstMatch.waitForExistence(timeout: 5))
+        // The tab bar stays visible in Messages, as in the Phone app.
+        XCTAssertTrue(contacts.isHittable)
+        contacts.tap()
         XCTAssertTrue(app.navigationBars["Contacts"].waitForExistence(timeout: 5))
-        app.tabBars.buttons["Calls"].tap()
-        XCTAssertTrue(calls.waitForExistence(timeout: 5))
+        app.tabBars.buttons["Recents"].tap()
+        XCTAssertTrue(recents.waitForExistence(timeout: 5))
     }
 
     @MainActor
@@ -129,7 +120,7 @@ final class SettingsPreviewTests: XCTestCase {
                         accessibilityText: Bool = false) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing-offline", "-ezcall.language", language,
-                               "-ezcall.appearance", appearance, "-ezcall.minimumSupportedBuild", "0",
+                               "-BatSignAppearance", appearance, "-ezcall.minimumSupportedBuild", "0",
                                "-setupComplete", "YES"]
         if seed { app.launchArguments.append("--ui-testing-seed-keep-data") }
         if accessibilityText {
