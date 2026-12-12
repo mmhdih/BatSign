@@ -1,85 +1,95 @@
 # Bat Sign
 
-<img src="docs/assets/batsign-icon.svg" width="120" alt="Bat Sign logo: a signal beam in the night sky carrying a winged phone handset">
+<img src="docs/assets/batsign-icon.svg" width="128" alt="Bat Sign logo: a signal beam in the night sky carrying a winged phone handset">
 
-**Bat Sign** is a personal fork of [EZcall](https://github.com/ehsatn/EZcall) with a new name and logo, an iPhone UI modelled on Apple's Phone app, iPhone-style personalization (appearance, accent color, ringtone, app icon, layout, keypad sounds, contact posters) and many security and reliability fixes across the apps and the push server.
+**Your Android phone's SIM calls and texts, on your iPhone or a second phone.**
 
-- **Free iPhone install:** download `BatSign-…-free.ipa` from [Releases → batsign-free](https://github.com/mmhdih/TACALL/releases/tag/batsign-free) and sign it with your Apple ID in Sideloadly, AltStore or SideStore (re-sign every 7 days). The widget, SMS-code AutoFill, Siri and push wake need a paid developer account.
-- **TestFlight:** see the instructions at the top of [`.github/workflows/testflight.yml`](.github/workflows/testflight.yml).
+[Download the latest release](https://github.com/mmhdih/TACALL/releases/latest) · [فارسی](README.fa.md) · [Report a problem](https://github.com/mmhdih/TACALL/issues)
 
-The rest of this README is the original EZcall documentation.
+Keep the SIM in an Android phone and use your other phone, iPhone or Android, to place and answer calls and to send and read SMS. The two phones talk over Bluetooth Low Energy with end-to-end encryption. Pairing and everyday use need no internet connection and no account.
 
----
+## What it does
 
-# ezcall
+- **Calls:** answer or decline on the second phone and dial out through the Android SIM. On supported Android hardware the call audio plays on the second phone too.
+- **SMS:** read and send texts. Up to 5,000 earlier messages are synced.
+- **Contacts:** a copy of your Android contacts is kept on the second phone (up to 5,000).
+- **Privacy:** call audio, texts and contacts go straight between your own phones and never through a server.
 
-[English website](https://ehsatn.github.io/EZcall/en.html) · [Releases](https://github.com/ehsatn/EZcall/releases) · [فارسی](README.fa.md)
+### An iPhone app that feels like Phone
 
-[<img src="docs/assets/readme/en-telegram.webp" width="780" alt="Join EZcall on Telegram for updates, setup guides and support">](https://t.me/ezcallapp)
+- Favorites, Recents, Contacts, Keypad and Messages tabs laid out like Apple's Phone app.
+- The native iPhone incoming-call screen (CallKit) and a Phone-style in-call screen.
+- **Personalization:** light or dark appearance, accent color, five ringtones, four app icons, Classic or Unified layout, keypad sounds and haptics, and contact posters.
+- English and Persian, following the phone's language.
 
-[<img src="docs/assets/readme/en-sender.png" width="157" alt="Download Android Sender APK">][download-sender] [<img src="docs/assets/readme/en-receiver.png" width="157" alt="Download Android Receiver APK">][download-receiver] [<img src="docs/assets/readme/en-testflight.png" width="151" alt="Join TestFlight for iPhone">][join-testflight]
+## Download
 
-[<img src="docs/assets/readme/en-support.png" width="161" alt="Financial support">](https://ehsatn.github.io/EZcall/en.html#support) [<img src="docs/assets/readme/en-star.png" width="146" alt="Star ezcall on GitHub">](https://github.com/ehsatn/EZcall#start-of-content)
+Every file is on the [latest release page](https://github.com/mmhdih/TACALL/releases/latest):
 
-With ezcall you can **make outgoing calls**, **answer incoming calls**, **send SMS** and **receive SMS** on the same iPhone or second Android phone, all using the Android Sender’s SIM. ezcall also syncs a copy of your Android contacts. Pairing and local relay work over Bluetooth Low Energy without an account or internet access. Android runs a visible background relay that reconnects automatically after pairing. Support is optional and every relay feature is free.
+| Phone | File | Requires |
+|---|---|---|
+| Android phone with the SIM (Sender) | `batsign-sender-…-release.apk` | Android 8+ with Bluetooth. Call audio needs Android 13+. |
+| Second Android phone (Receiver) | `batsign-receiver-…-release.apk` | Android 10+ |
+| iPhone | `BatSign-iPhone-…-free.ipa` | iOS 17+ |
 
-The EZcall server wakes a paired iPhone for incoming calls via Apple PushKit and receives technical connection reports you choose to send. All three apps can send a connection test report, and Android Sender can send a separate device report. Call audio, texts and contacts travel directly between your devices.
+If the second phone is an iPhone, you do not need the Android Receiver.
 
-[download-sender]: https://github.com/ehsatn/EZcall/releases/download/android-0.1.72-0.1.49/ezcall-sender-0.1.72-release.apk
-[download-receiver]: https://github.com/ehsatn/EZcall/releases/download/android-0.1.72-0.1.49/ezcall-receiver-0.1.49-release.apk
-[join-testflight]: https://testflight.apple.com/join/gRnJCZ5E
+## Install on Android
 
-## Downloads
+1. Download and open the APK on the phone that will use it. Allow installs from that source if Android asks.
+2. If the original EZcall app is installed, uninstall it first. Bat Sign is signed with a different key, so Android will not install over it.
+3. Later versions are offered and installed from inside the app.
 
-| Device | Release file | Requirements |
-| --- | --- | --- |
-| Android with the SIM | [Sender 0.1.72 · APK][download-sender] | Android 8+, telephony and BLE peripheral advertising. Relayed SIM call audio requires Android 13+ and supported hardware. |
-| Second Android phone | [Receiver 0.1.49 · APK][download-receiver] | Android 10+ and BLE |
-| iPhone | [Join EasyCall Relay on TestFlight][join-testflight] | iOS 16+ and the TestFlight app |
+## Install on iPhone for free
 
-Open the APK on the phone that will perform that role and follow Android’s installer prompts. Each component has its own version. The release includes SHA-256 checksums. Sender 0.1.9 changed its Android application ID. If upgrading from 0.1.8, pair the new Sender and repeat optional call-audio setup. [Release notes and checksums](https://github.com/ehsatn/EZcall/releases/latest)
+This is for installing on your own phone and needs no paid Apple Developer account.
 
-## Set up a sending and receiving phone
+1. Download `BatSign-iPhone-…-free.ipa` to a computer.
+2. Install [Sideloadly](https://sideloadly.io) on Windows or macOS. On Windows it also needs iTunes and iCloud from Apple's website, not the Microsoft Store.
+3. Connect the iPhone with a cable, drop the IPA into Sideloadly, enter your Apple ID and click **Start**.
+4. On the iPhone, open **Settings → General → VPN & Device Management**, select your Apple ID and tap **Trust**.
+5. Turn on **Settings → Privacy & Security → Developer Mode** and restart the phone.
+6. Repeat the install **every 7 days** to keep the app working. Your data stays. AltStore or SideStore can refresh it automatically.
 
-1. On Android 8 or later, install the Sender APK from the table above on a phone that supports BLE peripheral advertising. To build it yourself, open the `android` directory in Android Studio and follow the [Android build instructions](android/README.md).
-2. On the receiving phone, install the Android Receiver APK or open the TestFlight invitation from the table above. The iPhone app uses Liquid Glass on iOS 26 or later. [Android Receiver instructions](android/receiver/README.md) · [iOS build instructions](ios/README.md)
-3. On the Sender, open **Connection → Show QR code** and grant Nearby devices access if Android asks. On the receiving phone, scan the QR code and allow notifications for incoming calls and SMS. After pairing, choose what to share under **Sharing**. Optional call audio setup is under **Settings**.
-4. On iPhone, tap the gear at the top left of **Recents**, then **Test Connection**. Use the bottom tabs for **Recents**, **Contacts**, **Keypad** and **Messages**. In **Messages**, search or tap the compose button to send an SMS. Sending uses the Android SIM and requires **Send SMS** on the sender.
-5. On Android Receiver, open **Settings → Test connection** and use **Calls**, **Messages** and **Contacts**. Under **Connection** on the Sender, use **Add receiving device** to pair another device, up to eight saved pairings. Tap a saved device to disconnect it or forget it.
+The free build has no widget, SMS-code AutoFill, Siri or wake-up over the internet. Calls, texts, contacts and call audio over Bluetooth all work.
 
-With **Call control** enabled on Android, the receiving app can answer, decline and place calls on Android's SIM. On iPhone this uses the iOS call screen. After setting up call audio on Android over Wireless debugging, those calls play through the receiving phone. Phones that allow call audio injection also carry the receiving phone’s microphone to the caller. [Android setup](android/README.md#call-audio)
+## Pair the phones
 
-The app uses its own calls, SMS and contacts views. Without call control, an incoming-call alert displays the Android call. With Call control enabled, calls handled by ezcall also appear in the iPhone’s Phone Recents and can be redialed through the paired Android. Android SMS appears in ezcall. Android may offer only a call-state alert if the caller number is unavailable. Current versions sync up to 5,000 SMS in pages of 100. Older versions without paged sync receive up to 100 recent messages. Contact sync is limited to 5,000 records. [Apple default calling apps](https://developer.apple.com/documentation/CallKit/Preparing-your-app-to-be-the-default-calling-app) · [Apple carrier messaging](https://developer.apple.com/documentation/telephonymessagingkit)
+1. On the Sender, open **Connection → Show QR code** and allow Nearby devices if Android asks.
+2. On the second phone, scan the QR code and allow notifications.
+3. On the Sender, choose what to share (calls, SMS, contacts) under **Sharing**.
+4. Turn on **Call control** to answer and place calls. To hear calls on the second phone, follow the one-time [call audio setup](android/README.md#call-audio) with Wireless debugging.
+5. On iPhone, tap the gear at the top of **Recents**, then **Test Connection**.
 
-## Development
+A Sender remembers up to eight paired phones.
 
-| Platform | Stack | Primary guides |
-| --- | --- | --- |
-| Android 8+ Sender, Android 10+ Receiver | Kotlin, Android BLE GATT server for the sender, central for the receiver, and foreground services | [BLE overview](https://developer.android.com/develop/connectivity/bluetooth/ble/ble-overview) · [Bluetooth permissions](https://developer.android.com/develop/connectivity/bluetooth/bt-permissions) · [GATT server](https://developer.android.com/reference/android/bluetooth/BluetoothGattServer) · [Foreground service types](https://developer.android.com/develop/background-work/services/fgs/service-types) · [SMS APIs](https://developer.android.com/reference/android/provider/Telephony.Sms) · [Contacts Provider](https://developer.android.com/identity/providers/contacts-provider) |
-| iOS 16+ | SwiftUI, Core Bluetooth central/restoration and local notifications | [Central programming guide](https://developer.apple.com/library/archive/documentation/NetworkingInternetWeb/Conceptual/CoreBluetooth_concepts/PerformingCommonCentralRoleTasks/PerformingCommonCentralRoleTasks.html) · [Bluetooth background execution](https://developer.apple.com/library/archive/documentation/NetworkingInternetWeb/Conceptual/CoreBluetooth_concepts/CoreBluetoothBackgroundProcessingForIOSApps/PerformingTasksWhileYourAppIsInTheBackground.html) · [Restoration limits](https://developer.apple.com/library/archive/qa/qa1962/_index.html) · [Local notifications](https://developer.apple.com/documentation/usernotifications/scheduling-a-notification-locally-from-your-app) · [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) |
+## Limitations
 
-- [Bluetooth protocol and test vectors](docs/protocol-v1.md)
-- [Security design and device tests](docs/security.md)
-- [Android Receiver setup and build](android/receiver/README.md)
+- If you force-quit the app on iPhone, iOS stops background delivery until you open it again.
+- The phones must be within Bluetooth range. Waking the iPhone remotely needs a paid Apple account and your own push server ([`services/push`](services/push)).
+- Relaying call audio depends on the Android phone's hardware and does not work on every model.
+- This release has not been tested on every phone yet. Please [report problems](https://github.com/mmhdih/TACALL/issues).
 
-## Distribution
+## Privacy and security
 
-Google Play reviews access to SMS and call logs. Its published exceptions include cross-device synchronization. The installer and OS must permit restricted permissions on the test device as well. Enable only the categories you want and check the permission status on Android. [Google Play SMS and Call Log policy](https://support.google.com/googleplay/android-developer/answer/10208820)
+- Pairing uses a QR code with P-256 keys, and all traffic is encrypted with AES-256-GCM.
+- Call audio, texts and contacts stay between your phones. A connection report is sent only when you choose to send one.
+- Details: [security design](docs/security.md) · [Bluetooth protocol](docs/protocol-v1.md)
 
-Android shows optional wallet addresses and a feedback link under **Support ezcall**. The iPhone app offers a review link for the public App Store release or a feedback link for the beta. [iOS review configuration](ios/README.md#reviews)
+## TestFlight (paid Apple Developer account)
 
-iOS background delivery is subject to system Bluetooth restoration limits. After explicitly force-quitting ezcall on iPhone, reopen it to resume background delivery. When a relay is offline, recent SMS can be recovered with a sync. If the Bluetooth connection drops, PushKit can wake the paired iPhone over the internet for an incoming call. [Apple restoration behavior](https://developer.apple.com/library/archive/qa/qa1962/_index.html)
+With a paid account you can install the full iPhone app, including the widget, SMS-code AutoFill and Siri, through TestFlight. Add the secrets listed at the top of [`testflight.yml`](.github/workflows/testflight.yml) to the repository settings and run **Bat Sign to TestFlight** from the Actions tab.
 
-## Build and contribute
+## Build from source
 
-For Android, install JDK 21 and Android SDK 36. Run the following from the `android` directory. On Windows use `.\gradlew.bat` in place of `./gradlew`.
+| Part | Tools | Command or guide |
+|---|---|---|
+| Android | JDK 21, Android SDK 36 | In `android`: `./gradlew :app:assembleDebug :receiver:assembleDebug` · [guide](android/README.md) |
+| iPhone | Xcode 26 | `ios/ezcall.xcodeproj` · [guide](ios/README.md) |
+| Push server | Node.js | [`services/push`](services/push) |
 
-```sh
-./gradlew :app:assembleDebug :receiver:assembleDebug :app:testDebugUnitTest :receiver:testDebugUnitTest
-```
+To publish a release, set the same version in `android/app`, `android/receiver` and the iOS project, then push a tag such as `v1.0.1`. [`release.yml`](.github/workflows/release.yml) builds everything, signs the APKs with the `BATSIGN_ANDROID_SIGNING_PASSPHRASE` secret and publishes the release. Never change that secret: Android refuses updates signed with a different key.
 
-The [iPhone guide](ios/README.md) covers signing, Swift protocol checks and physical-device tests. The Kotlin and Swift implementations share a [test vector](tests/protocol-v1.json). GitHub Pages serves the static Persian and English entry points in `docs/index.html` and `docs/en.html` on `main`.
+## Credits and license
 
-For a bug report, include both device models, OS and app versions, and steps to reproduce. Remove phone numbers, SMS contents and pairing codes. For a pull request, describe how you tested the affected role. [GitHub Issues](https://github.com/ehsatn/EZcall/issues)
-
-Original ezcall code is available under the [MIT License](LICENSE). Third-party components retain their own terms. [Third-party notices](THIRD_PARTY.md)
+Bat Sign is built on [EZcall](https://github.com/ehsatn/EZcall), and its Bluetooth protocol is unchanged. The code is under the [MIT License](LICENSE); third-party components keep their own terms ([notices](THIRD_PARTY.md)). The Bat Sign logo is an original design and is not affiliated with any other brand or character.
