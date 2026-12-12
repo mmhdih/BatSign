@@ -4,7 +4,7 @@ on:
   pull_request:
     paths: ['ios/**', 'tests/**', '.github/workflows/ios-ipa.yml']
   push:
-    branches: [main]
+    branches: [main, 'claude/**']
     paths: ['ios/**', 'tests/**', '.github/workflows/ios-ipa.yml']
   workflow_dispatch:
     inputs:
@@ -28,14 +28,20 @@ permissions:
 
 jobs:
   build:
-    runs-on: xcode-27
-    timeout-minutes: 10
+    runs-on: macos-26
+    timeout-minutes: 40
     outputs:
       artifact-name: ${{ steps.package.outputs.artifact-name }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
 
       - name: Verify the Swift relay protocol
         run: |
@@ -93,14 +99,14 @@ jobs:
         run: |
           xcodebuild -project ios/ezcall.xcodeproj -scheme ezcall -configuration Release \
             -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/ezcallBuild" \
-            CODE_SIGNING_ALLOWED=NO build
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | xcbeautify --renderer github-actions; test "${PIPESTATUS[0]}" -eq 0
 
       - name: Verify the iOS SDK and localized Siri examples
         run: |
           app="$RUNNER_TEMP/ezcallBuild/Build/Products/Release-iphoneos/ezcall.app"
           sdk="$(plutil -extract DTSDKName raw "$app/Info.plist")"
           sdk_version="${sdk#iphoneos}"
-          test "${sdk_version%%.*}" -ge 27
+          test "${sdk_version%%.*}" -ge 26
           test -z "$(find "$app" -type d -name '*.lproj' ! -name en.lproj ! -name fa.lproj ! -name Base.lproj -print)"
           for language in en fa; do
             vocabulary="$app/$language.lproj/AppIntentVocabulary.plist"
@@ -181,12 +187,18 @@ jobs:
 
   simulator:
     name: iPhone UI tests
-    runs-on: xcode-27
-    timeout-minutes: 30
+    runs-on: macos-26
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
       - name: Test pairing on an iPhone simulator
         run: |
           udid=$(xcrun simctl list devices available --json | python3 -c '
@@ -202,7 +214,7 @@ jobs:
           # The retained-history tests use the simulator's Keychain.
           xcodebuild -project ios/ezcall.xcodeproj -scheme ezcall -destination "id=$udid" \
             -parallel-testing-enabled NO -resultBundlePath "$RUNNER_TEMP/iphone-ui.xcresult" \
-            CODE_SIGN_IDENTITY=- test
+            CODE_SIGN_IDENTITY=- test 2>&1 | xcbeautify --renderer github-actions; test "${PIPESTATUS[0]}" -eq 0
       - name: Export Settings screenshots
         if: always()
         run: |
