@@ -34,6 +34,11 @@
         57D000000000000000000022 /* sms-shimmer.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000023 /* sms-shimmer.wav */; };
         57D000000000000000000024 /* sms-melodic-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000025 /* sms-melodic-chime.wav */; };
         57D000000000000000000026 /* sms-sparkle.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000027 /* sms-sparkle.wav */; };
+        BA7516000000000000000001 /* ring-signal.wav in Resources */ = {isa = PBXBuildFile; fileRef = BA7516000000000000000002 /* ring-signal.wav */; };
+        BA7516000000000000000003 /* ring-beacon.wav in Resources */ = {isa = PBXBuildFile; fileRef = BA7516000000000000000004 /* ring-beacon.wav */; };
+        BA7516000000000000000005 /* ring-nightwatch.wav in Resources */ = {isa = PBXBuildFile; fileRef = BA7516000000000000000006 /* ring-nightwatch.wav */; };
+        BA7516000000000000000007 /* ring-pulse.wav in Resources */ = {isa = PBXBuildFile; fileRef = BA7516000000000000000008 /* ring-pulse.wav */; };
+        BA7516000000000000000009 /* ring-chime.wav in Resources */ = {isa = PBXBuildFile; fileRef = BA7516000000000000000010 /* ring-chime.wav */; };
         57D000000000000000000028 /* sms-digital-pulse.wav in Resources */ = {isa = PBXBuildFile; fileRef = 57D000000000000000000029 /* sms-digital-pulse.wav */; };
         AA00000000000000000000E7 /* DialLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA00000000000000000000E8 /* DialLink.swift */; };
         AA0000000000000000000008 /* CallBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA0000000000000000000019 /* CallBridge.swift */; };
@@ -45,6 +50,8 @@
         A817B02C12F9434EA37AF605 /* SmsWorkflow.swift in Sources */ = {isa = PBXBuildFile; fileRef = A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */; };
         AA000000000000000000000B /* SharedViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001C /* SharedViews.swift */; };
         AA000000000000000000000C /* InCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001D /* InCallView.swift */; };
+        BB5161A00000000000000003 /* BatSignPhoneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5161A00000000000000004 /* BatSignPhoneViews.swift */; };
+        BB5161A00000000000000001 /* BatSignPersonalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5161A00000000000000002 /* BatSignPersonalization.swift */; };
         AA000000000000000000000D /* EzcallLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001E /* EzcallLanguage.swift */; };
         AA000000000000000000000E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F /* Localizable.xcstrings */; };
         57D00000000000000000002A /* NotificationSettings.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000002B /* NotificationSettings.xcstrings */; };
@@ -140,6 +147,8 @@
         A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmsWorkflow.swift; sourceTree = "<group>"; };
         AA000000000000000000001C /* SharedViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SharedViews.swift; sourceTree = "<group>"; };
         AA000000000000000000001D /* InCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InCallView.swift; sourceTree = "<group>"; };
+        BB5161A00000000000000004 /* BatSignPhoneViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatSignPhoneViews.swift; sourceTree = "<group>"; };
+        BB5161A00000000000000002 /* BatSignPersonalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatSignPersonalization.swift; sourceTree = "<group>"; };
         AA000000000000000000001E /* EzcallLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EzcallLanguage.swift; sourceTree = "<group>"; };
         AA000000000000000000001F /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
         57D00000000000000000002B /* NotificationSettings.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = NotificationSettings.xcstrings; sourceTree = "<group>"; };
@@ -158,6 +167,11 @@
         57D000000000000000000023 /* sms-shimmer.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-shimmer.wav"; sourceTree = "<group>"; };
         57D000000000000000000025 /* sms-melodic-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-melodic-chime.wav"; sourceTree = "<group>"; };
         57D000000000000000000027 /* sms-sparkle.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-sparkle.wav"; sourceTree = "<group>"; };
+        BA7516000000000000000002 /* ring-signal.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ring-signal.wav"; sourceTree = "<group>"; };
+        BA7516000000000000000004 /* ring-beacon.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ring-beacon.wav"; sourceTree = "<group>"; };
+        BA7516000000000000000006 /* ring-nightwatch.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ring-nightwatch.wav"; sourceTree = "<group>"; };
+        BA7516000000000000000008 /* ring-pulse.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ring-pulse.wav"; sourceTree = "<group>"; };
+        BA7516000000000000000010 /* ring-chime.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "ring-chime.wav"; sourceTree = "<group>"; };
         57D000000000000000000029 /* sms-digital-pulse.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = "sms-digital-pulse.wav"; sourceTree = "<group>"; };
         AA0000000000000000000023 /* InfoPlist.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = InfoPlist.xcstrings; sourceTree = "<group>"; };
         AA0000000000000000000091 /* SiriShortcuts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SiriShortcuts.swift; sourceTree = "<group>"; };
@@ -235,6 +249,8 @@
                 A817B02C12F9434EA37AF606 /* SmsWorkflow.swift */,
                 AA000000000000000000001C /* SharedViews.swift */,
                 AA000000000000000000001D /* InCallView.swift */,
+                BB5161A00000000000000004 /* BatSignPhoneViews.swift */,
+                BB5161A00000000000000002 /* BatSignPersonalization.swift */,
                 AA000000000000000000001E /* EzcallLanguage.swift */,
                 AA0000000000000000000091 /* SiriShortcuts.swift */,
                 AA0000000000000000000095 /* IOSUpdatePolicy.swift */,
@@ -261,6 +277,11 @@
                 57D000000000000000000023 /* sms-shimmer.wav */,
                 57D000000000000000000025 /* sms-melodic-chime.wav */,
                 57D000000000000000000027 /* sms-sparkle.wav */,
+                BA7516000000000000000002 /* ring-signal.wav */,
+                BA7516000000000000000004 /* ring-beacon.wav */,
+                BA7516000000000000000006 /* ring-nightwatch.wav */,
+                BA7516000000000000000008 /* ring-pulse.wav */,
+                BA7516000000000000000010 /* ring-chime.wav */,
                 57D000000000000000000029 /* sms-digital-pulse.wav */,
             );
             path = ezcall;
@@ -412,6 +433,11 @@
                 57D000000000000000000022 /* sms-shimmer.wav in Resources */,
                 57D000000000000000000024 /* sms-melodic-chime.wav in Resources */,
                 57D000000000000000000026 /* sms-sparkle.wav in Resources */,
+                BA7516000000000000000001 /* ring-signal.wav in Resources */,
+                BA7516000000000000000003 /* ring-beacon.wav in Resources */,
+                BA7516000000000000000005 /* ring-nightwatch.wav in Resources */,
+                BA7516000000000000000007 /* ring-pulse.wav in Resources */,
+                BA7516000000000000000009 /* ring-chime.wav in Resources */,
                 57D000000000000000000028 /* sms-digital-pulse.wav in Resources */,
                 AA000000000000000000000E /* Localizable.xcstrings in Resources */,
                 57D00000000000000000002A /* NotificationSettings.xcstrings in Resources */,
@@ -462,6 +488,8 @@
                 C04A00000000000000000014 /* ContactHistory.m in Sources */,
                 AA000000000000000000000B /* SharedViews.swift in Sources */,
                 AA000000000000000000000C /* InCallView.swift in Sources */,
+                BB5161A00000000000000003 /* BatSignPhoneViews.swift in Sources */,
+                BB5161A00000000000000001 /* BatSignPersonalization.swift in Sources */,
                 AA000000000000000000000D /* EzcallLanguage.swift in Sources */,
                 AA0000000000000000000090 /* SiriShortcuts.swift in Sources */,
                 AA0000000000000000000094 /* IOSUpdatePolicy.swift in Sources */,
@@ -574,7 +602,10 @@
                 DEBUG_INFORMATION_FORMAT = dwarf;
                 ENABLE_TESTABILITY = YES;
                 CURRENT_PROJECT_VERSION = 154;
-                EZCALL_BUNDLE_IDENTIFIER = app.xcall.relay;
+                BATSIGN_PUSH_SERVER = "";
+                BATSIGN_TESTFLIGHT_URL = "";
+                BATSIGN_UPDATE_POLICY_URL = "";
+                EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
                 MARKETING_VERSION = 0.1.38;
                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -587,7 +618,10 @@
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
                 CURRENT_PROJECT_VERSION = 154;
-                EZCALL_BUNDLE_IDENTIFIER = app.xcall.relay;
+                BATSIGN_PUSH_SERVER = "";
+                BATSIGN_TESTFLIGHT_URL = "";
+                BATSIGN_UPDATE_POLICY_URL = "";
+                EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
                 MARKETING_VERSION = 0.1.38;
                 SWIFT_COMPILATION_MODE = wholemodule;
                 VALIDATE_PRODUCT = YES;
@@ -597,6 +631,7 @@
         AA0000000000000000000052 /* Debug */ = {
             isa = XCBuildConfiguration;
             buildSettings = {
+                ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "BatSignNight BatSignGold BatSignMono";
                 ASSETCATALOG_COMPILER_APPICON_NAME = EzcallAppIcon;
                 CODE_SIGN_ENTITLEMENTS = "$(EZCALL_CALLING_APP_ENTITLEMENTS)";
                 EZCALL_CALLING_APP_ENTITLEMENTS = Ezcall.entitlements;
@@ -624,6 +659,7 @@
         AA0000000000000000000053 /* Release */ = {
             isa = XCBuildConfiguration;
             buildSettings = {
+                ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES = "BatSignNight BatSignGold BatSignMono";
                 ASSETCATALOG_COMPILER_APPICON_NAME = EzcallAppIcon;
                 CODE_SIGN_ENTITLEMENTS = "$(EZCALL_CALLING_APP_ENTITLEMENTS)";
                 EZCALL_CALLING_APP_ENTITLEMENTS = EzcallDefaultCalling.entitlements;

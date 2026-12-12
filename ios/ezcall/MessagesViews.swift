@@ -13,55 +13,6 @@ extension EnvironmentValues {
 }
 import UIKit
 
-struct MessageInboxActions: View {
-    @Binding var search: String
-    let canCompose: Bool
-    let height: CGFloat
-    let compose: () -> Void
-    @FocusState private var searching: Bool
-
-    var body: some View {
-        HStack(spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: "magnifyingglass")
-                    .accessibilityHidden(true)
-                TextField("Search messages", text: $search)
-                    .focused($searching)
-                    .submitLabel(.search)
-                    .onSubmit { searching = false }
-                if !search.isEmpty {
-                    Button { search = "" } label: {
-                        Image(systemName: "xmark.circle.fill").frame(width: 44, height: 44)
-                    }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Clear search")
-                }
-            }
-            .padding(.leading, 14)
-            .padding(.trailing, 8)
-            .frame(maxWidth: .infinity, minHeight: height)
-
-            newMessage
-        }
-        .capsuleGlass()
-    }
-
-    private var newMessage: some View {
-        Button {
-            searching = false
-            compose()
-        } label: {
-            Image(systemName: "square.and.pencil")
-                .font(.system(size: height * 0.4, weight: .semibold))
-                .frame(width: height, height: height)
-                .contentShape(Circle())
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("New Message")
-        .disabled(!canCompose)
-    }
-}
-
 struct MessageDestination: Hashable {
     let address: String
     let messageID: String?
@@ -144,6 +95,7 @@ struct MessagesView: View {
             }
         }
         .navigationTitle("Messages")
+        .searchable(text: $search, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search")
         .navigationDestination(for: MessageDestination.self) { destination in
             ConversationView(relay: relay, address: destination.address, messageID: destination.messageID)
         }
@@ -260,7 +212,7 @@ struct MessagesView: View {
                     .padding(.horizontal, 12)
                     .padding(.vertical, 7)
                     .background(BubbleShape(received: received).fill(
-                        Color(uiColor: received ? .systemGray5 : .systemGreen)))
+                        Color(uiColor: received ? .systemGray5 : .systemBlue)).flipsForRightToLeftLayoutDirection(true))
                     .frame(maxWidth: .infinity, alignment: received ? .leading : .trailing)
             }
         }
@@ -270,14 +222,14 @@ struct MessagesView: View {
     }
 
     private func row(_ thread: Thread) -> some View {
-        HStack(spacing: 12) {
-            Avatar(name: relay.contactName(for: thread.id), size: 44)
-                .overlay(alignment: .bottomTrailing) {
-                    if thread.unread {
-                        Circle().fill(Color(uiColor: .systemBlue)).frame(width: 10, height: 10)
-                    }
-                }
+        HStack(spacing: 8) {
+            Circle()
+                .fill(thread.unread ? Color(uiColor: .systemBlue) : Color.clear)
+                .frame(width: 10, height: 10)
                 .accessibilityHidden(true)
+            Avatar(name: relay.contactName(for: thread.id), size: 44, address: thread.latest.address)
+                .accessibilityHidden(true)
+                .padding(.trailing, 4)
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Text(relay.name(for: thread.latest.address))
@@ -308,6 +260,7 @@ struct MessagesView: View {
         }
         .padding(.vertical, 2)
         .accessibilityElement(children: .combine)
+        .accessibilityValue(thread.unread ? Text("Unread") : Text(""))
     }
 }
 
@@ -528,14 +481,14 @@ struct ConversationView: View {
             .scrollDismissesKeyboard(.interactively)
             .scrollDisabled(reactionMessageID != nil)
             .accessibilityHidden(reactionMessageID != nil)
-        .navigationTitle("")
+        .navigationTitle(relay.name(for: address))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.visible, for: .navigationBar)
         .toolbarBackground(.hidden, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Button { showContact = true } label: {
-                    Avatar(name: contactName, size: 44)
+                    Avatar(name: contactName, size: 44, address: address)
                 }
                 .buttonStyle(.plain)
                 .accessibilityLabel(relay.name(for: address))
@@ -543,7 +496,7 @@ struct ConversationView: View {
             }
             ToolbarItemGroup(placement: .navigationBarTrailing) {
                 Button { relay.dial(address, sceneID: sceneID) } label: { Label("Call", systemImage: "phone") }
-                    .tint(Color.primary)
+                    .accessibilityLabel(ezText("Call %@", relay.name(for: address)))
                 Menu {
                     if blocked {
                         Button {
@@ -553,7 +506,6 @@ struct ConversationView: View {
                         Button(role: .destructive) { confirmBlock = true } label: { Label("Block Sender", systemImage: "hand.raised") }
                     }
                 } label: { Label("Message Options", systemImage: "ellipsis.circle") }
-                .tint(Color.primary)
             }
         }
         .task(id: address) {
@@ -867,7 +819,8 @@ struct ConversationView: View {
                 .padding(.horizontal, 15)
                 .padding(.vertical, 9)
                 .background(shape.fill(row.received || webLink || unattachedReaction != nil ?
-                                       Color(uiColor: .systemGray5) : Color(uiColor: .systemGreen)))
+                                       Color(uiColor: .systemGray5) : Color(uiColor: .systemBlue))
+                    .flipsForRightToLeftLayoutDirection(true))
                 .contentShape(.contextMenuPreview, shape)
                 .accessibilityLabel((row.received ? relay.name(for: address) : ezText("You")) + ", " +
                                     (unattachedReaction.map { ezText($0.0.label) + ", " + $0.1 } ?? row.body))
@@ -1044,7 +997,7 @@ struct NewMessageView: View {
                     Avatar(name: suggestion.name, size: 36)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(suggestion.name).foregroundStyle(.primary)
-                        Text(suggestion.number).font(.subheadline).foregroundStyle(.secondary)
+                        Text(verbatim: phoneIsolated(suggestion.number)).font(.subheadline).foregroundStyle(.secondary)
                     }
                 }
             }
@@ -1113,12 +1066,21 @@ struct NewMessageView: View {
 @MainActor
 struct ContactNumberPicker: View {
     let contacts: [RelayContact]
+    /// Receives the contact and number instead of `finish`, as when adding a favorite.
+    let choose: ((RelayContact, String) -> Void)?
     let finish: (String?, String?) -> Void
     @Environment(\.relaySceneID) private var sceneID
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
     @State private var search = ""
     @State private var phoneContacts: [RelayContact] = []
+
+    init(contacts: [RelayContact], choose: ((RelayContact, String) -> Void)? = nil,
+         finish: @escaping (String?, String?) -> Void) {
+        self.contacts = contacts
+        self.choose = choose
+        self.finish = finish
+    }
 
     var body: some View {
         let imported = Set(contacts.map(\.id))
@@ -1136,11 +1098,16 @@ struct ContactNumberPicker: View {
             }
             ForEach(visible) { contact in
                 ForEach(Array(Set(contact.numbers)).sorted(), id: \.self) { number in
-                    Button { finish(number, sceneID) } label: {
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text(contact.name.isEmpty ? ezText("No Name") : contact.name)
-                                .foregroundStyle(.primary)
-                            Text(number).font(.subheadline).foregroundStyle(.secondary)
+                    Button {
+                        if let choose { choose(contact, number) } else { finish(number, sceneID) }
+                    } label: {
+                        HStack(spacing: 12) {
+                            Avatar(name: contact.name.isEmpty ? nil : contact.name, size: 36, address: number)
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text(contact.name.isEmpty ? ezText("No Name") : contact.name)
+                                    .foregroundStyle(.primary)
+                                Text(verbatim: phoneIsolated(number)).font(.subheadline).foregroundStyle(.secondary)
+                            }
                         }
                     }
                 }
@@ -1196,9 +1163,10 @@ func fetchPhoneContacts(excludingManagedCopies: Bool = false) async -> [RelayCon
         let request = CNContactFetchRequest(keysToFetch: keys)
         request.sortOrder = .userDefault
         var contacts: [RelayContact] = []
+        let managedCopies = excludingManagedCopies ? ContactCopies.managedContactIdentifiers() : []
         do {
             try CNContactStore().enumerateContacts(with: request) { contact, _ in
-                if excludingManagedCopies,
+                if excludingManagedCopies, managedCopies.contains(contact.identifier) ||
                    contact.urlAddresses.contains(where: { ($0.value as String).hasPrefix("x-easycall-managed:") }) { return }
                 let numbers = contact.phoneNumbers.map { $0.value.stringValue }
                 guard !numbers.isEmpty else { return }
@@ -1242,8 +1210,21 @@ private struct SMSComposer: View {
         self.sent = sent
     }
 
+    /// Android accepts up to 1,024 bytes of UTF-8 per SMS request; Persian letters take two bytes each.
+    private static let byteLimit = 1_024
     private var waiting: Bool { relay.sendingSMS && requestID != nil && isNewMessage }
     private var hasText: Bool { !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+    private var byteCount: Int { text.utf8.count }
+    private var overLimit: Bool { byteCount > Self.byteLimit }
+
+    /// SMS parts: 160 (then 153) plain characters, or 70 (then 67) when the text needs Unicode.
+    private var segments: Int {
+        let plain = text.unicodeScalars.allSatisfy(\.isASCII)
+        let units = plain ? text.unicodeScalars.count : text.utf16.count
+        let single = plain ? 160 : 70
+        let multiple = plain ? 153 : 67
+        return units <= single ? 1 : (units + multiple - 1) / multiple
+    }
     private var ready: Bool {
         relay.status == .connected && relay.canSendSMS && (isNewMessage || smsDestination(address) != nil) &&
             SimLinePicker.canUse(relay.senderStatus?.sim_routes, calls: false, selected: sim)
@@ -1263,6 +1244,7 @@ private struct SMSComposer: View {
                     .disabled(waiting)
             }
             field
+            counter
         }
         .padding(.horizontal, 12)
         .padding(.top, 6)
@@ -1294,6 +1276,21 @@ private struct SMSComposer: View {
         return nil
     }
 
+    /// Shown near the length limit, like the character count in Messages.
+    @ViewBuilder
+    private var counter: some View {
+        if byteCount > Self.byteLimit - 160 {
+            let remaining = Self.byteLimit - byteCount
+            Text(remaining >= 0 ? ezText("%1$@ SMS · %2$@ left", ezNumber(segments), ezNumber(remaining))
+                                : ezText("%@ over the limit", ezNumber(-remaining)))
+                .font(.caption.monospacedDigit())
+                .foregroundStyle(remaining >= 0 ? Color.secondary : Color.red)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.trailing, 8)
+                .accessibilityAddTraits(.updatesFrequently)
+        }
+    }
+
     @ViewBuilder
     private var field: some View {
         let content = HStack(alignment: .bottom, spacing: 4) {
@@ -1321,7 +1318,7 @@ private struct SMSComposer: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .disabled(!ready || smsDestination(address) == nil || text.utf8.count > 1_024 || relay.sendingSMS)
+                    .disabled(!ready || smsDestination(address) == nil || overLimit || relay.sendingSMS)
                     .accessibilityLabel("Schedule SMS")
                 }
                 Button {
@@ -1330,12 +1327,13 @@ private struct SMSComposer: View {
                     Image(systemName: "arrow.up.circle.fill")
                         .font(.system(size: 30))
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, ready && hasText ? Color(uiColor: .systemGreen) : Color(uiColor: .systemGray3))
+                        .foregroundStyle(.white, ready && hasText && !overLimit ? Color(uiColor: .systemBlue)
+                                                                                : Color(uiColor: .systemGray3))
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
-                .disabled(!hasText || !ready || relay.sendingSMS)
+                .disabled(!hasText || !ready || relay.sendingSMS || overLimit)
                 .accessibilityLabel("Send")
             }
         }
@@ -1363,7 +1361,7 @@ private struct SMSComposer: View {
             problem = ezText("Choose a contact or enter a phone number.")
             return
         }
-        guard text.utf8.count <= 1_024 else {
+        guard !overLimit else {
             problem = ezText("This message is too long to send as SMS.")
             return
         }
