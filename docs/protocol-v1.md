@@ -1,6 +1,6 @@
 # ezcall Bluetooth protocol v1
 
-Android advertises a connectable BLE GATT service. The receiving phone (iPhone or Android) is the central and enables TX indications before writing to RX. These UUIDs are public and carry no personal data.
+Android advertises a connectable BLE GATT service. The receiving phone (iPhone or Android) is the central and enables TX indications before writing to RX. These UUIDs are public and the same on every Sender. They contain no personal data, but the fixed service UUID, which iOS needs for background reconnection, lets a nearby scanner recognize an advertising EZcall Sender. The Sender includes its device name in advertisements only while a pairing window is open. See [Bluetooth advertising](security.md#bluetooth-advertising).
 
 | Attribute | UUID | Operation |
 | --- | --- | --- |
@@ -21,6 +21,7 @@ Each direction is a byte stream. A frame starts with a four-byte big-endian leng
 4. Each encrypted body is `03 || counter || ciphertext || tag`. The unsigned counter is eight-byte big-endian and starts at zero independently for each direction on each connection. The AES-256-GCM nonce is four zero bytes followed by the counter. The first nine body bytes form the associated data and the tag is 16 bytes. Reject an unexpected counter, malformed frame, or failed authentication and terminate the session.
 5. The first encrypted JSON object from the receiver is `{"type":"ready"}`. Android proves the reverse direction with its own `{"type":"ready"}`. Sensitive data can only flow after both sides authenticate and Android has granted the corresponding sharing permission.
 6. Key rotation keeps a copied QR from working after enrollment. Both sides derive `next` with the same HKDF input and salt and the info label `xcall/v1/next`. A receiver that has stored `next` adds `"rekey":"1"` to its `ready`. Android then saves `next` in place of its secret and uses it for the next handshake. The receiver keeps the key that verified this handshake along with `next`, and accepts Android's proof under either key. Whichever key verifies becomes current, so a lost `ready` never locks the receiver out. New pairings require `rekey`. The untagged hello remains available for the one migrated legacy pairing, or for initial pairing by a legacy receiver when that slot is free. An updated receiver connecting to an older Sender uses the original untagged hello.
+7. A legacy receiver never sends `rekey`, so its slot keeps the original QR secret. A copy of that QR stays valid for the slot until the owner unpairs it. To limit this, the Sender should show a visible confirmation naming the receiver that just paired, for example "Paired with iPhone", and list paired receivers with their last connection time so the owner notices an unexpected enrollment. Owners should re-pair legacy receivers after updating them so the pairing rotates its key.
 
 ## Events
 
