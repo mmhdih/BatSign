@@ -9,6 +9,8 @@
 
 <h3 align="center">از همین گوشی، با سیم‌کارت گوشی دیگرت تماس بگیر.</h3>
 
+<p align="center">طراحی، توسعه و نگهداری: <a href="https://github.com/mmhdih"><b>@mmhdih</b></a></p>
+
 <p align="center">
   <a href="https://github.com/mmhdih/BatSign/releases/latest"><b>دانلود آخرین نسخه</b></a> ·
   <a href="README.en.md">English</a> ·
@@ -227,8 +229,10 @@ Bat Sign فرستنده را باز کنید و **شروع راهنمای راه
 
 **انتشار نسخه:** شمارهٔ نسخهٔ جدید را در `android/app`، `android/receiver` و پروژهٔ iOS یکسان کنید و در `main` ادغام کنید. [`release.yml`](.github/workflows/release.yml) تگ `v<نسخه>` را می‌سازد، فایل‌ها را می‌سازد، APKها را با Secret `BATSIGN_ANDROID_SIGNING_PASSPHRASE` امضا می‌کند و نسخه را منتشر می‌کند. این Secret را هرگز عوض نکنید، وگرنه به‌روزرسانی روی نسخهٔ نصب‌شده انجام نمی‌شود.
 
-## سپاس و مجوز
+## سازنده، سپاس و مجوز
 
-Bat Sign بر پایهٔ [EZcall](https://github.com/ehsatn/EZcall) ساخته شده است و پروتکل بلوتوث آن تغییری نکرده است. کد تحت [مجوز MIT](LICENSE) است و اجزای دیگران مجوز خودشان را دارند ([فهرست](THIRD_PARTY.md)).
+**Bat Sign را [@mmhdih](https://github.com/mmhdih) طراحی، توسعه و نگهداری می‌کند:** برند و ظاهر تازهٔ هر سه برنامه، رابط آیفون به سبک برنامهٔ Phone، اصلاح مشکلات امنیتی و پایداری، و ساخت و انتشار نسخه‌ها. پیشنهاد و گزارش مشکل را در [Issues](https://github.com/mmhdih/BatSign/issues) بفرستید.
+
+Bat Sign بر پایهٔ کد متن‌باز [EZcall](https://github.com/ehsatn/EZcall) ساخته شده است و از سازندگان آن سپاسگزاریم. تاریخچهٔ کامیت‌های EZcall در همین مخزن حفظ شده و پروتکل بلوتوث تغییری نکرده است. کد تحت [مجوز MIT](LICENSE) است و اجزای دیگران مجوز خودشان را دارند ([فهرست](THIRD_PARTY.md)).
 
 </div>

@@ -7,6 +7,8 @@
 
 <h3 align="center">Call from this phone with the SIM in your other phone.</h3>
 
+<p align="center">Designed, developed and maintained by <a href="https://github.com/mmhdih"><b>@mmhdih</b></a></p>
+
 <p align="center">
   <a href="https://github.com/mmhdih/BatSign/releases/latest"><b>Download the latest release</b></a> ·
   <a href="README.md">فارسی</a> ·
@@ -225,6 +227,8 @@ The screenshots use made-up data. Names and numbers are not real.
 
 **Publishing a release:** set the same new version in `android/app`, `android/receiver` and the iOS project and merge it into `main`. [`release.yml`](.github/workflows/release.yml) then creates the `v<version>` tag, builds everything, signs the APKs with the `BATSIGN_ANDROID_SIGNING_PASSPHRASE` secret and publishes the release. Never change that secret: Android refuses updates signed with a different key.
 
-## Credits and license
+## Maintainer, credits and license
 
-Bat Sign is built on [EZcall](https://github.com/ehsatn/EZcall), and its Bluetooth protocol is unchanged. The code is under the [MIT License](LICENSE); third-party components keep their own terms ([notices](THIRD_PARTY.md)).
+**Bat Sign is designed, developed and maintained by [@mmhdih](https://github.com/mmhdih):** the new brand and look of all three apps, the iPhone interface in the style of the Phone app, the security and stability fixes, and building and publishing the releases. Send ideas and problem reports through [Issues](https://github.com/mmhdih/BatSign/issues).
+
+Bat Sign is built on the open-source [EZcall](https://github.com/ehsatn/EZcall), with thanks to its authors. EZcall's commit history is kept in this repository, and the Bluetooth protocol is unchanged. The code is under the [MIT License](LICENSE); third-party components keep their own terms ([notices](THIRD_PARTY.md)).
