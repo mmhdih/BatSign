@@ -1,0 +1,229 @@
+name: Bat Sign release
+
+# Publishes an official Bat Sign release when a version tag such as v1.0.0 is
+# pushed (or when run by hand with an existing tag). The release holds:
+#   - batsign-sender-<version>-release.apk    signed Android Sender
+#   - batsign-receiver-<version>-release.apk  signed Android Receiver
+#   - BatSign-iPhone-<version>-free.ipa        unsigned iPhone app for free sideloading
+#   - SHA256SUMS.txt
+# The Android asset names are what the apps' built-in updater looks for.
+# Needs the BATSIGN_ANDROID_SIGNING_PASSPHRASE secret (see android-apk.yml).
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to release, for example v1.0.0'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    outputs:
+      fingerprint: ${{ steps.sign.outputs.fingerprint }}
+      sender: ${{ steps.sign.outputs.sender }}
+      receiver: ${{ steps.sign.outputs.receiver }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Check the tag and the signing secret
+        env:
+          PASSPHRASE: ${{ secrets.BATSIGN_ANDROID_SIGNING_PASSPHRASE }}
+        run: |
+          if [ -z "$PASSPHRASE" ]; then
+            echo "::error::Add the BATSIGN_ANDROID_SIGNING_PASSPHRASE repository secret first."
+            exit 1
+          fi
+          version="${TAG#v}"
+          for module in app receiver; do
+            name="$(grep -m1 'versionName' "android/$module/build.gradle.kts" | sed -E 's/.*"(.*)".*/\1/')"
+            if [ "$name" != "$version" ]; then
+              echo "::error::android/$module has versionName $name but the tag is $TAG."
+              exit 1
+            fi
+          done
+
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: true
+
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+
+      - name: Test and build release APKs
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest :receiver:testDebugUnitTest :app:assembleRelease :receiver:assembleRelease
+
+      - name: Sign
+        id: sign
+        env:
+          BATSIGN_ANDROID_SIGNING_PASSPHRASE: ${{ secrets.BATSIGN_ANDROID_SIGNING_PASSPHRASE }}
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --quiet 'cryptography>=42'
+          password="$(openssl rand -hex 16)"
+          ks="$RUNNER_TEMP/batsign.p12"
+          fingerprint="$("$RUNNER_TEMP/venv/bin/python" .github/scripts/derive_android_keystore.py "$ks" "$password" | sed 's/^certificate SHA-256: //')"
+          bt="$ANDROID_HOME/build-tools/36.0.0"
+          version="${TAG#v}"
+          out="$RUNNER_TEMP/out"; mkdir -p "$out"
+          sender="batsign-sender-$version-release.apk"
+          receiver="batsign-receiver-$version-release.apk"
+          for pair in "app/build/outputs/apk/release/app-release-unsigned.apk:$sender" \
+                      "receiver/build/outputs/apk/release/receiver-release-unsigned.apk:$receiver"; do
+            src="android/${pair%%:*}"; dst="$out/${pair#*:}"
+            "$bt/zipalign" -P 16 -f 4 "$src" "$RUNNER_TEMP/aligned.apk"
+            "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-pass "pass:$password" --out "$dst" "$RUNNER_TEMP/aligned.apk"
+            "$bt/apksigner" verify "$dst"
+          done
+          rm -f "$ks" "$RUNNER_TEMP/aligned.apk" "$out"/*.idsig
+          echo "fingerprint=$fingerprint" >> "$GITHUB_OUTPUT"
+          echo "sender=$sender" >> "$GITHUB_OUTPUT"
+          echo "receiver=$receiver" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-android
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 50
+    outputs:
+      ipa: ${{ steps.package.outputs.name }}
+      build: ${{ steps.package.outputs.build }}
+    env:
+      BUNDLE_ID: ${{ vars.BATSIGN_BUNDLE_ID || format('io.github.{0}.batsign', github.repository_owner) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/ezcall.xcodeproj -scheme ezcall -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" \
+            EZCALL_BUNDLE_IDENTIFIER="$(echo "$BUNDLE_ID" | tr 'A-Z' 'a-z')" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build \
+            | xcbeautify --renderer github-actions
+
+      - name: Package the IPA
+        id: package
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/ezcall.app"
+          # Extensions need App Groups and extra App IDs that free accounts lack.
+          rm -rf "$app/PlugIns"
+          version="$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          build="$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          if [ "$version" != "${TAG#v}" ]; then
+            echo "::error::The iPhone app is version $version but the tag is $TAG."
+            exit 1
+          fi
+          name="BatSign-iPhone-$version-free.ipa"
+          work="$(mktemp -d)"
+          mkdir "$work/Payload"
+          ditto "$app" "$work/Payload/BatSign.app"
+          mkdir -p "$RUNNER_TEMP/out"
+          (cd "$work" && ditto -c -k --norsrc --keepParent Payload "$RUNNER_TEMP/out/$name")
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release-iphone
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+
+  publish:
+    needs: [android, iphone]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: ${{ runner.temp }}/out
+          merge-multiple: true
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FINGERPRINT: ${{ needs.android.outputs.fingerprint }}
+          SENDER: ${{ needs.android.outputs.sender }}
+          RECEIVER: ${{ needs.android.outputs.receiver }}
+          IPA: ${{ needs.iphone.outputs.ipa }}
+          BUILD: ${{ needs.iphone.outputs.build }}
+        run: |
+          out="$RUNNER_TEMP/out"
+          (cd "$out" && sha256sum *.apk *.ipa > SHA256SUMS.txt && cat SHA256SUMS.txt)
+          version="${TAG#v}"
+          base="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG"
+          cat > "$RUNNER_TEMP/notes.md" <<EOF
+          ## Bat Sign $version
+
+          ### دانلود
+          | دستگاه | فایل |
+          |---|---|
+          | گوشی اندرویدی که سیم‌کارت دارد | [$SENDER]($base/$SENDER) |
+          | گوشی اندرویدی دوم (گیرنده) | [$RECEIVER]($base/$RECEIVER) |
+          | آیفون (نصب رایگان با Sideloadly، AltStore یا SideStore) | [$IPA]($base/$IPA) |
+
+          - اگر گوشی دوم آیفون است، Receiver اندروید لازم نیست.
+          - اگر نسخهٔ اصلی EZcall نصب است، اول آن را حذف کنید؛ امضای Bat Sign فرق دارد.
+          - نسخهٔ آیفون را باید هر ۷ روز دوباره امضا کنید. ویجت، پرکردن خودکار کد پیامکی، Siri و بیدارشدن با Push در نسخهٔ رایگان نیست.
+          - راهنمای کامل نصب و جفت‌کردن: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.fa.md)
+
+          ### Download
+          - **Sender** (Android phone with the SIM): [$SENDER]($base/$SENDER)
+          - **Receiver** (second Android phone): [$RECEIVER]($base/$RECEIVER)
+          - **iPhone** (free sideload, re-sign every 7 days): [$IPA]($base/$IPA)
+
+          Full install and pairing guide: [README](https://github.com/$GITHUB_REPOSITORY/blob/main/README.md)
+
+          ### Verify
+          - Android signing certificate SHA-256: \`$FINGERPRINT\`
+          - iPhone build $BUILD, unsigned (Sideloadly signs it with your Apple ID).
+          - File checksums: \`SHA256SUMS.txt\`
+          EOF
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Bat Sign $version" \
+              --notes-file "$RUNNER_TEMP/notes.md" --prerelease=false --draft=false --latest
+          else
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Bat Sign $version" \
+              --notes-file "$RUNNER_TEMP/notes.md" --latest
+          fi
+          gh release upload "$TAG" "$out"/*.apk "$out"/*.ipa "$out/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --clobber

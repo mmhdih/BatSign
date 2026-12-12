@@ -67,7 +67,7 @@ class ReleaseUpdateTest {
         """{"tag_name":"$tag","draft":false,"prerelease":$prerelease,"assets":[$assets]}"""
 
     private fun asset(role: String, version: String, tag: String): String {
-        val name = "ezcall-$role-$version-release.apk"
+        val name = "batsign-$role-$version-release.apk"
         return """{"name":"$name","state":"uploaded","size":${content.size},"digest":"sha256:$hash",
             "browser_download_url":"https://github.com/mmhdih/TACALL/releases/download/$tag/$name"}"""
     }

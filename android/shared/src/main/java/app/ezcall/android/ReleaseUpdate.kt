@@ -12,7 +12,7 @@ import org.json.JSONException
 import org.json.JSONObject
 
 internal enum class UpdateRole(val assetPrefix: String) {
-    SENDER("ezcall-sender"), RECEIVER("ezcall-receiver")
+    SENDER("batsign-sender"), RECEIVER("batsign-receiver")
 }
 
 internal class ReleaseUpdate(val version: String, val url: URI, val size: Long, val sha256: ByteArray)
