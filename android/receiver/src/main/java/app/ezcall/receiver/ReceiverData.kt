@@ -4,6 +4,7 @@ import app.ezcall.android.CALL_HISTORY_LIMIT
 import app.ezcall.android.SmsCursor
 import android.content.Context
 import android.system.Os
+import android.system.OsConstants
 import android.telephony.PhoneNumberUtils
 import android.util.AtomicFile
 import org.json.JSONArray
@@ -67,6 +68,7 @@ internal fun conversationKey(address: String, country: String = ""): String {
 internal data class SmsAttempt(val sms: ReceivedSms, val detail: String, val syncedID: String? = null)
 internal const val SMS_CHECKING = "Checking SMS status on the sending phone…"
 internal const val SMS_UNCONFIRMED = "No SMS confirmation received. Check the sending phone before retrying."
+internal const val SMS_NOT_SENT = "Not sent. Try again."
 
 internal fun reconcileAttempts(attempts: List<SmsAttempt>, before: List<ReceivedSms>, after: List<ReceivedSms>,
                               country: String = ""): List<SmsAttempt> {
@@ -337,13 +339,72 @@ private fun JSONObject.digest(field: String) = (opt(field) as? String)?.takeIf {
 internal fun <T> JSONArray.read(limit: Int, parse: (JSONObject) -> T?): List<T> =
     (0 until minOf(limit, length())).mapNotNull { optJSONObject(it)?.let(parse) }
 
+/**
+ * Coalesces vault writes so that only the newest snapshot is written. A full save supersedes a queued
+ * call-journal update, and completion callbacks run only after a successful write.
+ */
+internal class ReceiverPersistQueue {
+    private var pending: ReceiverData? = null
+    private var full = false
+    private var scheduled = false
+    private val callbacks = mutableListOf<() -> Unit>()
+
+    /** Stores [data] as the next write. Returns true when the caller must schedule [drain]. */
+    @Synchronized
+    fun offer(data: ReceiverData, full: Boolean, afterSaved: (() -> Unit)? = null): Boolean {
+        pending = data
+        this.full = this.full || full
+        afterSaved?.let(callbacks::add)
+        if (scheduled) return false
+        scheduled = true
+        return true
+    }
+
+    fun drain(write: (ReceiverData, Boolean) -> Unit, failed: (Exception) -> Unit) {
+        while (true) {
+            val next: Triple<ReceiverData, Boolean, List<() -> Unit>> = synchronized(this) {
+                val data = pending
+                if (data == null) {
+                    scheduled = false
+                    return
+                }
+                pending = null
+                val wantsFull = full
+                full = false
+                val done = callbacks.toList()
+                callbacks.clear()
+                Triple(data, wantsFull, done)
+            }
+            try {
+                next.first.let { write(it, next.second) }
+                next.third.forEach { runCatching(it) }
+            } catch (error: Exception) {
+                failed(error)
+            }
+        }
+    }
+
+    @Synchronized
+    fun clear() {
+        pending = null
+        full = false
+        callbacks.clear()
+    }
+}
+
 internal class ReceiverVault(private val context: Context) {
     private val file = AtomicFile(context.noBackupFilesDir.resolve("relay.json"))
     private val callJournal = AtomicFile(context.noBackupFilesDir.resolve("relay-live-calls.json"))
     private val requests = context.getSharedPreferences("receiver-requests", Context.MODE_PRIVATE)
 
-    private var unreadable = false
-    private var generation: String? = null
+    @Volatile private var unreadable = false
+    @Volatile private var generation: String? = null
+
+    /** False when an existing vault could not be read; it must not be overwritten. */
+    val writable get() = !unreadable
+
+    /** Runs [action] while no other vault instance in this process reads or writes the files. */
+    fun <T> locked(action: () -> T): T = synchronized(LOCK, action)
 
     private fun JSONObject.storedFavoriteContacts(): Set<String> =
         optJSONArray("favoriteContacts")?.let { favorites ->
@@ -351,9 +412,15 @@ internal class ReceiverVault(private val context: Context) {
                 .mapNotNull { (favorites.opt(it) as? String)?.take(128) }.toSet()
         }.orEmpty()
 
-    fun load(): ReceiverData = try {
+    /**
+     * Reads the saved data. Only the service, which owns sync scratch files, should pass
+     * [removeScratch] so that a reader elsewhere cannot delete a sync in progress.
+     */
+    fun load(removeScratch: Boolean = true): ReceiverData = synchronized(LOCK) { loadLocked(removeScratch) }
+
+    private fun loadLocked(removeScratch: Boolean): ReceiverData = try {
         generation = null
-        runCatching { removePreparedSyncs() }
+        if (removeScratch) runCatching { removePreparedSyncs() }
         val value = JSONObject(file.readFully().toString(Charsets.UTF_8))
         generation = value.opt("generation") as? String
         val journal = generation?.let { current ->
@@ -388,7 +455,7 @@ internal class ReceiverVault(private val context: Context) {
             .put("state", "ended").put("kind", it.kind?.name).put("duration", it.duration)
     })
 
-    fun save(data: ReceiverData) {
+    fun save(data: ReceiverData): Unit = synchronized(LOCK) {
         check(!unreadable)
         val nextGeneration = UUID.randomUUID().toString()
         write(file, encode(data, nextGeneration))
@@ -421,10 +488,28 @@ internal class ReceiverVault(private val context: Context) {
         }
     }
 
-    fun commitSyncSave(prepared: PreparedSync) {
-        Os.rename(prepared.file.path, file.baseFile.path)
+    fun commitSyncSave(prepared: PreparedSync): Unit = synchronized(LOCK) {
+        val base = file.baseFile
+        Os.rename(prepared.file.path, base.path)
+        // AtomicFile would restore a stale backup over the renamed file on the next read.
+        for (stale in listOf(base.resolveSibling("${base.name}.bak"), base.resolveSibling("${base.name}.new"))) {
+            check(stale.delete() || !stale.exists())
+        }
+        syncDirectory(base.parentFile)
         generation = prepared.generation
         callJournal.delete()
+    }
+
+    private fun syncDirectory(directory: File?) {
+        directory ?: return
+        runCatching {
+            val descriptor = Os.open(directory.path, OsConstants.O_RDONLY, 0)
+            try {
+                Os.fsync(descriptor)
+            } finally {
+                Os.close(descriptor)
+            }
+        }
     }
 
     private fun removePreparedSyncs() {
@@ -455,9 +540,11 @@ internal class ReceiverVault(private val context: Context) {
                     .put("contactKey", it.contactKey).put("revision", it.revision)
             }))
     fun saveLiveCalls(data: ReceiverData) {
-        check(!unreadable)
-        val current = generation ?: return save(data)
-        write(callJournal, JSONObject().put("generation", current).put("calls", storedCalls(data.calls)))
+        synchronized(LOCK) {
+            check(!unreadable)
+            val current = generation ?: return save(data)
+            write(callJournal, JSONObject().put("generation", current).put("calls", storedCalls(data.calls)))
+        }
     }
 
     private fun write(destination: AtomicFile, value: JSONObject) {
@@ -485,7 +572,7 @@ internal class ReceiverVault(private val context: Context) {
         check(requests.edit().putInt("revokedData", revoked).commit())
     }
 
-    fun clear() {
+    fun clear(): Unit = synchronized(LOCK) {
         val legacyFavorites = runCatching { JSONObject(file.readFully().toString(Charsets.UTF_8)).storedFavoriteContacts() }
             .getOrDefault(emptySet())
         if (legacyFavorites.any { it.startsWith(DEVICE_CONTACT_PREFIX) }) {
@@ -502,6 +589,10 @@ internal class ReceiverVault(private val context: Context) {
         savePendingSms(null)
         saveRevokedData(0)
         unreadable = false
+    }
+
+    private companion object {
+        val LOCK = Any()
     }
 }
 

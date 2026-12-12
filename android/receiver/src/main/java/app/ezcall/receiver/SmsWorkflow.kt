@@ -216,7 +216,6 @@ internal class SmsNotificationAction : android.content.BroadcastReceiver() {
     override fun onReceive(context: Context, intent: android.content.Intent) {
         val id = intent.getStringExtra("id") ?: return
         val service = ReceiverService.current
-        val state = ReceiverState
         if (!app.ezcall.android.PairKey(context).exists()) return
         if (intent.action == DECLINE) {
             val text = androidx.core.app.RemoteInput.getResultsFromIntent(intent)?.getCharSequence(TEXT)?.toString() ?: return
@@ -225,20 +224,45 @@ internal class SmsNotificationAction : android.content.BroadcastReceiver() {
             }
             return
         }
-        val data = if (service != null) state.data else ReceiverVault(context).load()
+        if (service != null) {
+            handle(context, intent, id, ReceiverState.data, service)
+            return
+        }
+        // Without the service the vault must be read from disk; do it off the main thread.
+        val app = context.applicationContext
+        val pending = goAsync()
+        ReceiverDiskIo.execute {
+            try {
+                val data = runCatching { ReceiverVault(app).load(removeScratch = false) }.getOrNull() ?: return@execute
+                val sms = data.messages.firstOrNull { it.id == id && it.direction == "in" } ?: return@execute
+                if (conversationKey(sms.address, data.country) in data.smsLocal.blocked) return@execute
+                when (intent.action) {
+                    READ -> {
+                        val changed = app.saveSmsLocal { it.copy(read = it.read + (id to true),
+                            pending = if (it.mirrorRead) it.pending + id else it.pending) }
+                        if (changed != null) {
+                            app.getSystemService(android.app.NotificationManager::class.java).cancel("sms:$id", 22)
+                            ReceiverDiskIo.onMain { publishOffline(changed) }
+                        }
+                    }
+                    REPLY -> ReceiverDiskIo.onMain {
+                        android.widget.Toast.makeText(app, R.string.sms_reply_unavailable, android.widget.Toast.LENGTH_LONG).show()
+                    }
+                }
+            } finally {
+                pending.finish()
+            }
+        }
+    }
+
+    private fun handle(context: Context, intent: android.content.Intent, id: String, data: ReceiverData, service: ReceiverService) {
         val sms = data.messages.firstOrNull { it.id == id && it.direction == "in" } ?: return
         if (conversationKey(sms.address, data.country) in data.smsLocal.blocked) return
         when (intent.action) {
-            READ -> {
-                if (service != null) service.markSms(setOf(id), read = true)
-                else if (context.changeSmsLocal { it.copy(read = it.read + (id to true),
-                        pending = if (it.mirrorRead) it.pending + id else it.pending) }) {
-                    context.getSystemService(android.app.NotificationManager::class.java).cancel("sms:$id", 22)
-                }
-            }
+            READ -> service.markSms(setOf(id), read = true)
             REPLY -> {
                 val text = androidx.core.app.RemoteInput.getResultsFromIntent(intent)?.getCharSequence(TEXT)?.toString() ?: return
-                if (service?.sendSms(sms.address, text) == true) service.markSms(setOf(id), read = true)
+                if (service.sendSms(sms.address, text)) service.markSms(setOf(id), read = true)
                 else android.widget.Toast.makeText(context, R.string.sms_reply_unavailable, android.widget.Toast.LENGTH_LONG).show()
             }
         }
@@ -252,17 +276,40 @@ internal class SmsNotificationAction : android.content.BroadcastReceiver() {
     }
 }
 
+/** Shows data saved while the service is stopped, unless the service has since taken over. */
+private fun publishOffline(data: ReceiverData) {
+    if (ReceiverService.current != null) return
+    ReceiverState.data = data
+    ReceiverState.changed()
+}
+
+/**
+ * Applies [transform] to the saved data on the calling thread and returns the saved result. Call it
+ * only off the main thread and only while [ReceiverService] is stopped.
+ */
+internal fun Context.saveSmsLocal(transform: (SmsLocal) -> SmsLocal): ReceiverData? {
+    val vault = ReceiverVault(this)
+    return vault.locked {
+        val data = vault.load(removeScratch = false)
+        if (!vault.writable) return@locked null
+        val updated = transform(data.smsLocal)
+        val deleted = updated.deleted - data.smsLocal.deleted
+        val changed = data.copy(smsLocal = updated, messages = data.messages.filterNot { it.id in deleted })
+        changed.takeIf { runCatching { vault.save(changed) }.isSuccess }
+    }
+}
+
 internal fun Context.changeSmsLocal(transform: (SmsLocal) -> SmsLocal): Boolean {
     ReceiverService.current?.let { return it.editSmsLocal(transform) }
     if (!app.ezcall.android.PairKey(this).exists()) return false
-    val vault = ReceiverVault(this)
-    val data = vault.load()
-    val updated = transform(data.smsLocal)
-    val deleted = updated.deleted - data.smsLocal.deleted
-    val changed = data.copy(smsLocal = updated, messages = data.messages.filterNot { it.id in deleted })
-    if (!runCatching { vault.save(changed) }.isSuccess) return false
-    ReceiverState.data = changed
-    ReceiverState.changed()
+    val app = applicationContext
+    ReceiverDiskIo.execute {
+        val changed = app.saveSmsLocal(transform)
+        ReceiverDiskIo.onMain {
+            if (changed != null) publishOffline(changed)
+            else android.widget.Toast.makeText(app, R.string.r_save_failed, android.widget.Toast.LENGTH_LONG).show()
+        }
+    }
     return true
 }
 
