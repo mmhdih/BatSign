@@ -9,10 +9,10 @@
     <string name="ez_close">Chiudi</string>
     <string name="ez_continue">Continua</string>
     <string name="ez_contacts">Contatti</string>
-    <string name="ez_brand">ezcall</string>
+    <string name="ez_brand">Bat Sign</string>
     <string name="ez_test_echo_heard">Ho sentito il ritorno della mia voce</string>
     <string name="ez_test_echo_confirmed">Eco della voce confermato</string>
-    <string name="ez_test_speak_after_tones">Parla dopo i toni di prova. ezcall verifica automaticamente l’audio.</string>
+    <string name="ez_test_speak_after_tones">Parla dopo i toni di prova. Bat Sign verifica automaticamente l’audio.</string>
     <string name="ez_test_own_wave">Il tuo microfono</string>
     <string name="ez_test_incoming_wave">Audio in arrivo</string>
     <string name="ez_test_sent_tone_wave">Tono di prova inviato</string>

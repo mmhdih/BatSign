@@ -8,9 +8,9 @@ private const val unconfirmedSms = " Check the sending phone before retrying the
 internal val receiverNoticeResources: Map<String, Int> = mapOf(
     "Allow microphone access to take the call." to R.string.r_call_take_mic,
     "Android couldn't move the call." to R.string.r_call_could_not_move,
-    "Allow Send SMS from the receiving phone in ezcall on Android." to R.string.r_sms_needs_permission,
-    "Allow call control in ezcall on Android." to R.string.r_call_control_needed,
-    "Enable Two-way Call Audio in EasyCall on the sending Android to make calls." to R.string.r_dial_two_way_needed,
+    "Allow Send SMS from the receiving phone in Bat Sign on Android." to R.string.r_sms_needs_permission,
+    "Allow call control in Bat Sign on Android." to R.string.r_call_control_needed,
+    "Enable Two-way Call Audio in Bat Sign on the sending Android to make calls." to R.string.r_dial_two_way_needed,
     "Android could not confirm the SMS. Check Android before retrying." to R.string.r_sms_check_sender,
     "Android could not send the SMS. Check the SIM and permissions." to R.string.r_sms_sim_error,
     "Android couldn't answer the call. You can still answer on Android if it's ringing." to R.string.r_answer_failed,
@@ -22,7 +22,7 @@ internal val receiverNoticeResources: Map<String, Int> = mapOf(
     "Android stopped receiving call audio." to R.string.r_audio_interrupted,
     "Call audio stopped on Android." to R.string.r_audio_interrupted,
     "Android couldn't start the Opus codec." to R.string.r_audio_codec_failed,
-    "Call audio isn't running on Android. Set it up in ezcall on Android." to R.string.r_audio_setup_needed,
+    "Call audio isn't running on Android. Set it up in Bat Sign on Android." to R.string.r_audio_setup_needed,
     "Bluetooth disconnected. Reconnecting…" to R.string.r_reconnecting,
     "Bluetooth scan failed. Trying again." to R.string.r_scan_failed,
     "Call audio is on the sending phone." to R.string.r_audio_sender,
@@ -56,8 +56,8 @@ internal val receiverNoticeResources: Map<String, Int> = mapOf(
     "Messages and contacts are up to date." to R.string.r_synced,
     "New relayed message" to R.string.r_new_relayed,
     "No SMS confirmation received. Check the sending phone before retrying." to R.string.r_send_unconfirmed,
-    "Open ezcall to read it." to R.string.r_open_message_alert,
-    "Open ezcall to view the call." to R.string.r_open_call_alert,
+    "Open Bat Sign to read it." to R.string.r_open_message_alert,
+    "Open Bat Sign to view the call." to R.string.r_open_call_alert,
     "Pairing removed." to R.string.r_pair_removed,
     "Pairing timed out. Show a new QR code on the sending phone and scan again." to R.string.r_pair_timeout,
     "Receiver connection" to R.string.r_channel_link,
@@ -115,11 +115,19 @@ internal val receiverNoticeResources: Map<String, Int> = mapOf(
 private const val SENDER_TEXT = "\u0000sender:"
 
 /** Keeps known Sender messages as their English keys; marks any other Sender text for a localized prefix. */
-internal fun senderNotice(text: String): String =
-    if (text.isBlank() || text in receiverNoticeResources) text else SENDER_TEXT + text
+internal fun senderNotice(text: String): String {
+    val known = legacyBrandText(text)
+    return if (known.isBlank() || known in receiverNoticeResources) known else SENDER_TEXT + text
+}
+
+private val legacyBrand = Regex("""(?<![\w./:@-])(EasyCall|EZcall|ezcall)(?![\w:/@_-]|\.[A-Za-z])""")
+
+/** Older Senders name the app "ezcall" or "EasyCall"; match their messages to the Bat Sign text. */
+internal fun legacyBrandText(text: String): String =
+    if (' ' in text && text.contains("call", ignoreCase = true)) legacyBrand.replace(text, "Bat Sign") else text
 
 internal fun Context.receiverNotice(notice: String): String {
-    receiverNoticeResources[notice]?.let { return getString(it) }
+    receiverNoticeResources[legacyBrandText(notice)]?.let { return getString(it) }
     if (notice.startsWith(SENDER_TEXT)) {
         val raw = notice.removePrefix(SENDER_TEXT)
         if (raw.endsWith(unconfirmedSms)) {

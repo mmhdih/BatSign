@@ -15,6 +15,6 @@
     <string name="ez_tools_wifi_open">شبكة مفتوحة</string>
     <string name="ez_tools_wifi_on_status">واي فاي الهاتف المُرسِل مفعّل</string>
     <string name="ez_tools_wifi_off_status">واي فاي الهاتف المُرسِل متوقف</string>
-    <string name="ez_tools_tile">أدوات الهاتف في EZcall</string>
+    <string name="ez_tools_tile">أدوات الهاتف في Bat Sign</string>
     <string name="r_status_widget">أداة الحالة</string>
 </resources>

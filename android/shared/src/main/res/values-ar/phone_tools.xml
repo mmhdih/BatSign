@@ -5,7 +5,7 @@
     <string name="ez_tools_handset">الهاتف</string>
     <string name="ez_tools_unknown">غير معروف</string>
     <string name="ez_tools_working">بانتظار رد الهاتف المُرسِل…</string>
-    <string name="ez_tools_update">حدّث تطبيق EZcall على الهاتف المُرسِل لاستخدام أدوات الهاتف.</string>
+    <string name="ez_tools_update">حدّث تطبيق Bat Sign على الهاتف المُرسِل لاستخدام أدوات الهاتف.</string>
     <string name="ez_tools_connect">اتصل بالهاتف المُرسِل لاستخدام هذه الأدوات.</string>
     <string name="ez_tools_radios_opt_in">اسمح بالتحكم عن بُعد في الاتصالات اللاسلكية من إعدادات المشاركة في الهاتف المُرسِل.</string>
     <string name="ez_tools_phone_opt_in">اسمح باستخدام أدوات الهاتف من إعدادات المشاركة في الهاتف المُرسِل.</string>
@@ -46,7 +46,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">شبكة الاتصال عبر واي فاي</string>
     <string name="ez_tools_confirm_radio">قد يؤدي هذا التغيير إلى قطع الاتصال بالهاتف المُرسِل.</string>
-    <string name="ez_tools_confirm_airplane">قد ينقطع الاتصال. سيحاول Android إيقاف وضع الطيران بعد 45 ثانية إذا تعذّر على EZcall تأكيد الاتصال.</string>
+    <string name="ez_tools_confirm_airplane">قد ينقطع الاتصال. سيحاول Android إيقاف وضع الطيران بعد 45 ثانية إذا تعذّر على Bat Sign تأكيد الاتصال.</string>
     <string name="ez_tools_done">تم التأكيد.</string>
     <string name="ez_tools_unsupported">هذا الإجراء غير متاح على الهاتف المُرسِل.</string>
     <string name="ez_tools_invalid">أدخل رمزًا صالحًا أو اختر خيارًا من القائمة.</string>
@@ -54,7 +54,7 @@
     <string name="ez_tools_expired">لم تعد قائمة شركة الاتصالات متاحة. تحقّق من الهاتف المُرسِل قبل فتحها مجددًا.</string>
     <string name="ez_tools_carrier_failed">لم تُكمل شركة الاتصالات الطلب.</string>
     <string name="ez_tools_carrier_unavailable">هذه الخدمة غير متوفرة لهذا الرمز على الشبكة.</string>
-    <string name="ez_tools_menu_setup">أبقِ الهاتف المُرسِل مفتوح القفل وتحقّق من التصحيح اللاسلكي في EZcall لاستخدام قوائم شركة الاتصالات.</string>
+    <string name="ez_tools_menu_setup">أبقِ الهاتف المُرسِل مفتوح القفل وتحقّق من التصحيح اللاسلكي في Bat Sign لاستخدام قوائم شركة الاتصالات.</string>
     <string name="ez_tools_alarm_muted">ارفع مستوى صوت التنبيه على الهاتف المُرسِل.</string>
     <string name="ez_tools_alarm_dnd">قد يمنع وضع عدم الإزعاج تشغيل الصوت.</string>
     <string name="ez_tools_unconfirmed">تعذّر تأكيد النتيجة. تحقّق من الهاتف المُرسِل قبل إعادة المحاولة.</string>

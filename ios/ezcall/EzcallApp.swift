@@ -2833,7 +2833,7 @@ private struct AppReviewLink: View {
         if let url = Self.reviewURL {
             Link(destination: url) { Label("Rate and Review", systemImage: "star") }
         } else {
-            Link(destination: URL(string: "https://github.com/ehsatn/EZcall/issues")!) {
+            Link(destination: URL(string: "https://github.com/mmhdih/TACALL/issues")!) {
                 Label("Send Feedback", systemImage: "text.bubble")
             }
         }

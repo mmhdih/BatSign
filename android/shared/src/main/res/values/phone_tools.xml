@@ -6,7 +6,7 @@
     <string name="ez_tools_handset">Phone</string>
     <string name="ez_tools_unknown">Unknown</string>
     <string name="ez_tools_working">Waiting for the sending phone…</string>
-    <string name="ez_tools_update">Update ezcall on the sending phone to use Phone Tools.</string>
+    <string name="ez_tools_update">Update Bat Sign on the sending phone to use Phone Tools.</string>
     <string name="ez_tools_connect">Connect to the sending phone to use these tools.</string>
     <string name="ez_tools_radios_opt_in">Allow remote radio controls in Sharing on the sending phone.</string>
     <string name="ez_tools_phone_opt_in">Allow Phone Tools in Sharing on the sending phone.</string>
@@ -47,7 +47,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">Wi-Fi calling network</string>
     <string name="ez_tools_confirm_radio">This change may interrupt the link to your sending phone.</string>
-    <string name="ez_tools_confirm_airplane">This change may interrupt the link. Android will try to turn off airplane mode after 45 seconds if ezcall can’t confirm the link.</string>
+    <string name="ez_tools_confirm_airplane">This change may interrupt the link. Android will try to turn off airplane mode after 45 seconds if Bat Sign can’t confirm the link.</string>
     <string name="ez_tools_done">Confirmed.</string>
     <string name="ez_tools_unsupported">This action is unavailable on the sending phone.</string>
     <string name="ez_tools_invalid">Enter a valid carrier code or menu option.</string>
@@ -55,7 +55,7 @@
     <string name="ez_tools_expired">The carrier menu is no longer available. Check the sending phone before opening another menu.</string>
     <string name="ez_tools_carrier_failed">The carrier did not complete the request.</string>
     <string name="ez_tools_carrier_unavailable">The network has no service for this code.</string>
-    <string name="ez_tools_menu_setup">Keep the sending phone unlocked and verify Wireless debugging in ezcall to use carrier menus.</string>
+    <string name="ez_tools_menu_setup">Keep the sending phone unlocked and verify Wireless debugging in Bat Sign to use carrier menus.</string>
     <string name="ez_tools_alarm_muted">Turn up the alarm volume on the sending phone.</string>
     <string name="ez_tools_alarm_dnd">Do Not Disturb may silence the sound. Check the sending phone.</string>
     <string name="ez_tools_unconfirmed">Result unconfirmed. Check the sending phone before retrying.</string>

@@ -15,6 +15,6 @@
     <string name="ez_tools_wifi_open">Açık ağ</string>
     <string name="ez_tools_wifi_on_status">Gönderenin Wi-Fi bağlantısı açık</string>
     <string name="ez_tools_wifi_off_status">Gönderenin Wi-Fi bağlantısı kapalı</string>
-    <string name="ez_tools_tile">EZcall Telefon Araçları</string>
+    <string name="ez_tools_tile">Bat Sign Telefon Araçları</string>
     <string name="r_status_widget">Durum widget’ı</string>
 </resources>

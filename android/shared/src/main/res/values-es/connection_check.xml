@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">Se agotó el tiempo de espera</string>
     <string name="ez_link_check_send_failed">No se pudo enviar el mensaje de prueba</string>
     <string name="ez_link_check_send">Enviar informe de prueba</string>
-    <string name="ez_link_check_consent">¿Quieres enviar a EZcall el modelo del teléfono, las versiones de la aplicación y del sistema, los ajustes de Bluetooth y batería y los resultados de la prueba para mejorar la conexión? El informe no incluye contactos, números, mensajes, direcciones Bluetooth ni claves de vinculación.</string>
+    <string name="ez_link_check_consent">¿Quieres enviar a Bat Sign el modelo del teléfono, las versiones de la aplicación y del sistema, los ajustes de Bluetooth y batería y los resultados de la prueba para mejorar la conexión? El informe no incluye contactos, números, mensajes, direcciones Bluetooth ni claves de vinculación.</string>
     <string name="ez_link_check_sent">Informe de prueba enviado.</string>
     <string name="ez_link_check_failed">No se pudo enviar el informe de prueba. Inténtalo de nuevo.</string>
 </resources>

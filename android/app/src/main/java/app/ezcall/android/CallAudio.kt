@@ -101,7 +101,7 @@ internal class CallAudio(private val context: Context, private val events: Event
         endStream(null)
         val current = ensureLink(launch = true)
         if (current == null) {
-            events.onAudioStopped(attempt, "Call audio isn't running on Android. Set it up in ezcall on Android.", false)
+            events.onAudioStopped(attempt, "Call audio isn't running on Android. Set it up in Bat Sign on Android.", false)
             return@post
         }
         val fastCapture = lanPcm && trial == null

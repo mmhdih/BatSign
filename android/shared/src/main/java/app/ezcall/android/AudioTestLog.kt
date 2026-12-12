@@ -120,7 +120,7 @@ internal class AudioTestLog(private val role: String, val testID: String? = null
 
     val bleUplinkQueue = BleAudioQueueDelay()
 
-    fun text(title: String = "EasyCall audio test · $role") = buildString {
+    fun text(title: String = "Bat Sign audio test · $role") = buildString {
         appendLine(title)
         testID?.let { appendLine("Test ID: $it") }
         if (device.isNotEmpty()) appendLine(device)

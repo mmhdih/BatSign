@@ -9,10 +9,10 @@
     <string name="ez_close">إغلاق</string>
     <string name="ez_continue">متابعة</string>
     <string name="ez_contacts">جهات الاتصال</string>
-    <string name="ez_brand">ezcall</string>
+    <string name="ez_brand">Bat Sign</string>
     <string name="ez_test_echo_heard">سمعت صدى صوتي</string>
     <string name="ez_test_echo_confirmed">تم تأكيد سماع صدى الصوت</string>
-    <string name="ez_test_speak_after_tones">تحدث بعد سماع نغمات الاختبار. يتحقق ezcall من الصوت تلقائيًا.</string>
+    <string name="ez_test_speak_after_tones">تحدث بعد سماع نغمات الاختبار. يتحقق Bat Sign من الصوت تلقائيًا.</string>
     <string name="ez_test_own_wave">الميكروفون لديك</string>
     <string name="ez_test_incoming_wave">الصوت الوارد</string>
     <string name="ez_test_sent_tone_wave">نغمة الاختبار الصادرة</string>

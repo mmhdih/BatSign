@@ -1874,7 +1874,7 @@ internal class RelayService : Service() {
         when {
             current == null || current.id != id || current.state != "ringing" ->
                 sendCallError(id, "The call is no longer ringing.", receiver)
-            !controlAllowed(permission.ANSWER_PHONE_CALLS) -> sendCallError(id, "Allow call control in ezcall on Android.", receiver)
+            !controlAllowed(permission.ANSWER_PHONE_CALLS) -> sendCallError(id, "Allow call control in Bat Sign on Android.", receiver)
             else -> {
                 if (!acquireCall(id, receiver)) return
                 relayedCall = id
@@ -2016,7 +2016,7 @@ internal class RelayService : Service() {
                 sendCallError(id, "Use Carrier code (USSD) in Phone Tools to send this code.", receiver)
             call != null || usingNativeCalls && nativeCalls.busy() || waiting != null ||
                 canceledNativeDial != null -> sendCallError(id, "Finish the current call on Android first.", receiver)
-            !controlAllowed(permission.CALL_PHONE) -> sendCallError(id, "Allow call control in ezcall on Android.", receiver)
+            !controlAllowed(permission.CALL_PHONE) -> sendCallError(id, "Allow call control in Bat Sign on Android.", receiver)
             else -> {
                 val (sim, extras) = runCatching {
                     val sender = SenderSim(this)
@@ -2159,7 +2159,7 @@ internal class RelayService : Service() {
         val text = body?.takeIf(Wire::validSmsBody)
         when {
             !Feature.SEND_SMS.active(this) ->
-                completeSms(receiver, id, "Allow Send SMS from the receiving phone in ezcall on Android.")
+                completeSms(receiver, id, "Allow Send SMS from the receiving phone in Bat Sign on Android.")
             number == null || text == null ->
                 completeSms(receiver, id, "Enter a phone number and a shorter message.")
             outgoingSms != null ->
@@ -3412,7 +3412,7 @@ internal class RelayService : Service() {
         simulationPendingEcho = null
         val log = RelayState.testLog
         if (log != null) transport?.describeTestLink(log)
-        val test = Call(id, "ezcall test call", System.currentTimeMillis(), "ringing")
+        val test = Call(id, "Bat Sign test call", System.currentTimeMillis(), "ringing")
         if (!publishCall(test, simulated = true)) {
             RelayState.testStage(TestCallReport.Stage.SIGNAL_FAILED)
             return true

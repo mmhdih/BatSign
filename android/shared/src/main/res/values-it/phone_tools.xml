@@ -6,7 +6,7 @@
     <string name="ez_tools_handset">Telefono</string>
     <string name="ez_tools_unknown">Sconosciuto</string>
     <string name="ez_tools_working">In attesa del telefono mittente…</string>
-    <string name="ez_tools_update">Aggiorna ezcall sul telefono mittente per usare Strumenti del telefono.</string>
+    <string name="ez_tools_update">Aggiorna Bat Sign sul telefono mittente per usare Strumenti del telefono.</string>
     <string name="ez_tools_connect">Connettiti al telefono mittente per usare questi strumenti.</string>
     <string name="ez_tools_radios_opt_in">Consenti i controlli radio remoti in «Condivisione» sul telefono mittente.</string>
     <string name="ez_tools_phone_opt_in">Consenti Strumenti del telefono in «Condivisione» sul telefono mittente.</string>
@@ -47,7 +47,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">Rete per chiamate Wi-Fi</string>
     <string name="ez_tools_confirm_radio">Questa modifica potrebbe interrompere il collegamento con il telefono mittente.</string>
-    <string name="ez_tools_confirm_airplane">Questa modifica potrebbe interrompere il collegamento. Android proverà a disattivare la modalità aereo dopo 45 secondi se ezcall non riesce a confermare il collegamento.</string>
+    <string name="ez_tools_confirm_airplane">Questa modifica potrebbe interrompere il collegamento. Android proverà a disattivare la modalità aereo dopo 45 secondi se Bat Sign non riesce a confermare il collegamento.</string>
     <string name="ez_tools_done">Confermato.</string>
     <string name="ez_tools_unsupported">Questa azione non è disponibile sul telefono mittente.</string>
     <string name="ez_tools_invalid">Inserisci un codice operatore o un’opzione di menu valida.</string>
@@ -55,7 +55,7 @@
     <string name="ez_tools_expired">Il menu dell’operatore non è più disponibile. Controlla il telefono mittente prima di aprire un altro menu.</string>
     <string name="ez_tools_carrier_failed">L’operatore non ha completato la richiesta.</string>
     <string name="ez_tools_carrier_unavailable">La rete non offre servizio per questo codice.</string>
-    <string name="ez_tools_menu_setup">Tieni sbloccato il telefono mittente e verifica «Debug wireless» in ezcall per usare i menu dell’operatore.</string>
+    <string name="ez_tools_menu_setup">Tieni sbloccato il telefono mittente e verifica «Debug wireless» in Bat Sign per usare i menu dell’operatore.</string>
     <string name="ez_tools_alarm_muted">Alza il volume della sveglia sul telefono mittente.</string>
     <string name="ez_tools_alarm_dnd">«Non disturbare» potrebbe silenziare il suono. Controlla il telefono mittente.</string>
     <string name="ez_tools_unconfirmed">Risultato non confermato. Controlla il telefono mittente prima di riprovare.</string>

@@ -15,6 +15,6 @@
     <string name="ez_tools_wifi_open">Open network</string>
     <string name="ez_tools_wifi_on_status">Sender Wi-Fi on</string>
     <string name="ez_tools_wifi_off_status">Sender Wi-Fi off</string>
-    <string name="ez_tools_tile">EZcall Phone Tools</string>
+    <string name="ez_tools_tile">Bat Sign Phone Tools</string>
     <string name="r_status_widget">Status Widget</string>
 </resources>

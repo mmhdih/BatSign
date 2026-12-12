@@ -23,7 +23,7 @@
     <string name="s_ui_messages_group">Messages</string>
     <string name="s_ui_sharing_tab">Partage</string>
     <string name="s_ui_guide_sharing">Vous pouvez modifier ces choix dans Partage. Android peut demander une autorisation.</string>
-    <string name="s_ui_guide_pairing">Sur l’autre téléphone, ouvrez ezcall Receiver sur Android ou ezcall sur iPhone et scannez le code.</string>
+    <string name="s_ui_guide_pairing">Sur l’autre téléphone, ouvrez Bat Sign Receiver sur Android ou Bat Sign sur iPhone et scannez le code.</string>
     <string name="s_ui_guide_optional_audio">Utilisez le haut-parleur et le microphone de l’autre téléphone pendant les appels.</string>
     <string name="s_ui_guide_call_dependency">Les alertes d’appel activent le numéro et les commandes d’appel.</string>
     <string name="s_ui_finish_guide">Terminer la configuration</string>
@@ -45,7 +45,7 @@
     <string name="s_permission_needed_short">Autorisation requise</string>
     <string name="s_phone_app_optional">Attente, mise en attente et transfert</string>
     <string name="s_call_alerts_required">Alertes d’appel requises</string>
-    <string name="s_open_on_receiver">Ouvrez ezcall sur le récepteur.</string>
+    <string name="s_open_on_receiver">Ouvrez Bat Sign sur le récepteur.</string>
     <string name="s_reconnect_receiver">Reconnecter à %1$s</string>
     <string name="s_guide_choose_access">Choisissez quoi partager.</string>
     <string name="s_guide_skip_audio">Ignorer le son des appels</string>

@@ -1,18 +1,18 @@
 <resources>
     <string name="r_share_call_audio_report">Son aramanın ses raporunu paylaş</string>
-    <string name="r_call_audio_report_empty">Önce ezcall sesiyle bir arama yapın. Arama bittikten sonra raporu buradan paylaşabilirsiniz.</string>
-    <string name="r_audio_test_sender">ezcall Gönderici</string>
+    <string name="r_call_audio_report_empty">Önce Bat Sign sesiyle bir arama yapın. Arama bittikten sonra raporu buradan paylaşabilirsiniz.</string>
+    <string name="r_audio_test_sender">Bat Sign Gönderici</string>
     <string name="r_audio_test_receiver">Alıcı sesi</string>
     <string name="r_audio_test_intro">Bir sonraki aramadan önce sesin iki yönde iletildiğini kontrol et.</string>
     <string name="r_audio_test_how">Test nasıl yapılır</string>
-    <string name="r_audio_test_step_sender">1. Ses testini ezcall Gönderici’de başlat.</string>
+    <string name="r_audio_test_step_sender">1. Ses testini Bat Sign Gönderici’de başlat.</string>
     <string name="r_audio_test_step_receiver">2. Burada yanıtla ve test tonundan sonra konuş.</string>
-    <string name="r_audio_test_automatic">ezcall arama sırasında sesi kontrol eder ve sonucu otomatik olarak gösterir.</string>
+    <string name="r_audio_test_automatic">Bat Sign arama sırasında sesi kontrol eder ve sonucu otomatik olarak gösterir.</string>
     <string name="r_audio_test_waiting">Gönderici’den test araması bekleniyor. SIM kullanılmaz.</string>
     <string name="r_audio_test_active">Test araması sürüyor</string>
     <string name="r_audio_test_check_audio">Arama sesi kontrol ediliyor</string>
     <string name="r_audio_test_check_voice">Sesin kontrol ediliyor</string>
-    <string name="r_audio_test_voice_detail">ezcall sesinin geri döndüğünü kontrol ederken konuşmaya devam et.</string>
+    <string name="r_audio_test_voice_detail">Bat Sign sesinin geri döndüğünü kontrol ederken konuşmaya devam et.</string>
     <string name="r_audio_test_levels">Canlı ses düzeyleri</string>
     <string name="r_audio_test_checks">Ses kontrolleri</string>
     <string name="r_audio_test_tone">Test tonu</string>
@@ -23,7 +23,7 @@
     <string name="r_audio_test_end">Testi erken bitir</string>
     <string name="r_audio_test_complete">Test tamamlandı</string>
     <string name="r_audio_test_passed">Çift yönlü ses çalışıyor</string>
-    <string name="r_audio_test_passed_detail">ezcall test tonunu, mikrofon sinyalini ve geri dönen sesini algıladı.</string>
+    <string name="r_audio_test_passed_detail">Bat Sign test tonunu, mikrofon sinyalini ve geri dönen sesini algıladı.</string>
     <string name="r_audio_test_incomplete">Ses doğrulanamadı</string>
     <string name="r_audio_test_incomplete_detail">Tüm ses kontrolleri tamamlanmadan arama sona erdi.</string>
     <string name="r_audio_test_two_way">Çift yönlü ses</string>
@@ -34,11 +34,11 @@
     <string name="r_audio_test_again">Başka bir test yap</string>
     <string name="r_audio_test_retry">Tekrar dene</string>
     <string name="r_audio_test_back">Ayarlara dön</string>
-    <string name="r_pair_open_code">ezcall Gönderici’de QR kodunu aç.</string>
+    <string name="r_pair_open_code">Bat Sign Gönderici’de QR kodunu aç.</string>
     <string name="r_pair_connecting">Bağlanıyor…</string>
     <string name="r_pair_keep_nearby">İki telefonu Bluetooth açıkken birbirine yakın tut.</string>
     <string name="r_pair_invalid_code">QR kodu tanınmadı</string>
-    <string name="r_pair_scan_sender">ezcall Gönderici’de gösterilen QR kodunu tara.</string>
+    <string name="r_pair_scan_sender">Bat Sign Gönderici’de gösterilen QR kodunu tara.</string>
     <string name="r_pair_scan_again">Tekrar tara</string>
     <string name="r_pair_timed_out">Eşleştirme zaman aşımına uğradı</string>
     <string name="r_pair_back">Eşleştirmeye dön</string>

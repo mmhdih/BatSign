@@ -35,11 +35,19 @@ enum EzcallLanguage: String, CaseIterable {
     }
 }
 
-func ezText(_ key: String, _ arguments: CVarArg...) -> String {
-    guard !key.isEmpty else { return "" }
+func ezText(_ rawKey: String, _ arguments: CVarArg...) -> String {
+    guard !rawKey.isEmpty else { return "" }
+    let key = legacyBrandText(rawKey)
     let language = EzcallLanguage.current
     let format = language.bundle?.localizedString(forKey: key, value: key, table: nil) ?? key
     return arguments.isEmpty ? format : String(format: format, locale: language.locale, arguments: arguments)
+}
+
+/// Older Android Senders name the app "ezcall" or "EasyCall" in the messages they send; match them to the Bat Sign text.
+func legacyBrandText(_ text: String) -> String {
+    guard text.contains(" "), text.range(of: "call", options: .caseInsensitive) != nil else { return text }
+    return text.replacingOccurrences(of: #"(?<![\w./:@-])(EasyCall|EZcall|ezcall)(?![\w:/@_-]|\.[A-Za-z])"#,
+                                     with: "Bat Sign", options: .regularExpression)
 }
 
 enum EzcallAppearance: String, CaseIterable {

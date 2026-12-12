@@ -1,18 +1,18 @@
 <resources>
     <string name="r_share_call_audio_report">ارسال گزارش صدای آخرین تماس</string>
-    <string name="r_call_audio_report_empty">اول با صدای ایزی‌کال یک تماس بگیرید. پس از تماس می‌توانید گزارش را از همین‌جا بفرستید.</string>
-    <string name="r_audio_test_sender">فرستندهٔ ezcall</string>
+    <string name="r_call_audio_report_empty">اول با صدای بت ساین یک تماس بگیرید. پس از تماس می‌توانید گزارش را از همین‌جا بفرستید.</string>
+    <string name="r_audio_test_sender">فرستندهٔ Bat Sign</string>
     <string name="r_audio_test_receiver">صدای گیرنده</string>
     <string name="r_audio_test_intro">پیش از تماس بعدی، صدا را در هر دو جهت بررسی کنید.</string>
     <string name="r_audio_test_how">روش اجرای آزمایش</string>
-    <string name="r_audio_test_step_sender">۱. آزمایش صدا را در فرستندهٔ ezcall شروع کنید.</string>
+    <string name="r_audio_test_step_sender">۱. آزمایش صدا را در فرستندهٔ Bat Sign شروع کنید.</string>
     <string name="r_audio_test_step_receiver">۲. اینجا پاسخ دهید و پس از پخش بوق صحبت کنید.</string>
-    <string name="r_audio_test_automatic">ezcall هنگام تماس صدا را بررسی می‌کند و نتیجه را خودکار نشان می‌دهد.</string>
+    <string name="r_audio_test_automatic">Bat Sign هنگام تماس صدا را بررسی می‌کند و نتیجه را خودکار نشان می‌دهد.</string>
     <string name="r_audio_test_waiting">در انتظار تماس آزمایشی از فرستنده. از سیم‌کارت استفاده نمی‌شود.</string>
     <string name="r_audio_test_active">تماس آزمایشی فعال است</string>
     <string name="r_audio_test_check_audio">در حال بررسی صدای تماس</string>
     <string name="r_audio_test_check_voice">در حال بررسی صدای شما</string>
-    <string name="r_audio_test_voice_detail">به صحبت ادامه دهید تا ezcall صدای شما را در مسیر برگشت بررسی کند.</string>
+    <string name="r_audio_test_voice_detail">به صحبت ادامه دهید تا Bat Sign صدای شما را در مسیر برگشت بررسی کند.</string>
     <string name="r_audio_test_levels">سطح صدا در لحظه</string>
     <string name="r_audio_test_checks">بررسی صدا</string>
     <string name="r_audio_test_tone">پخش بوق آزمایشی</string>
@@ -23,7 +23,7 @@
     <string name="r_audio_test_end">پایان زودهنگام آزمایش</string>
     <string name="r_audio_test_complete">آزمایش کامل شد</string>
     <string name="r_audio_test_passed">صدای دوطرفه کار می‌کند</string>
-    <string name="r_audio_test_passed_detail">ezcall بوق آزمایشی، میکروفون و صدای شما را در مسیر برگشت شناسایی کرد.</string>
+    <string name="r_audio_test_passed_detail">Bat Sign بوق آزمایشی، میکروفون و صدای شما را در مسیر برگشت شناسایی کرد.</string>
     <string name="r_audio_test_incomplete">صدا تأیید نشد</string>
     <string name="r_audio_test_incomplete_detail">تماس پیش از تأیید همهٔ بررسی‌های صدا پایان یافت.</string>
     <string name="r_audio_test_two_way">صدای دوطرفه</string>
@@ -34,11 +34,11 @@
     <string name="r_audio_test_again">آزمایش دوباره</string>
     <string name="r_audio_test_retry">تلاش دوباره</string>
     <string name="r_audio_test_back">بازگشت به تنظیمات</string>
-    <string name="r_pair_open_code">کد QR را در فرستندهٔ ezcall باز کنید.</string>
+    <string name="r_pair_open_code">کد QR را در فرستندهٔ Bat Sign باز کنید.</string>
     <string name="r_pair_connecting">در حال اتصال…</string>
     <string name="r_pair_keep_nearby">هر دو گوشی را نزدیک هم نگه دارید و بلوتوث را روشن کنید.</string>
     <string name="r_pair_invalid_code">کد QR شناسایی نشد</string>
-    <string name="r_pair_scan_sender">کد QR نمایش‌داده‌شده در فرستندهٔ ezcall را اسکن کنید.</string>
+    <string name="r_pair_scan_sender">کد QR نمایش‌داده‌شده در فرستندهٔ Bat Sign را اسکن کنید.</string>
     <string name="r_pair_scan_again">اسکن دوباره</string>
     <string name="r_pair_timed_out">زمان جفت‌سازی تمام شد</string>
     <string name="r_pair_back">بازگشت به جفت‌سازی</string>
