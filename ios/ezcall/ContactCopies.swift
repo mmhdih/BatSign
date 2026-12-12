@@ -211,7 +211,7 @@ private actor ContactCopyStore {
             let local = try store.containers(matching: nil).first { $0.type == .local }
             let container = local?.identifier ?? store.defaultContainerIdentifier()
             let created = CNMutableGroup()
-            created.name = "EasyCall"
+            created.name = "Bat Sign"
             let request = CNSaveRequest()
             request.transactionAuthor = Self.author
             request.add(created, toContainerWithIdentifier: container)

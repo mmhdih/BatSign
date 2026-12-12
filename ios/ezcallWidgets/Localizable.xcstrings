@@ -11,14 +11,14 @@
         "fa": { "stringUnit": { "state": "translated", "value": "داده خاموش" } }
       }
     },
-    "Open EasyCall": {
+    "Open Bat Sign": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "باز کردن ایزی‌کال" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "باز کردن بت ساین" } }
       }
     },
-    "See EasyCall status and open Calls or Messages.": {
+    "See Bat Sign status and open Calls or Messages.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت ایزی‌کال را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت بت ساین را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
       }
     },
     "Mobile data": {
@@ -230,9 +230,9 @@
         }
       }
     },
-    "EasyCall Hotspot": {
+    "Bat Sign Hotspot": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات ایزی‌کال" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات بت ساین" } }
       }
     },
     "Status Unavailable": {
@@ -250,9 +250,9 @@
         "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات گوشی اندرویدیِ جفت‌شده را روشن یا خاموش کنید." } }
       }
     },
-    "Open EasyCall and try again.": {
+    "Open Bat Sign and try again.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "ایزی‌کال را باز کنید و دوباره تلاش کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "بت ساین را باز کنید و دوباره تلاش کنید." } }
       }
     },
     "Hotspot On": {
@@ -350,13 +350,13 @@
         }
       }
     },
-    "Open ezcall’s call history or the iPhone’s Messages app.": {
+    "Open Bat Sign’s call history or the iPhone’s Messages app.": {
       "extractionState": "manual",
       "localizations": {
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تاریخچهٔ تماس‌ها را در ایزی‌کال یا برنامهٔ پیام‌های آیفون را باز کنید."
+            "value": "تاریخچهٔ تماس‌ها را در بت ساین یا برنامهٔ پیام‌های آیفون را باز کنید."
           }
         }
       }
