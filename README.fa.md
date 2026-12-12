@@ -90,7 +90,7 @@
 | آیفون | Xcode 26 | `ios/ezcall.xcodeproj` · [راهنما](ios/README.md) |
 | سرور Push | Node.js | [`services/push`](services/push) |
 
-انتشار نسخه: شمارهٔ نسخه را در `android/app` و `android/receiver` و پروژهٔ iOS یکی کنید و تگی مثل `v1.0.1` بفرستید. [`release.yml`](.github/workflows/release.yml) فایل‌ها را می‌سازد، APKها را با Secret `BATSIGN_ANDROID_SIGNING_PASSPHRASE` امضا می‌کند و نسخه را منتشر می‌کند. این Secret را هرگز عوض نکنید، وگرنه به‌روزرسانی روی نسخهٔ نصب‌شده انجام نمی‌شود.
+انتشار نسخه: شمارهٔ نسخهٔ جدید را در `android/app` و `android/receiver` و پروژهٔ iOS یکسان کنید و آن را در `main` ادغام کنید. [`release.yml`](.github/workflows/release.yml) تگ `v<نسخه>` را می‌سازد، فایل‌ها را می‌سازد، APKها را با Secret `BATSIGN_ANDROID_SIGNING_PASSPHRASE` امضا می‌کند و نسخه را منتشر می‌کند. این Secret را هرگز عوض نکنید، وگرنه به‌روزرسانی روی نسخهٔ نصب‌شده انجام نمی‌شود.
 
 ## سپاس و مجوز
 

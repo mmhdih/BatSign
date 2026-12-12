@@ -1,7 +1,9 @@
 name: Bat Sign release
 
-# Publishes an official Bat Sign release when a version tag such as v1.0.0 is
-# pushed (or when run by hand with an existing tag). The release holds:
+# Publishes an official Bat Sign release whenever main gets a version that has
+# no release yet (the version in android/app, android/receiver and the iOS
+# project, which must match), when a matching v<version> tag is pushed, or
+# when run by hand. It creates the v<version> tag itself. The release holds:
 #   - batsign-sender-<version>-release.apk    signed Android Sender
 #   - batsign-receiver-<version>-release.apk  signed Android Receiver
 #   - BatSign-iPhone-<version>-free.ipa        unsigned iPhone app for free sideloading
@@ -11,27 +13,72 @@ name: Bat Sign release
 
 on:
   push:
+    branches: [main]
     tags: ['v*']
+    paths:
+      - 'android/app/build.gradle.kts'
+      - 'android/receiver/build.gradle.kts'
+      - 'ios/ezcall.xcodeproj/project.pbxproj'
+      - '.github/workflows/release.yml'
   workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Existing tag to release, for example v1.0.0'
-        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: release-${{ inputs.tag || github.ref_name }}
+  group: release
   cancel-in-progress: false
 
-env:
-  TAG: ${{ inputs.tag || github.ref_name }}
-
 jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      publish: ${{ steps.plan.outputs.publish }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Decide whether to release
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version() { grep -m1 'versionName' "android/$1/build.gradle.kts" | sed -E 's/.*"(.*)".*/\1/'; }
+          ios="$(grep -m1 'MARKETING_VERSION' ios/ezcall.xcodeproj/project.pbxproj | sed -E 's/.*= *"?([^";]*)"?;.*/\1/')"
+          version="$(version app)"
+          if [ "$(version receiver)" != "$version" ] || [ "$ios" != "$version" ]; then
+            echo "::error::Sender $version, Receiver $(version receiver) and iPhone $ios must have the same version."
+            exit 1
+          fi
+          tag="v$version"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match version $version."
+            exit 1
+          fi
+          existing=""
+          if sha="$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag" --jq .sha 2>/dev/null)"; then existing="$sha"; fi
+          if [ -n "$existing" ] && [ "$existing" != "$GITHUB_SHA" ]; then
+            if [ "$GITHUB_EVENT_NAME" = push ] && [ "$GITHUB_REF_TYPE" = branch ]; then
+              echo "::notice::$tag is already released from ${existing::7}. Raise the version to publish a new release."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            echo "::error::$tag already points to ${existing::7}. Raise the version first."
+            exit 1
+          fi
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+
   android:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 40
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
     outputs:
       fingerprint: ${{ steps.sign.outputs.fingerprint }}
       sender: ${{ steps.sign.outputs.sender }}
@@ -39,10 +86,9 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
           persist-credentials: false
 
-      - name: Check the tag and the signing secret
+      - name: Check the signing secret
         env:
           PASSPHRASE: ${{ secrets.BATSIGN_ANDROID_SIGNING_PASSPHRASE }}
         run: |
@@ -50,14 +96,6 @@ jobs:
             echo "::error::Add the BATSIGN_ANDROID_SIGNING_PASSPHRASE repository secret first."
             exit 1
           fi
-          version="${TAG#v}"
-          for module in app receiver; do
-            name="$(grep -m1 'versionName' "android/$module/build.gradle.kts" | sed -E 's/.*"(.*)".*/\1/')"
-            if [ "$name" != "$version" ]; then
-              echo "::error::android/$module has versionName $name but the tag is $TAG."
-              exit 1
-            fi
-          done
 
       - name: Select JDK 21
         run: |
@@ -112,17 +150,19 @@ jobs:
           retention-days: 7
 
   iphone:
+    needs: prepare
+    if: needs.prepare.outputs.publish == 'true'
     runs-on: macos-26
     timeout-minutes: 50
     outputs:
       ipa: ${{ steps.package.outputs.name }}
       build: ${{ steps.package.outputs.build }}
     env:
+      TAG: ${{ needs.prepare.outputs.tag }}
       BUNDLE_ID: ${{ vars.BATSIGN_BUNDLE_ID || format('io.github.{0}.batsign', github.repository_owner) }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ env.TAG }}
           persist-credentials: false
 
       - name: Select the newest Xcode
@@ -168,9 +208,11 @@ jobs:
           retention-days: 7
 
   publish:
-    needs: [android, iphone]
+    needs: [prepare, android, iphone]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
+    env:
+      TAG: ${{ needs.prepare.outputs.tag }}
     permissions:
       contents: write
     steps:
@@ -223,7 +265,7 @@ jobs:
             gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --title "Bat Sign $version" \
               --notes-file "$RUNNER_TEMP/notes.md" --prerelease=false --draft=false --latest
           else
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Bat Sign $version" \
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Bat Sign $version" \
               --notes-file "$RUNNER_TEMP/notes.md" --latest
           fi
           gh release upload "$TAG" "$out"/*.apk "$out"/*.ipa "$out/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --clobber
