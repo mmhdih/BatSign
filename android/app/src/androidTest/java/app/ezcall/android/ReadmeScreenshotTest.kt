@@ -57,7 +57,8 @@ class ReadmeScreenshotTest {
         grantDemoPermissions()
         instrumentation.runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO) }
         try {
-            for (tag in listOf("fa", "en")) {
+            // The first pass on a fresh emulator can be interrupted by one-time system prompts, so Persian runs again last.
+            for (tag in listOf("fa", "en", "fa")) {
                 language = tag
                 strings = context.createConfigurationContext(Configuration(context.resources.configuration)
                     .apply { setLocale(Locale.forLanguageTag(tag)) })

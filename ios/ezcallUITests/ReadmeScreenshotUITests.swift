@@ -99,6 +99,9 @@ final class ReadmeScreenshotUITests: XCTestCase {
         if openTab(strings.messages, in: compose, step: "08-new-message"),
            tap(compose.buttons["messages.compose"].firstMatch, step: "08-new-message") {
             _ = compose.buttons["newMessage.cancel"].waitForExistence(timeout: 5)
+            // The first keyboard on a fresh simulator shows a one-time swipe-typing tip.
+            let tip = compose.buttons["Continue"].firstMatch
+            if tip.waitForExistence(timeout: 2) { tip.tap() }
             capture(language, "08-new-message", in: compose)
         }
         compose.terminate()
