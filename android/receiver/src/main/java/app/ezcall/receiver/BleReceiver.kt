@@ -35,6 +35,49 @@ import app.ezcall.android.Wire
 import app.ezcall.android.bleWriteRetryDelay
 import org.json.JSONObject
 
+/**
+ * Limits how often one advertiser is retried. Unknown advertisers wait a fixed cooldown, while the
+ * last authenticated Sender only backs off briefly (1 s, 2 s, 4 s… capped) so that a single failed
+ * reconnect never consumes the whole call-recovery window.
+ */
+internal class ScanCooldown(
+    private val cooldownMs: Long = 18_000,
+    private val trustedBaseMs: Long = 1_000,
+    private val trustedCapMs: Long = 8_000
+) {
+    private val blockedUntil = mutableMapOf<String, Long>()
+    private var trustedFailures = 0
+    var trusted: String? = null
+        private set
+
+    fun allows(address: String, now: Long): Boolean {
+        blockedUntil.entries.removeAll { now >= it.value }
+        return address !in blockedUntil
+    }
+
+    fun attempted(address: String, now: Long) {
+        blockedUntil[address] = now + if (address == trusted) {
+            (trustedBaseMs shl trustedFailures.coerceAtMost(16)).coerceAtMost(trustedCapMs).also {
+                trustedFailures = (trustedFailures + 1).coerceAtMost(16)
+            }
+        } else cooldownMs
+    }
+
+    fun authenticated(address: String?) {
+        if (address == null) return
+        trusted = address
+        trustedFailures = 0
+        blockedUntil.remove(address)
+    }
+
+    fun clear(address: String?) {
+        blockedUntil.remove(address ?: return)
+    }
+}
+
+/** Control frames are sealed with a 25-byte header and tag and must fit one protocol frame. */
+internal fun fitsControlFrame(plaintextBytes: Int) = plaintextBytes in 0..(Wire.MAX_FRAME - 25)
+
 internal class BleAudioSubscription<T : Any>(private var pending: T?) {
     private var attempts = 0
     var inFlight = false
@@ -70,7 +113,9 @@ internal class BleReceiver(
     private val audio: (ByteArray) -> Unit,
     private val disconnected: () -> Unit,
     private val testLog: () -> AudioTestLog?,
-    private val realCallLog: () -> AudioTestLog?
+    private val realCallLog: () -> AudioTestLog?,
+    /** True during call recovery or while the user is looking at the app. */
+    private val urgentScan: () -> Boolean = { false }
 ) {
     private data class Frame(val bytes: ByteArray, val diagnostic: String?, val queuedAt: Long, val pongId: String?)
     private data class MicrophonePacket(val bytes: ByteArray, val expiresAt: Long, val readyAt: Long)
@@ -89,6 +134,8 @@ internal class BleReceiver(
     private var usesReceiverKeys = false
     private var session: Wire.Session? = null
     private var ready = false
+    /** Set once the current link authenticated, so only real link losses notify [disconnected]. */
+    private var linked = false
     private var discovering = false
     private var requestedPriority: Int? = null
     private var maxWrite = 20
@@ -106,7 +153,7 @@ internal class BleReceiver(
     private var writeStarted = 0L
     private var microphoneSequence = -1L
     private var lastScan = -6_500L
-    private val tried = mutableMapOf<String, Long>()
+    private val tried = ScanCooldown()
     private val search = Runnable { startScan() }
     private val scanTimeout = Runnable {
         stopScan()
@@ -145,11 +192,22 @@ internal class BleReceiver(
         if (peer != null && !ready) retry("Looking for the sending phone…")
     }
 
+    /** Scans again immediately, for example after the user taps Reconnect. */
+    fun reconnectNow() {
+        if (!active || ready) return
+        tried.clear(tried.trusted)
+        if (peer != null) return
+        handler.removeCallbacks(search)
+        stopScan()
+        startScan()
+    }
+
     fun stop() {
         active = false
         handler.removeCallbacks(search)
         stopScan()
         closePeer()
+        linked = false
         skipAudioOnce = null
     }
 
@@ -164,9 +222,18 @@ internal class BleReceiver(
             label?.let { log?.add("BLE TX $it rejected: ready=$ready queuedControl=${frames.size}") }
             return false
         }
+        val plaintext = body.toString().toByteArray()
+        if (!fitsControlFrame(plaintext.size)) {
+            // An oversized request is a local problem; keep the link up and report the failure to the caller.
+            Log.w("EzcallReceiver", "BLE TX rejected: ${plaintext.size} bytes exceed one control frame")
+            label?.let { log?.add("BLE TX $it rejected: ${plaintext.size} bytes exceed one control frame") }
+            pongId?.let { ConnectionCheck.pongInterrupted(it) }
+            return false
+        }
         label?.let { log?.add("BLE TX $it queued: ahead=${frames.size} inFlight=${writeChannel()} controlChunk=$maxWrite") }
         return guarded {
-            enqueue(checkNotNull(session).seal(body.toString().toByteArray()), label, pongId)
+            // Sealing failures are genuine session errors and still restart the link.
+            enqueue(checkNotNull(session).seal(plaintext), label, pongId)
         }
     }
 
@@ -286,9 +353,8 @@ internal class BleReceiver(
                 handler.post {
                     if (scan !== this || peer != null) return@post
                     val now = SystemClock.elapsedRealtime()
-                    tried.entries.removeAll { now - it.value >= 18_000 }
-                    if (result.device.address in tried) return@post
-                    tried[result.device.address] = now
+                    if (!tried.allows(result.device.address, now)) return@post
+                    tried.attempted(result.device.address, now)
                     connect(result.device)
                 }
             }
@@ -306,10 +372,12 @@ internal class BleReceiver(
         lastScan = SystemClock.elapsedRealtime()
         ConnectionCheck.signal(LinkStage.DISCOVERY)
         status("Looking for the sending phone…")
+        val mode = if (runCatching(urgentScan).getOrDefault(false)) ScanSettings.SCAN_MODE_LOW_LATENCY
+            else ScanSettings.SCAN_MODE_LOW_POWER
         guarded {
             current.startScan(
                 listOf(ScanFilter.Builder().setServiceUuid(ParcelUuid(Wire.service)).build()),
-                ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_POWER).build(),
+                ScanSettings.Builder().setScanMode(mode).build(),
                 callback
             )
             handler.postDelayed(scanTimeout, 45_000)
@@ -611,9 +679,10 @@ internal class BleReceiver(
         if (!ready) {
             require(envelope.getString("type") == "ready")
             handler.removeCallbacks(setupTimeout)
-            // A verified sender can reconnect immediately inside the call recovery window.
-            tried.remove(peer?.device?.address)
+            // A verified sender can reconnect quickly inside the call recovery window.
+            tried.authenticated(peer?.device?.address)
             ready = true
+            linked = true
             ConnectionCheck.signal(LinkStage.ROUND_TRIP)
             pump()
         }
@@ -663,7 +732,11 @@ internal class BleReceiver(
         testLog()?.add("BLE reconnect: $diagnostic; inFlight=${writeChannel()} queuedControl=${frames.size}")
         stopScan()
         closePeer()
-        disconnected()
+        // Failed attempts that never authenticated have nothing to tear down in the service.
+        if (linked) {
+            linked = false
+            runCatching { disconnected() }.onFailure { Log.w("EzcallReceiver", "Link cleanup failed", it) }
+        }
         status(detail)
         if (active) {
             handler.removeCallbacks(search)
@@ -674,7 +747,7 @@ internal class BleReceiver(
     private fun retryAfterAudioSubscriptionTimeout() {
         // A missing descriptor completion can keep Android's GATT writer busy.
         skipAudioOnce = peer?.device
-        tried.remove(skipAudioOnce?.address)
+        tried.clear(skipAudioOnce?.address)
         retry("Bluetooth audio setup timed out. Reconnecting…", "GATT audio subscription timed out")
     }
 
@@ -723,7 +796,16 @@ internal class BleReceiver(
             ConnectionCheck.signal(if (ready) LinkStage.ROUND_TRIP else LinkStage.AUTHENTICATION,
                 if (ready) LinkIssue.LINK_LOST else LinkIssue.AUTH_FAILED)
         }
-        retry("Could not establish a secure Bluetooth link. Check the pairing code and try again.", error.javaClass.simpleName)
+        try {
+            retry("Could not establish a secure Bluetooth link. Check the pairing code and try again.", error.javaClass.simpleName)
+        } catch (cleanup: Exception) {
+            // Never let link recovery crash the service; schedule a fresh scan instead.
+            Log.w("EzcallReceiver", "Bluetooth link recovery failed", cleanup)
+            if (active) {
+                handler.removeCallbacks(search)
+                handler.postDelayed(search, 2_000)
+            }
+        }
         false
     }
 }

@@ -249,6 +249,20 @@ open class ReceiverActivity : AppCompatActivity() {
     private var callPanelContents: List<Any?>? = null
     private var displayedAudioTest: List<Any?>? = null
     private lateinit var callScreen: LinearLayout
+    private lateinit var syncStatus: LinearLayout
+    private lateinit var syncStatusText: TextView
+    private lateinit var syncRetry: MaterialButton
+    /** The call this incoming-call screen last showed, kept to explain why it closes. */
+    private var shownIncomingCall: ReceivedCall? = null
+    private var callEndShown = false
+    private val closeEndedCall = Runnable { if (!isFinishing) finishAndRemoveTask() }
+    private var keyguardRegistered = false
+    private val keyguardChanges = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            // Unlocking or locking changes what the incoming-call screen may show.
+            render()
+        }
+    }
     private val floatDashboardAction get() = resources.configuration.fontScale < 1.3f
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -530,6 +544,22 @@ open class ReceiverActivity : AppCompatActivity() {
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
         }
         header.addView(featureStatus, fullWidth(bottom = 8))
+        syncStatusText = label("", R.style.TextAppearance_ezcall_BodyMedium, MaterialR.attr.colorOnSurfaceVariant).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+        }
+        syncRetry = MaterialButton(this@ReceiverActivity, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
+            setText(R.string.r_sync_retry)
+            isAllCaps = false
+            minimumHeight = dp(48)
+            setOnClickListener { ReceiverService.current?.sync() }
+        }
+        syncStatus = row().apply {
+            minimumHeight = dp(48)
+            addView(syncStatusText, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(syncRetry, LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(8) })
+            visibility = View.GONE
+        }
+        header.addView(syncStatus, fullWidth(bottom = 8))
         contactTools = directoryTools(R.string.r_contact_search, contactQuery, { contactQuery = it }) {
             contactAll = directoryChip(R.string.r_contact_all) { favoriteContactsOnly = false; updateDirectoryFilters() }
             contactFavorites = directoryChip(R.string.r_contact_favorites) { favoriteContactsOnly = true; updateDirectoryFilters() }
@@ -760,12 +790,26 @@ open class ReceiverActivity : AppCompatActivity() {
     override fun onStart() {
         super.onStart()
         state.listeners.add(::render)
+        if (this is IncomingCallActivity && !keyguardRegistered) {
+            val filter = android.content.IntentFilter().apply {
+                addAction(Intent.ACTION_USER_PRESENT)
+                addAction(Intent.ACTION_SCREEN_ON)
+                addAction(Intent.ACTION_SCREEN_OFF)
+            }
+            keyguardRegistered = runCatching {
+                androidx.core.content.ContextCompat.registerReceiver(this, keyguardChanges, filter,
+                    androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED)
+            }.isSuccess
+        }
         render()
     }
 
     override fun onResume() {
         super.onResume()
-        if (this is IncomingCallActivity) return
+        if (this is IncomingCallActivity) {
+            render()
+            return
+        }
         if (pairing.hasPending) {
             beginPairing()
         } else if (pairKey.exists() && ReceiverService.current == null && ReceiverBluetooth.canScan(this)) {
@@ -794,6 +838,10 @@ open class ReceiverActivity : AppCompatActivity() {
 
     override fun onStop() {
         state.listeners.remove(::render)
+        if (keyguardRegistered) {
+            runCatching { unregisterReceiver(keyguardChanges) }
+            keyguardRegistered = false
+        }
         super.onStop()
     }
 
@@ -873,8 +921,17 @@ open class ReceiverActivity : AppCompatActivity() {
             if (state.paired && test != null && call?.state != "ringing") {
                 renderAudioTestCall(test, call?.state == "active")
             } else if (state.paired && id != null && (call != null || ReceiverService.current?.isDialing(id) == true)) {
+                if (callEndShown) {
+                    callEndShown = false
+                    callScreen.removeCallbacks(closeEndedCall)
+                    callPanelContents = null
+                }
+                if (call != null) shownIncomingCall = call
                 renderCall()
-            } else finishAndRemoveTask()
+            } else {
+                val last = shownIncomingCall
+                if (state.paired && last != null && last.id == id) showCallEnded(last) else finishAndRemoveTask()
+            }
             return
         }
         val paired = state.paired || pairKey.exists()
@@ -970,6 +1027,7 @@ open class ReceiverActivity : AppCompatActivity() {
         updateListPadding()
         featureStatus.isVisible = createAction.isVisible && reason != 0
         if (featureStatus.isVisible) featureStatus.updateText(getString(reason))
+        renderSyncStatus()
         emptyDetail.updateText(getString(when {
             activeTab == Destination.CONTACTS && (contactQuery.isNotEmpty() || favoriteContactsOnly) ->
                 R.string.r_contact_no_matches_detail
@@ -983,6 +1041,23 @@ open class ReceiverActivity : AppCompatActivity() {
         listAttempts = state.attempts
         renderedTab = activeTab
         renderRows()
+    }
+
+    private fun renderSyncStatus() {
+        val directory = activeTab == Destination.MESSAGES || activeTab == Destination.CONTACTS
+        val failed = state.syncFailed && state.connected && !state.syncing
+        val last = state.lastSyncedAt
+        val text = when {
+            failed -> getString(R.string.r_sync_failed_short)
+            last != null && !state.syncing -> getString(R.string.r_sync_last, DateUtils.getRelativeTimeSpanString(last,
+                System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS, DateUtils.FORMAT_ABBREV_RELATIVE))
+            else -> ""
+        }
+        syncStatus.visibility = visible(directory && text.isNotEmpty())
+        syncStatusText.updateText(text)
+        syncStatusText.setTextColor(color(if (failed) androidx.appcompat.R.attr.colorError else MaterialR.attr.colorOnSurfaceVariant))
+        syncRetry.visibility = visible(failed)
+        syncRetry.isEnabled = failed && ReceiverService.current != null
     }
 
     private fun renderPairing() {
@@ -1201,6 +1276,44 @@ open class ReceiverActivity : AppCompatActivity() {
             if (canTone) addView(keypadControl(call, enabled = true), fullWidth(top = 8))
             addRemoteControls(call)
         })
+    }
+
+    /** Briefly explains why the incoming-call screen is closing instead of letting it vanish. */
+    private fun showCallEnded(last: ReceivedCall) {
+        if (callEndShown) return
+        callEndShown = true
+        val handledElsewhere = state.callError?.let { it.first == last.id && it.second == "This call is being handled on another device." } == true
+        val answeredElsewhere = handledElsewhere || last.state == "ringing" && (last.controlOffered == false ||
+            state.data.calls.firstOrNull { it.id == last.id }?.kind == CallKind.INCOMING)
+        val title = getString(if (answeredElsewhere) R.string.r_call_answered_elsewhere else R.string.r_call_screen_ended)
+        callPanelContents = null
+        callFooter.visibility = View.GONE
+        toolbar.visibility = View.GONE
+        callScreen.setBackgroundColor(getColor(R.color.receiver_call_surface))
+        callPanel.setCardBackgroundColor(getColor(R.color.receiver_call_surface))
+        callPanel.visibility = View.VISIBLE
+        callPanel.removeAllViews()
+        ViewCompat.setAccessibilityPaneTitle(callScreen, title)
+        val name = intent.getStringExtra("name") ?: state.data.name(last.address, getString(R.string.r_unknown))
+        callPanel.addView(column().apply {
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPaddingRelative(dp(24), dp(96), dp(24), dp(24))
+            addView(badge(if (answeredElsewhere) R.drawable.ic_call else R.drawable.receiver_end,
+                MaterialR.attr.colorSurfaceContainerHigh, MaterialR.attr.colorOnSurface),
+                LinearLayout.LayoutParams(dp(64), dp(64)))
+            addView(heading(title, R.style.TextAppearance_ezcall_HeadlineSmall).apply {
+                gravity = Gravity.CENTER
+                accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            }, fullWidth(top = 16))
+            if (last.address.isNotBlank() || name.isNotBlank()) {
+                addView(label(if (name == last.address) receiverNumberDisplay(name) else name,
+                    R.style.TextAppearance_ezcall_BodyLarge, MaterialR.attr.colorOnSurfaceVariant).apply {
+                    gravity = Gravity.CENTER
+                }, fullWidth(top = 8))
+            }
+        })
+        callScreen.removeCallbacks(closeEndedCall)
+        callScreen.postDelayed(closeEndedCall, 1_500)
     }
 
     private fun canOperate(call: ReceivedCall) = call.control?.owned != false || call.state == "ringing"
