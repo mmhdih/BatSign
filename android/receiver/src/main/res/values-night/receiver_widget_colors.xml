@@ -1,5 +1,5 @@
 <resources>
-    <color name="receiver_widget_background">#23272E</color>
-    <color name="receiver_widget_ink">#E3E7EF</color>
-    <color name="receiver_widget_accent">#ACC7FF</color>
+    <color name="receiver_widget_background">#1D2121</color>
+    <color name="receiver_widget_ink">#E0E3E2</color>
+    <color name="receiver_widget_accent">@color/batsign_mint</color>
 </resources>

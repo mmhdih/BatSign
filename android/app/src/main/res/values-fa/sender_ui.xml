@@ -18,7 +18,7 @@
     <string name="s_ui_messages_group">پیام‌ها</string>
     <string name="s_ui_sharing_tab">اشتراک‌گذاری</string>
     <string name="s_ui_guide_sharing">هر زمان می‌توانید این موارد را در بخش اشتراک‌گذاری تغییر دهید. اندروید ممکن است مجوز بخواهد.</string>
-    <string name="s_ui_guide_pairing">در گوشی دوم، گیرندهٔ بت ساین را در اندروید یا بت ساین را در آیفون باز کنید و کد زیر را اسکن کنید.</string>
+    <string name="s_ui_guide_pairing">در گوشی دوم، گیرندهٔ Bat Sign را در اندروید یا Bat Sign را در آیفون باز کنید و کد زیر را اسکن کنید.</string>
     <string name="s_ui_guide_optional_audio">در تماس‌ها از بلندگو و میکروفون گوشی دیگر استفاده کنید.</string>
     <string name="s_ui_guide_call_dependency">با روشن کردن اعلان تماس، شمارهٔ تماس‌گیرنده و کنترل تماس فعال می‌شوند.</string>
     <string name="s_ui_finish_guide">پایان راه‌اندازی</string>

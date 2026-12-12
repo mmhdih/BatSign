@@ -15,7 +15,7 @@ import org.junit.Test
 
 class SenderPairingCodeTest {
     @Test fun productionPayloadsDecodeWithTheBrandTileAtSupportedSizes() {
-        val logo = ImageIO.read(File("src/main/res/drawable-nodpi/sender_header_brand.png"))
+        val logo = ImageIO.read(File("src/main/res/drawable-nodpi/sender_qr_brand.png"))
         val brand = logo.getRGB(0, 0, logo.width, logo.height, null, 0, logo.width)
         val random = Random(27)
         repeat(64) { sample ->

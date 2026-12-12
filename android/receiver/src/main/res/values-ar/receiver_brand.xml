@@ -1,0 +1,7 @@
+<resources>
+    <string name="r_status_connected">متصل</string>
+    <string name="r_status_disconnected">غير متصل</string>
+    <string name="r_connected_detail">هاتفك الآخر متصل. تستخدم المكالمات شريحته.</string>
+    <string name="r_disconnected_detail">انقطع الاتصال بهاتفك الآخر. تحقّق من الهاتفين وحاول مرة أخرى.</string>
+    <string name="r_tagline">اتصل من هذا الهاتف بشريحة هاتفك الآخر.</string>
+</resources>

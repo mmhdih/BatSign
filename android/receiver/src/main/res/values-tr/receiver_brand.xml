@@ -1,0 +1,7 @@
+<resources>
+    <string name="r_status_connected">Bağlı</string>
+    <string name="r_status_disconnected">Bağlantı yok</string>
+    <string name="r_connected_detail">Diğer telefonun bağlı. Aramalar onun SIM kartını kullanır.</string>
+    <string name="r_disconnected_detail">Diğer telefonunla bağlantı kesildi. İki telefonu da kontrol edip tekrar dene.</string>
+    <string name="r_tagline">Diğer telefonundaki SIM kartla bu telefondan ara.</string>
+</resources>

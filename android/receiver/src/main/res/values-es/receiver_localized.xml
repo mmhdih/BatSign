@@ -13,7 +13,7 @@
     <string name="r_incoming_sms">Mensaje entrante, %1$s</string>
     <string name="r_call_from_sender">Llamada desde el teléfono emisor</string>
     <string name="r_enable_call_screen">Permitir llamadas en la pantalla de bloqueo</string>
-    <string name="r_pair_instructions">En el teléfono Android que tiene tu SIM, selecciona «Iniciar vinculación» en Bat Sign. Después, escanea su código QR aquí.</string>
+    <string name="r_pair_instructions">Conecta el teléfono con la SIM para llamar desde este teléfono.</string>
     <string name="r_scan_qr">Escanear QR</string>
     <string name="r_choose_qr">Elegir imagen del código QR</string>
     <string name="r_encrypted">Conexión Bluetooth cifrada</string>

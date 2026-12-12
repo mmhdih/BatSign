@@ -7,7 +7,6 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ImageView
-import android.graphics.drawable.GradientDrawable
 import androidx.appcompat.widget.Toolbar
 import androidx.core.net.toUri
 import app.ezcall.android.SupportActivity
@@ -41,13 +40,9 @@ internal class ReceiverSupportActivity : SupportActivity() {
         val toolbar = screen.findViewWithTag<MaterialToolbar>("supportToolbar")
         toolbar.setTitle(R.string.r_call_brand)
         toolbar.addView(ImageView(this).apply {
-            setImageResource(R.drawable.ezcall_icon_mark)
-            background = GradientDrawable().apply {
-                setColor(getColor(R.color.launcher_background))
-                cornerRadius = dp(12).toFloat()
-            }
+            setImageResource(R.drawable.batsign_mark)
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-        }, Toolbar.LayoutParams(dp(40), dp(40), Gravity.START or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(8) })
+        }, Toolbar.LayoutParams(dp(42), dp(20), Gravity.START or Gravity.CENTER_VERTICAL).apply { marginEnd = dp(12) })
         content.findViewWithTag<TextView>("supportHeading").apply {
             setText(R.string.ez_support_title)
             setTextAppearance(R.style.TextAppearance_ezcall_HeadlineLarge)

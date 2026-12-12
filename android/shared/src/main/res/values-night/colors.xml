@@ -1,19 +1,31 @@
 <resources>
-    <color name="ezcall_background">#111722</color>
-    <color name="ezcall_surface">#111722</color>
-    <color name="ezcall_surface_container_low">#191F2D</color>
-    <color name="ezcall_surface_container">#1E2635</color>
-    <color name="ezcall_surface_container_high">#283142</color>
-    <color name="ezcall_surface_container_highest">#333D50</color>
-    <color name="ezcall_on_surface">#E7EDFC</color>
-    <color name="ezcall_on_surface_variant">#B5C3DF</color>
-    <color name="ezcall_primary">#AEC0FF</color>
-    <color name="ezcall_on_primary">#092664</color>
-    <color name="ezcall_primary_container">#212F64</color>
-    <color name="ezcall_on_primary_container">#D9E3FF</color>
-    <color name="ezcall_secondary">#B9CAFF</color>
-    <color name="ezcall_secondary_container">#2C3F71</color>
-    <color name="ezcall_outline">#8998BD</color>
-    <color name="ezcall_outline_variant">#414F71</color>
+    <color name="batsign_mark_body">@color/batsign_mint</color>
+
+    <!-- Material 3 dark scheme: standard dark surfaces with the brand mint as primary. -->
+    <color name="ezcall_background">#111414</color>
+    <color name="ezcall_surface">#111414</color>
+    <color name="ezcall_surface_container_low">#191D1D</color>
+    <color name="ezcall_surface_container">#1D2121</color>
+    <color name="ezcall_surface_container_high">#272B2B</color>
+    <color name="ezcall_surface_container_highest">#323636</color>
+    <color name="ezcall_on_surface">#E0E3E2</color>
+    <color name="ezcall_on_surface_variant">#BEC9C7</color>
+    <color name="ezcall_primary">@color/batsign_mint</color>
+    <color name="ezcall_on_primary">@color/batsign_petrol</color>
+    <color name="ezcall_primary_container">@color/batsign_petrol</color>
+    <color name="ezcall_on_primary_container">@color/batsign_mint</color>
+    <color name="ezcall_secondary">#A9D0C1</color>
+    <color name="ezcall_on_secondary">#11372D</color>
+    <color name="ezcall_secondary_container">#2A4F44</color>
+    <color name="ezcall_on_secondary_container">#C8ECDD</color>
+    <color name="ezcall_tertiary">#A9D0C1</color>
+    <color name="ezcall_on_tertiary">#11372D</color>
+    <color name="ezcall_tertiary_container">#2A4F44</color>
+    <color name="ezcall_on_tertiary_container">#C8ECDD</color>
+    <color name="ezcall_outline">#889392</color>
+    <color name="ezcall_outline_variant">#3F4948</color>
+    <color name="ezcall_inverse_surface">#E0E3E2</color>
+    <color name="ezcall_inverse_on_surface">#2B3231</color>
+    <color name="ezcall_inverse_primary">@color/batsign_petrol</color>
     <bool name="ezcall_light_system_bars">false</bool>
 </resources>

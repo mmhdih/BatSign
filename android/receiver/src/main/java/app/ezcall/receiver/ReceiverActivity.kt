@@ -137,6 +137,8 @@ open class ReceiverActivity : AppCompatActivity() {
     private lateinit var toolbar: MaterialToolbar
     private lateinit var toolbarSettings: ImageButton
     private lateinit var toolbarBrand: View
+    private lateinit var toolbarMark: ImageView
+    private lateinit var pairingTagline: TextView
     private lateinit var settingsScreen: ScrollView
     private lateinit var settingsContent: LinearLayout
     private lateinit var alertsContent: LinearLayout
@@ -145,6 +147,7 @@ open class ReceiverActivity : AppCompatActivity() {
     private var audioTestOpen = false
     private lateinit var settingsBack: OnBackPressedCallback
     private lateinit var settingsLinkTitle: TextView
+    private lateinit var settingsLinkStatus: TextView
     private lateinit var settingsLinkDetail: TextView
     private lateinit var settingsConnectionCard: MaterialCardView
     private lateinit var settingsRecovery: SettingRow
@@ -172,6 +175,7 @@ open class ReceiverActivity : AppCompatActivity() {
     private lateinit var linkRow: LinearLayout
     private lateinit var linkBadge: ImageView
     private lateinit var linkTitle: TextView
+    private lateinit var linkStatus: TextView
     private lateinit var linkDetail: TextView
     private lateinit var linkAction: MaterialButton
     private lateinit var connectionSettingsButton: ImageButton
@@ -403,10 +407,11 @@ open class ReceiverActivity : AppCompatActivity() {
         contentInsetStartWithNavigation = dp(60)
         setPaddingRelative(0, 0, dp(20), 0)
         val brand = row().apply {
-            addView(ImageView(this@ReceiverActivity).apply {
-                setImageResource(R.drawable.receiver_header_brand)
+            toolbarMark = ImageView(this@ReceiverActivity).apply {
+                setImageResource(R.drawable.batsign_mark)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LinearLayout.LayoutParams(dp(48), dp(48)).apply { marginEnd = dp(12) })
+            }
+            addView(toolbarMark, LinearLayout.LayoutParams(dp(46), dp(22)).apply { marginEnd = dp(12) })
             brandWordmark = heading(getString(R.string.r_receiver_name), R.style.TextAppearance_ezcall_TitleLarge).apply {
                 textSize = 24f
                 typeface = Typeface.create(typeface, 500, false)
@@ -496,6 +501,11 @@ open class ReceiverActivity : AppCompatActivity() {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             addView(pairingArt, LinearLayout.LayoutParams(-1, dp(264)).apply { topMargin = dp(24) })
+            pairingTagline = label(getString(R.string.r_tagline), R.style.TextAppearance_ezcall_BodyMedium).apply {
+                gravity = Gravity.CENTER
+                setTextColor(getColor(R.color.receiver_pairing_body))
+            }
+            addView(pairingTagline, fullWidth(top = 16))
             pairingStateArt = ImageView(this@ReceiverActivity).apply {
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
@@ -506,7 +516,7 @@ open class ReceiverActivity : AppCompatActivity() {
     private fun pairingButton(title: String, secondary: Boolean = false, click: () -> Unit) =
         button(title, 0, secondary, click = click).apply {
             minimumHeight = dp(52)
-            backgroundTintList = ColorStateList.valueOf(if (secondary) 0x29FFFFFF else Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(if (secondary) 0x29FFFFFF else getColor(R.color.batsign_mint))
             setTextColor(if (secondary) Color.WHITE else getColor(R.color.ezcall_pairing_hero))
             if (secondary) strokeColor = ColorStateList.valueOf(0xB3FFFFFF.toInt())
         }
@@ -526,9 +536,11 @@ open class ReceiverActivity : AppCompatActivity() {
         linkRow.addView(linkBadge, LinearLayout.LayoutParams(dp(22), dp(22)).apply { marginEnd = dp(12) })
         linkTitle = heading("", R.style.TextAppearance_ezcall_LabelLarge)
         linkDetail = label("", R.style.TextAppearance_ezcall_BodyMedium)
+        linkStatus = statusChip()
         linkRow.addView(column().apply {
             isScreenReaderFocusable = true
             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
+            addView(linkStatus, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6) })
             addView(linkTitle)
             addView(linkDetail, fullWidth(top = 4))
         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -945,6 +957,7 @@ open class ReceiverActivity : AppCompatActivity() {
         dashboardScreen.setBackgroundColor(if (pairScreenVisible) getColor(R.color.ezcall_pairing_hero)
             else color(android.R.attr.colorBackground))
         brandWordmark.setTextColor(if (pairScreenVisible) Color.WHITE else color(MaterialR.attr.colorOnSurface))
+        toolbarMark.setImageResource(if (pairScreenVisible) R.drawable.batsign_mark_reverse else R.drawable.batsign_mark)
         toolbarSettings.apply {
             val surface = if (pairScreenVisible) getColor(R.color.receiver_pairing_settings)
                 else color(MaterialR.attr.colorSurfaceContainerLow)
@@ -1081,6 +1094,7 @@ open class ReceiverActivity : AppCompatActivity() {
         val hasPairingState = busy || permissionNeeded || invalid || timedOut
         pairingStateArt.isVisible = hasPairingState
         pairingArt.isVisible = !hasPairingState
+        pairingTagline.isVisible = !hasPairingState
         val drawable = when {
             permissionNeeded -> R.drawable.receiver_pairing_permission
             invalid -> R.drawable.receiver_pairing_invalid
@@ -1142,14 +1156,20 @@ open class ReceiverActivity : AppCompatActivity() {
         val recovery = connectionAction()
         val connected = state.connected && recovery == 0
         val compact = recovery == 0
+        // A lost link (not a missing permission) is named with a status word, not by colour alone.
+        val disconnected = recovery == R.string.r_reconnect_now || recovery == R.string.r_enable_bluetooth
         val title = when {
             recovery == R.string.r_allow_nearby -> bluetoothPermissionTitle()
+            disconnected -> R.string.r_disconnected_detail
             !compact -> R.string.r_connection_lost
             !connected -> R.string.r_connection_reconnecting
             state.syncing -> R.string.r_connection_syncing
-            else -> R.string.r_sender_connected
+            else -> R.string.r_connected_detail
         }
         val detail = when {
+            disconnected -> connectionDetail(recovery, connected).takeUnless {
+                it == getString(R.string.r_reconnect_detail) || it == getString(R.string.r_disconnected_detail)
+            }.orEmpty()
             !compact -> connectionDetail(recovery, connected)
             !connected -> getString(R.string.r_connection_stay_near)
             state.syncing -> getString(R.string.r_connection_syncing_detail)
@@ -1159,28 +1179,52 @@ open class ReceiverActivity : AppCompatActivity() {
         connection.radius = dp(if (compact) 16 else 24).toFloat()
         connection.setCardBackgroundColor(color(when {
             !compact -> MaterialR.attr.colorErrorContainer
-            connected -> MaterialR.attr.colorPrimaryContainer
+            connected -> MaterialR.attr.colorSurfaceContainerLow
             else -> MaterialR.attr.colorSurfaceContainerHigh
         }))
         val ink = when {
             !compact -> MaterialR.attr.colorOnErrorContainer
-            connected -> MaterialR.attr.colorOnPrimaryContainer
             else -> MaterialR.attr.colorOnSurface
         }
+        showStatus(linkStatus, when {
+            connected -> true
+            disconnected -> false
+            else -> null
+        })
         linkRow.minimumHeight = dp(56)
-        val verticalInset = if (detail.isEmpty()) 4 else 12
+        val verticalInset = if (detail.isEmpty() && !connected) 4 else 12
         linkRow.setPaddingRelative(dp(16), dp(verticalInset), dp(8), dp(verticalInset))
-        linkBadge.isVisible = compact
+        linkBadge.isVisible = compact && !connected
         linkBadge.imageTintList = ColorStateList.valueOf(color(ink))
-        linkTitle.setTextAppearance(if (compact) R.style.TextAppearance_ezcall_TitleSmall else R.style.TextAppearance_ezcall_TitleLarge)
+        linkTitle.setTextAppearance(when {
+            connected && !state.syncing || disconnected -> R.style.TextAppearance_ezcall_BodyLarge
+            compact -> R.style.TextAppearance_ezcall_TitleSmall
+            else -> R.style.TextAppearance_ezcall_TitleLarge
+        })
         linkTitle.setTextColor(color(ink))
-        linkDetail.setTextColor(color(ink))
+        linkDetail.setTextColor(color(if (compact) MaterialR.attr.colorOnSurfaceVariant else ink))
         linkTitle.updateText(getString(title))
         linkDetail.updateText(detail)
         linkDetail.visibility = visible(detail.isNotEmpty())
         connectionSettingsButton.isVisible = connected && !state.syncing
         linkAction.isVisible = !compact
         if (recovery != 0) linkAction.updateText(getString(recoveryLabel(recovery)))
+    }
+
+    /** A Material status chip: petrol on mint for a live link, error colours for a lost one, hidden otherwise. */
+    private fun statusChip() = label("", R.style.TextAppearance_ezcall_LabelLarge).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        minHeight = dp(28)
+        setPaddingRelative(dp(12), dp(2), dp(12), dp(2))
+        visibility = View.GONE
+    }
+
+    private fun showStatus(chip: TextView, connected: Boolean?) {
+        chip.isVisible = connected != null
+        if (connected == null) return
+        chip.updateText(getString(if (connected) R.string.r_status_connected else R.string.r_status_disconnected))
+        chip.setTextColor(color(if (connected) MaterialR.attr.colorOnPrimaryFixed else androidx.appcompat.R.attr.colorError))
+        chip.background = rounded(color(if (connected) MaterialR.attr.colorPrimaryFixed else MaterialR.attr.colorSurface), 14)
     }
 
     private fun connectionDetail(recovery: Int, connected: Boolean) = when {
@@ -1382,9 +1426,9 @@ open class ReceiverActivity : AppCompatActivity() {
             setPaddingRelative(dp(24), dp(16), dp(24), dp(12))
             addView(row().apply {
                 addView(ImageView(this@ReceiverActivity).apply {
-                    setImageResource(R.drawable.receiver_header_brand)
+                    setImageResource(R.drawable.batsign_mark)
                     importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                }, LinearLayout.LayoutParams(dp(28), dp(28)).apply { marginEnd = dp(8) })
+                }, LinearLayout.LayoutParams(dp(34), dp(16)).apply { marginEnd = dp(8) })
                 addView(label(getString(R.string.r_call_brand), R.style.TextAppearance_ezcall_TitleSmall))
             }, fullWidth())
             addView(callIdentity(call, name, status, ringing && locked, detail, pending), fullWidth(top = 16))
@@ -1886,20 +1930,23 @@ open class ReceiverActivity : AppCompatActivity() {
             addView(heading(getString(R.string.ez_settings), R.style.TextAppearance_ezcall_HeadlineLarge), fullWidth(bottom = 12))
             addView(column().apply {
                 settingsConnectionCard = card(16).apply {
-                    setCardBackgroundColor(color(MaterialR.attr.colorPrimaryContainer))
+                    setCardBackgroundColor(color(MaterialR.attr.colorSurfaceContainerLow))
                     addView(column().apply {
                     addView(row().apply {
                         minimumHeight = dp(44)
                         setPaddingRelative(dp(12), dp(4), dp(12), dp(4))
                         if (!settingsLargeText) {
-                            addView(smallIcon(R.drawable.ic_bluetooth, color(MaterialR.attr.colorOnPrimaryContainer)),
+                            addView(smallIcon(R.drawable.ic_bluetooth, color(MaterialR.attr.colorOnSurfaceVariant)),
                                 LinearLayout.LayoutParams(dp(24), dp(24)).apply { marginEnd = dp(10) })
                         }
-                        settingsLinkTitle = label("", R.style.TextAppearance_ezcall_LabelLarge, MaterialR.attr.colorOnPrimaryContainer)
-                        settingsLinkDetail = label("", R.style.TextAppearance_ezcall_BodyMedium, MaterialR.attr.colorOnPrimaryContainer)
+                        settingsLinkTitle = label("", R.style.TextAppearance_ezcall_LabelLarge)
+                        settingsLinkDetail = label("", R.style.TextAppearance_ezcall_BodyMedium, MaterialR.attr.colorOnSurfaceVariant)
+                        settingsLinkStatus = statusChip()
                         addView(column().apply {
+                            setPaddingRelative(0, dp(8), 0, dp(8))
                             accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
                             isScreenReaderFocusable = true
+                            addView(settingsLinkStatus, LinearLayout.LayoutParams(-2, -2).apply { bottomMargin = dp(6) })
                             addView(settingsLinkTitle)
                             addView(settingsLinkDetail, fullWidth(top = 2))
                         }, LinearLayout.LayoutParams(0, -2, 1f))
@@ -2016,13 +2063,15 @@ open class ReceiverActivity : AppCompatActivity() {
                 setOnClickListener { confirmForget() }
             }
             addView(forgetSettings, fullWidth(top = 8))
+            addView(label(getString(R.string.r_tagline), R.style.TextAppearance_ezcall_BodyMedium,
+                MaterialR.attr.colorOnSurfaceVariant).apply { gravity = Gravity.CENTER }, fullWidth(top = 16))
             val packageInfo = packageManager.getPackageInfo(packageName, 0)
             packageInfo.versionName?.let { version ->
                 val installed = "$version (${PackageInfoCompat.getLongVersionCode(packageInfo)})"
                 addView(label(getString(R.string.ez_installed_version, installed),
                     R.style.TextAppearance_ezcall_BodyMedium, MaterialR.attr.colorOnSurfaceVariant).apply {
                     gravity = Gravity.CENTER
-                }, fullWidth(top = 16))
+                }, fullWidth(top = 4))
             }
         }
         alertsContent = buildAlerts()
@@ -2173,12 +2222,17 @@ open class ReceiverActivity : AppCompatActivity() {
         if (!paired) return
         val recovery = connectionAction()
         val connected = state.connected && recovery == 0
-        settingsConnectionCard.setCardBackgroundColor(color(if (connected) MaterialR.attr.colorPrimaryContainer
-            else MaterialR.attr.colorSurfaceContainer))
+        val lost = recovery == R.string.r_reconnect_now || recovery == R.string.r_enable_bluetooth
+        showStatus(settingsLinkStatus, when {
+            connected -> true
+            lost -> false
+            else -> null
+        })
         val title = when {
             recovery == R.string.r_allow_nearby -> bluetoothPermissionTitle()
             state.syncing && connected -> R.string.r_sync_active
-            connected -> R.string.r_sender_connected
+            connected -> R.string.r_connected_detail
+            lost -> R.string.r_disconnected_detail
             recovery != 0 -> R.string.r_sender_disconnected
             else -> R.string.r_searching
         }
@@ -2188,8 +2242,12 @@ open class ReceiverActivity : AppCompatActivity() {
             else -> connectionDetail(recovery, connected)
         }.takeUnless {
             it == getString(title) || it == getString(R.string.r_connect_sender) ||
-                it == getString(R.string.r_active_bt) || it == getString(R.string.r_sync_progress)
+                it == getString(R.string.r_active_bt) || it == getString(R.string.r_sync_progress) ||
+                it == getString(R.string.r_reconnect_detail)
         }.orEmpty()
+        settingsLinkTitle.setTextAppearance(if (connected && !state.syncing || lost) R.style.TextAppearance_ezcall_BodyLarge
+            else R.style.TextAppearance_ezcall_LabelLarge)
+        settingsLinkTitle.setTextColor(color(MaterialR.attr.colorOnSurface))
         settingsLinkTitle.updateText(getString(title))
         settingsLinkDetail.updateText(detail)
         settingsLinkDetail.isVisible = detail.isNotEmpty()

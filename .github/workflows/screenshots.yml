@@ -1,0 +1,186 @@
+name: README screenshots
+
+# Captures the screenshots used in the README: the iPhone app on a simulator
+# and both Android apps on an emulator, in Persian and English, with fictional
+# demo data. The images are attached to the "readme-screenshots" pre-release,
+# from where they are reviewed and copied into docs/screenshots.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'ios/ezcallUITests/ReadmeScreenshotUITests.swift'
+      - 'android/*/src/androidTest/**/ReadmeScreenshotTest.kt'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Boot an iPhone simulator with a clean status bar
+        id: sim
+        run: |
+          udid=$(xcrun simctl list devices available --json | python3 -c '
+          import json, re, sys
+          runtimes = json.load(sys.stdin)["devices"]
+          versions = {key: tuple(map(int, match[1].split("-"))) for key in runtimes
+                      if (match := re.search(r"\.iOS-(\d+(?:-\d+)*)", key))}
+          devices = [device for key in sorted(versions, key=versions.get, reverse=True)
+                     for device in runtimes[key] if device["name"].startswith("iPhone") and device["isAvailable"]]
+          preferred = [d for d in devices if re.fullmatch(r"iPhone \d+ Pro", d["name"])]
+          print((preferred or devices)[0]["udid"])
+          ')
+          test -n "$udid"
+          xcrun simctl boot "$udid" || true
+          xcrun simctl bootstatus "$udid" -b
+          xcrun simctl status_bar "$udid" override --time "9:41" --dataNetwork wifi --wifiMode active \
+            --wifiBars 3 --cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
+      - name: Capture the iPhone screens
+        env:
+          TEST_RUNNER_BATSIGN_SCREENSHOTS: '1'
+        run: |
+          xcodebuild -project ios/ezcall.xcodeproj -scheme ezcall -destination "id=${{ steps.sim.outputs.udid }}" \
+            -parallel-testing-enabled NO -only-testing:ezcallUITests/ReadmeScreenshotUITests \
+            -resultBundlePath "$RUNNER_TEMP/screens.xcresult" CODE_SIGN_IDENTITY=- test 2>&1 \
+            | xcbeautify --renderer github-actions; status="${PIPESTATUS[0]}"
+          echo "xcodebuild exit status $status"
+
+      - name: Export the screenshots
+        run: |
+          xcrun xcresulttool export attachments --path "$RUNNER_TEMP/screens.xcresult" --output-path "$RUNNER_TEMP/raw"
+          mkdir -p "$RUNNER_TEMP/out"
+          python3 - "$RUNNER_TEMP/raw" "$RUNNER_TEMP/out" <<'PY'
+          import json, re, shutil, sys
+          from pathlib import Path
+          raw, out = Path(sys.argv[1]), Path(sys.argv[2])
+          for test in json.loads((raw / "manifest.json").read_text()):
+              for attachment in test.get("attachments", []):
+                  match = re.search(r"ios-[a-z]{2}-\d{2}-[a-z0-9-]+", attachment.get("suggestedHumanReadableName", ""))
+                  if match:
+                      shutil.copy(raw / attachment["exportedFileName"], out / f"{match[0]}.png")
+          PY
+          ls -l "$RUNNER_TEMP/out"
+          test -n "$(ls "$RUNNER_TEMP/out")"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-iphone
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+
+  android:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Select JDK 21
+        run: |
+          echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
+          echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+        with:
+          cache-provider: basic
+          cache-read-only: true
+      - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+          log-accepted-android-sdk-licenses: false
+      - name: Allow emulator access to KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Build the apps and tests
+        working-directory: android
+        run: bash ./gradlew --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest :receiver:assembleDebug :receiver:assembleDebugAndroidTest
+      - name: Capture the Android screens
+        uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          working-directory: android
+          script: |
+            adb shell settings put global sysui_demo_allowed 1
+            adb shell am broadcast -a com.android.systemui.demo -e command enter
+            adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 0941
+            adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false
+            adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 -e mobile show -e level 4 -e datatype none
+            adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false
+            bash ./gradlew --no-daemon --max-workers=1 :app:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.batsignScreenshots=true -Pandroid.testInstrumentationRunnerArguments.class=app.ezcall.android.ReadmeScreenshotTest || true
+            bash ./gradlew --no-daemon --max-workers=1 :receiver:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.batsignScreenshots=true -Pandroid.testInstrumentationRunnerArguments.class=app.ezcall.receiver.ReadmeScreenshotTest || true
+      - name: Collect the screenshots
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          find android -path '*connected_android_test_additional_output*' -name 'android-*.png' -exec cp {} "$RUNNER_TEMP/out/" \;
+          ls -l "$RUNNER_TEMP/out"
+          test -n "$(ls "$RUNNER_TEMP/out")"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-android
+          path: ${{ runner.temp }}/out/
+          retention-days: 7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: screens-android-reports
+          path: android/*/build/reports/androidTests/connected/
+          if-no-files-found: ignore
+          retention-days: 3
+
+  publish:
+    needs: [iphone, android]
+    if: always() && (needs.iphone.result == 'success' || needs.android.result == 'success')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: screens-*
+          path: ${{ runner.temp }}/out
+          merge-multiple: true
+      - name: Attach to the readme-screenshots pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=readme-screenshots
+          rm -rf "$RUNNER_TEMP"/out/*/ 2>/dev/null || true
+          (cd "$RUNNER_TEMP/out" && zip -q -r screenshots.zip . -i '*.png')
+          notes="Screenshots for the README (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}). Not an app release."
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes" --prerelease
+            for asset in $(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+              gh release delete-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+            done
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "README screenshots" --notes "$notes"
+          fi
+          gh release upload "$tag" "$RUNNER_TEMP/out/screenshots.zip" --repo "$GITHUB_REPOSITORY" --clobber

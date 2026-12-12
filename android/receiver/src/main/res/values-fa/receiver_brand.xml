@@ -1,0 +1,7 @@
+<resources>
+    <string name="r_status_connected">متصل</string>
+    <string name="r_status_disconnected">قطع</string>
+    <string name="r_connected_detail">گوشی دوم متصل است. تماس با سیم‌کارت آن برقرار می‌شود.</string>
+    <string name="r_disconnected_detail">ارتباط با گوشی دوم قطع شد. اتصال دو گوشی را بررسی کن و دوباره تلاش کن.</string>
+    <string name="r_tagline">از همین گوشی، با سیم‌کارت گوشی دیگرت تماس بگیر.</string>
+</resources>

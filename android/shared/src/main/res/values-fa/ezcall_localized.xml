@@ -9,10 +9,10 @@
     <string name="ez_close">بستن</string>
     <string name="ez_continue">ادامه</string>
     <string name="ez_contacts">مخاطبان</string>
-    <string name="ez_brand">بت ساین</string>
+    <string name="ez_brand">Bat Sign</string>
     <string name="ez_test_echo_heard">صدای خودم را شنیدم</string>
     <string name="ez_test_echo_confirmed">شنیدن صدای برگشتی تأیید شد</string>
-    <string name="ez_test_speak_after_tones">بعد از بوق‌های آزمایشی حرف بزنید. بت ساین صدا را خودکار بررسی می‌کند.</string>
+    <string name="ez_test_speak_after_tones">بعد از بوق‌های آزمایشی حرف بزنید. Bat Sign صدا را خودکار بررسی می‌کند.</string>
     <string name="ez_test_own_wave">میکروفون شما</string>
     <string name="ez_test_incoming_wave">صدای دریافتی</string>
     <string name="ez_test_sent_tone_wave">صدای آزمایشی ارسالی</string>

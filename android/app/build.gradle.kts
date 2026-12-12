@@ -10,7 +10,10 @@ android {
     sourceSets["main"].jniLibs.directories.add("../shared/src/main/jniLibs")
     sourceSets["androidTest"].kotlin.directories.add("../shared/src/androidTest/java")
 
-    buildFeatures { aidl = true }
+    buildFeatures {
+        aidl = true
+        buildConfig = true
+    }
 
     bundle {
         language { enableSplit = false }
