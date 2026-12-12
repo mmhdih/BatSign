@@ -22,6 +22,12 @@
 
 در نسخهٔ رایگان ویجت، پرکردن خودکار کد پیامکی، سیری و بیدار شدن با اینترنت در دسترس نیستند. تماس، پیامک، مخاطبان و صدای تماس کار می‌کنند.
 
+## نصب روی اندروید
+
+فایل‌های امضاشده در صفحهٔ [Releases → batsign-android](https://github.com/mmhdih/TACALL/releases/tag/batsign-android) هستند:
+**BatSign-Sender** برای گوشی دارای سیم‌کارت و **BatSign-Receiver** برای گوشی اندرویدی دوم (اگر گوشی دوم آیفون است لازم نیست).
+اگر ایزی‌کال اصلی نصب است اول آن را حذف کنید. برای ساخت این فایل‌ها یک‌بار Secret با نام `BATSIGN_ANDROID_SIGNING_PASSPHRASE` و یک جملهٔ طولانی و محرمانه در تنظیمات مخزن بگذارید و دیگر عوضش نکنید.
+
 ## نصب با TestFlight (حساب Apple Developer پولی)
 
 راهنمای کامل در بالای فایل [`.github/workflows/testflight.yml`](.github/workflows/testflight.yml) است: چهار Secret و یک متغیر را در تنظیمات مخزن بگذارید و از تب Actions گزینهٔ **Bat Sign to TestFlight** را اجرا کنید.
