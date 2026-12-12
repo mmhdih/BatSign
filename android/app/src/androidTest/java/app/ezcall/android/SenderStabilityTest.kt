@@ -101,6 +101,10 @@ class SenderStabilityTest {
                 scenario.recreate()
                 assertTrue(device.wait(Until.hasObject(label(R.string.s_turn_on_bluetooth)), 5_000))
                 val receiverAction = instrumentation.targetContext.getString(R.string.s_reconnect_receiver, "Receiver fixture")
+                // The receiver card can sit below the fold on a short screen, so scroll it into view first.
+                if (!device.hasObject(By.desc(receiverAction))) {
+                    runCatching { UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().description(receiverAction)) }
+                }
                 assertTrue(device.wait(Until.hasObject(By.desc(receiverAction)), 5_000))
             } finally {
                 scenario.onActivity { RelayState.set(previous) }
