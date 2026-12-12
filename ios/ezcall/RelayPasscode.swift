@@ -97,7 +97,9 @@ enum RelayPasscodeStore {
                 try FileManager.default.removeItem(at: file)
             } catch let error as CocoaError where error.code == .fileNoSuchFile {}
         } else {
-            try JSONEncoder().encode(entries).write(to: file, options: [.atomic, .completeFileProtection])
+            // Codes arrive while the iPhone is locked and expire within minutes. Protection until first unlock
+            // lets them be saved then, so AutoFill can offer them as soon as the iPhone is unlocked.
+            try JSONEncoder().encode(entries).write(to: file, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
         }
     }
 

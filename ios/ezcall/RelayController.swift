@@ -9,6 +9,7 @@ import CoreFoundation
 import CryptoKit
 import Darwin
 import Foundation
+import Network
 import OSLog
 import PushKit
 import UIKit
@@ -849,8 +850,19 @@ final class RelayController: NSObject, ObservableObject {
     private var vaultRead = false
     private lazy var calls = CallBridge()
     private var voipRegistry: PKPushRegistry?
+    private let persistQueue = DispatchQueue(label: "app.xcall.relay.persist", qos: .utility)
+    private var pendingPersist: DispatchWorkItem?
+    private var persistWritesInFlight = 0
+    private var persistBackgroundTask = UIBackgroundTaskIdentifier.invalid
+    private var networkMonitor: NWPathMonitor?
+    private var notificationLanguage: EzcallLanguage?
+    private var appliedRingtone: String?
     private var voipToken: String?
     private var pushRings = Set<UUID>()
+    /// Calls already woken by a push. A later push for one of them, once it isn't live, is a duplicate or replay.
+    private var handledPushCalls: [UUID] = []
+    /// Ringing calls whose iPhone presentation was ended while only Android could decline them.
+    private var silencedRings = Set<UUID>()
     private var pendingPushDecline: (id: UUID, deadline: ContinuousClock.Instant, sent: Bool)?
     private var pushWanted = [String: String]()
     private var pushRevocations = [String: Set<String>]()
@@ -883,6 +895,8 @@ final class RelayController: NSObject, ObservableObject {
     private var callAudio: CallAudio?
     private var lanAudio: LanAudio?
     private var audioCallID: UUID?
+    /// Digests of the audio keys already used for the latest call, to refuse a key that would reuse GCM nonces.
+    private var usedAudioKeys: (call: UUID, digests: [Data])?
     private static let callAudioReportKey = "ezcall.lastCallAudioDiagnostics"
     private var audioReportCallID: UUID?
     private var audioReport: CallAudioReport?
@@ -937,16 +951,67 @@ final class RelayController: NSObject, ObservableObject {
             seedRetainedHistoryForUITests()
         }
         #endif
+        // PushKit comes first: on a cold VoIP launch the push handler only needs the pairing secrets,
+        // which it reads from the Keychain if the vault isn't open yet.
+        pushRevocations = LocalVault.pendingPushRevocations().mapValues { Set($0) }
+        registerForVoIPPushes()
+        observeLifecycle()
         restoreVault()
-        #if !DEBUG
+        publishRelayStatus()
+        WidgetConnection.reloadHomeWidgetAfterUpdate()
+        refreshAlerts()
+        if !pushRevocations.isEmpty { syncPushRoutes() }
+    }
+
+    /// VoIP pushes need a configured push server. Without one, the app never registers for VoIP pushes.
+    private func registerForVoIPPushes() {
+        guard voipRegistry == nil, BatSignConfiguration.pushDeviceURL != nil else { return }
         let registry = PKPushRegistry(queue: .main)
         registry.delegate = self
         registry.desiredPushTypes = [.voIP]
         voipRegistry = registry
-        #endif
-        publishRelayStatus()
-        WidgetConnection.reloadHomeWidgetAfterUpdate()
-        refreshAlerts()
+    }
+
+    private func observeLifecycle() {
+        let center = NotificationCenter.default
+        for name in [UIApplication.willResignActiveNotification, UIApplication.didEnterBackgroundNotification,
+                     UIApplication.willTerminateNotification] {
+            center.addObserver(self, selector: #selector(flushPendingSave), name: name, object: nil)
+        }
+        center.addObserver(self, selector: #selector(preferencesChanged),
+                           name: UserDefaults.didChangeNotification, object: nil)
+        notificationLanguage = EzcallLanguage.current
+        appliedRingtone = UserDefaults.standard.string(forKey: CallBridge.ringtonePreference)
+        let monitor = NWPathMonitor()
+        monitor.pathUpdateHandler = { [weak self] path in
+            guard path.status == .satisfied else { return }
+            DispatchQueue.main.async { [weak self] in
+                guard let self, !self.pushRevocations.isEmpty else { return }
+                self.syncPushRoutes()
+            }
+        }
+        monitor.start(queue: DispatchQueue(label: "app.xcall.relay.network", qos: .utility))
+        networkMonitor = monitor
+    }
+
+    @objc private func flushPendingSave() {
+        flushPersist()
+    }
+
+    @objc nonisolated private func preferencesChanged() {
+        // UserDefaults posts this on the thread that made the change.
+        DispatchQueue.main.async { [weak self] in
+            guard let self else { return }
+            if self.notificationLanguage != EzcallLanguage.current {
+                self.notificationLanguage = EzcallLanguage.current
+                Self.registerNotificationCategories()
+            }
+            let ringtone = UserDefaults.standard.string(forKey: CallBridge.ringtonePreference)
+            if self.appliedRingtone != ringtone {
+                self.appliedRingtone = ringtone
+                self.applyRingtonePreference()
+            }
+        }
     }
 
     #if DEBUG && targetEnvironment(simulator)
@@ -995,6 +1060,7 @@ final class RelayController: NSObject, ObservableObject {
 
     func flushSMSImportCheckpoint() {
         if unsavedSMSPages > 0 { persist() }
+        flushPersist()
     }
 
     static var supportsLiveStatus: Bool {
@@ -1163,6 +1229,11 @@ final class RelayController: NSObject, ObservableObject {
     func protectedDataBecameAvailable() {
         if !vaultRead { restoreVault() }
         finishSMSNotificationCodeCopy()
+        // Writes to protected files fail while the iPhone is locked, so catch up on AutoFill codes and
+        // widget history once it unlocks.
+        guard UIApplication.shared.isProtectedDataAvailable else { return }
+        refreshPasscodes()
+        publishWidgetHistory()
     }
 
     func pair(with code: String) -> Bool {
@@ -1242,6 +1313,7 @@ final class RelayController: NSObject, ObservableObject {
         var next = data
         next.importDeviceContacts(contacts)
         let key = dataKey ?? SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+        drainPersistWrites()
         do {
             try LocalVault.keepInboxKey(key)
             try LocalVault.saveData(next, using: key)
@@ -1284,7 +1356,9 @@ final class RelayController: NSObject, ObservableObject {
             do {
                 try RelayPasscodeStore.write(codes)
             } catch {
-                codes = []
+                // Keep the identities iOS already has; the next refresh, such as after unlock, retries.
+                self.logger.warning("Could not update the AutoFill code cache")
+                return
             }
             guard state.isEnabled else { return }
             let identities: [any ASCredentialIdentity] = codes.compactMap { code -> ASOneTimeCodeCredentialIdentity? in
@@ -1343,6 +1417,7 @@ final class RelayController: NSObject, ObservableObject {
     private func forgetPhone(keepingData: Bool = false, acknowledging id: String? = nil) {
         guard vaultRead else { return }
         if id == nil { stopBluetooth() }
+        drainPersistWrites()
         do {
             let keepInbox = keepingData || data.hasDeviceContacts || (id != nil && hasLocalInbox)
             let next: RelayData
@@ -1362,6 +1437,8 @@ final class RelayController: NSObject, ObservableObject {
                 try LocalVault.removeInboxKey()
                 inboxKey = nil
             }
+            // The push route is derived from the pairing secret, so keep its revocation before deleting it.
+            rememberPushRevocations()
             try LocalVault.removePairing(keepingInbox: keepInbox)
             pairing = nil
             resetLinkedAccessory()
@@ -2192,6 +2269,7 @@ final class RelayController: NSObject, ObservableObject {
 
     private func saveLocalData(_ next: RelayData) -> Bool {
         guard vaultRead, let key = dataKey else { return false }
+        drainPersistWrites()
         do {
             try LocalVault.saveData(next, using: key)
             unsavedSMSPages = 0
@@ -2319,20 +2397,58 @@ final class RelayController: NSObject, ObservableObject {
 
     // MARK: CallKit actions
 
-    private var pushKeys: [Data] { [pairing?.secret, pairing?.next].compactMap { $0 } }
+    /// The pairing secrets that sign VoIP pushes. Before the vault opens (a cold PushKit launch, or a failed
+    /// restore while locked), they come straight from the Keychain so a push can still be verified.
+    private var pushKeys: [Data] {
+        if vaultRead || pairing != nil { return [pairing?.secret, pairing?.next].compactMap { $0 } }
+        return LocalVault.pairingSecrets()
+    }
 
-    private func syncPushRoutes(revoking tokenToRevoke: String? = nil) {
-        guard let token = tokenToRevoke ?? voipToken else { return }
-        let routes: Set<String> = connectionPaused || tokenToRevoke != nil ? [] : Set(pushKeys.map { secret in
+    private func pushRoutes(for keys: [Data]) -> Set<String> {
+        Set(keys.map { secret in
             HMAC<SHA256>.authenticationCode(for: Data("ezcall-voip-route-v1".utf8), using: SymmetricKey(data: secret))
                 .map { String(format: "%02x", $0) }.joined()
         })
-        for (route, previousToken) in pushWanted where !routes.contains(route) {
-            pushRevocations[route, default: []].insert(previousToken)
-            if let registered = pushRegistered[route] { pushRevocations[route, default: []].insert(registered.token) }
+    }
+
+    private func savePushRevocations() {
+        LocalVault.savePendingPushRevocations(pushRevocations.mapValues { Array($0) })
+    }
+
+    /// Records revocations for every route of the current pairing before its secret is deleted, so the
+    /// push server stops waking this iPhone even if the request can't be sent right now.
+    private func rememberPushRevocations() {
+        guard BatSignConfiguration.pushDeviceURL != nil else { return }
+        let token = voipToken ?? LocalVault.lastVoIPToken()
+        for route in pushRoutes(for: pushKeys) {
+            var tokens = Set<String>()
+            if let token { tokens.insert(token) }
+            if let wanted = pushWanted[route] { tokens.insert(wanted) }
+            if let registered = pushRegistered[route] { tokens.insert(registered.token) }
+            guard !tokens.isEmpty else { continue }
+            pushRevocations[route, default: []].formUnion(tokens)
         }
-        for route in routes { pushRevocations.removeValue(forKey: route) }
-        pushWanted = Dictionary(uniqueKeysWithValues: routes.map { ($0, token) })
+        savePushRevocations()
+    }
+
+    private func syncPushRoutes(revoking tokenToRevoke: String? = nil) {
+        guard BatSignConfiguration.pushDeviceURL != nil else { return }
+        if let token = tokenToRevoke ?? voipToken {
+            let pending = pushRevocations
+            let routes: Set<String> = connectionPaused || tokenToRevoke != nil ? [] : pushRoutes(for: pushKeys)
+            for (route, previousToken) in pushWanted where !routes.contains(route) {
+                pushRevocations[route, default: []].insert(previousToken)
+                if let registered = pushRegistered[route] { pushRevocations[route, default: []].insert(registered.token) }
+            }
+            if let tokenToRevoke {
+                for route in pushRoutes(for: pushKeys) { pushRevocations[route, default: []].insert(tokenToRevoke) }
+            }
+            for route in routes { pushRevocations.removeValue(forKey: route) }
+            pushWanted = Dictionary(uniqueKeysWithValues: routes.map { ($0, token) })
+            if pushRevocations != pending { savePushRevocations() }
+        } else if pushRevocations.isEmpty {
+            return
+        }
         guard pushRegistration == nil else { return }
         pushRegistration = Task { [weak self] in
             await self?.flushPushRoutes()
@@ -2354,25 +2470,31 @@ final class RelayController: NSObject, ObservableObject {
                         pushRevocations[route]?.remove(token)
                         if pushRevocations[route]?.isEmpty == true { pushRevocations.removeValue(forKey: route) }
                         if pushRegistered[route]?.token == token { pushRegistered.removeValue(forKey: route) }
+                        savePushRevocations()
                     }
                 }
             }
             for (route, token) in registrations where pushWanted[route] == token {
                 if await postPushRoute(route, token: token, revoke: false) {
                     pushRegistered[route] = (token, Date())
-                    if pushWanted[route] == nil { pushRevocations[route, default: []].insert(token) }
+                    if pushWanted[route] == nil {
+                        pushRevocations[route, default: []].insert(token)
+                        savePushRevocations()
+                    }
                 }
             }
         }
     }
 
     private func postPushRoute(_ route: String, token: String, revoke: Bool) async -> Bool {
-        var request = URLRequest(url: URL(string: "https://ezcall-push.chbkn.dev/v1/device")!)
+        guard let url = BatSignConfiguration.pushDeviceURL else { return false }
+        var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.timeoutInterval = 10
         request.setValue("Bearer \(route)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.httpBody = try? JSONSerialization.data(withJSONObject: ["token": token, "revoke": revoke])
+        let body: [String: Any] = ["token": token, "revoke": revoke, "environment": BatSignConfiguration.apnsEnvironment]
+        request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         guard let (_, response) = try? await URLSession.shared.data(for: request),
               let response = response as? HTTPURLResponse else { return false }
         logger.info("Push registration HTTP \(response.statusCode, privacy: .public)")
@@ -2383,8 +2505,8 @@ final class RelayController: NSObject, ObservableObject {
         guard !connectionPaused, let call = fields["call"] as? String, let id = UUID(uuidString: call),
               id.uuidString.lowercased() == call, let at = fields["at"] as? Int64,
               let proof = fields["proof"] as? String, proof.utf8.count == 64 else { return nil }
-        let now = Int64(Date().timeIntervalSince1970 * 1000)
-        guard at >= now - 30_000, at <= now + 15_000 else { return nil }
+        guard Self.pushTimeAcceptable(at, now: Int64(Date().timeIntervalSince1970 * 1000), androidOffset: androidClockOffset)
+        else { return nil }
         let hex = Array(proof.utf8)
         var digest = Data()
         for offset in stride(from: 0, to: hex.count, by: 2) {
@@ -2395,6 +2517,35 @@ final class RelayController: NSObject, ObservableObject {
         return pushKeys.contains {
             HMAC<SHA256>.isValidAuthenticationCode(digest, authenticating: message, using: SymmetricKey(data: $0))
         } ? id : nil
+    }
+
+    /// Android signs `at` with its own clock. A push counts as current within two minutes of this iPhone's
+    /// clock, either directly or after the Android clock offset seen on authenticated ringing events.
+    nonisolated static func pushTimeAcceptable(_ at: Int64, now: Int64, androidOffset: Int64?) -> Bool {
+        let window: Int64 = 120_000
+        guard at > 0, at < 4_102_444_800_000, now > 0, now < 4_102_444_800_000 else { return false }
+        if abs(now - at) <= window { return true }
+        guard let androidOffset else { return false }
+        return abs(now - (at + androidOffset)) <= window
+    }
+
+    private static let androidClockSamplesKey = "ezcall.androidClockSamples"
+
+    /// Estimated difference between this iPhone's clock and Android's, in milliseconds. Each sample is the
+    /// delay since Android started ringing as seen here, which is the clock difference plus delivery time,
+    /// so the smallest recent sample is the best estimate.
+    private var androidClockOffset: Int64? {
+        let samples = UserDefaults.standard.array(forKey: Self.androidClockSamplesKey) as? [Double] ?? []
+        return samples.min().map { Int64($0) }
+    }
+
+    private func noteAndroidClock(ringingSince date: Double) {
+        let sample = Date().timeIntervalSince1970 * 1000 - date
+        // Ignore implausible values, such as a call first reported long after it started ringing.
+        guard sample.isFinite, abs(sample) < 86_400_000 else { return }
+        var samples = UserDefaults.standard.array(forKey: Self.androidClockSamplesKey) as? [Double] ?? []
+        samples.append(sample)
+        UserDefaults.standard.set(Array(samples.suffix(5)), forKey: Self.androidClockSamplesKey)
     }
 
     func callAnswer(_ id: UUID) -> Bool {
@@ -2530,6 +2681,23 @@ final class RelayController: NSObject, ObservableObject {
             sendHangUp(decline.id)
         }
         return true
+    }
+
+    /// CallKit ended a call that Android doesn't let this iPhone end. Android keeps the call; only the iPhone
+    /// presentation ends. A ringing call stays silent here until Android reports it ended.
+    func endPresentationOnly(_ id: UUID, ringing: Bool) {
+        pushRings.remove(id)
+        if ringing {
+            silencedRings.insert(id)
+            if silencedRings.count > 16, let oldest = silencedRings.first(where: { $0 != id }) { silencedRings.remove(oldest) }
+        }
+        callPresentationEnded(id)
+        if !ringing { report("End this call on Android.") }
+    }
+
+    /// Applies the ringtone named by `CallBridge.ringtonePreference` to the next incoming call.
+    func applyRingtonePreference() {
+        calls.applyRingtonePreference()
     }
 
     func callPresentationEnded(_ id: UUID) {
@@ -3527,11 +3695,26 @@ final class RelayController: NSObject, ObservableObject {
         pendingReadyID = nil
         calls.setReconnecting(id, name: name(for: address), reconnecting: true)
         logger.info("Call waiting for Bluetooth recovery")
+        if recoveryTask != .invalid { UIApplication.shared.endBackgroundTask(recoveryTask) }
         recoveryTask = UIApplication.shared.beginBackgroundTask(withName: "Bluetooth call recovery") { [weak self] in
-            Task { @MainActor in self?.callRecoveryWindowElapsed() }
+            // iOS calls the expiration handler on the main thread and suspends the app as soon as it returns,
+            // so the task must end synchronously here.
+            if Thread.isMainThread {
+                MainActor.assumeIsolated { self?.recoveryTaskExpired() }
+            } else {
+                DispatchQueue.main.sync { MainActor.assumeIsolated { self?.recoveryTaskExpired() } }
+            }
         }
         recoveryTimer = after(18) { $0.callRecoveryWindowElapsed() }
         return true
+    }
+
+    private func recoveryTaskExpired() {
+        callRecoveryWindowElapsed()
+        if recoveryTask != .invalid {
+            UIApplication.shared.endBackgroundTask(recoveryTask)
+            recoveryTask = .invalid
+        }
     }
 
     private func callRecoveryWindowElapsed() {
@@ -4127,6 +4310,7 @@ final class RelayController: NSObject, ObservableObject {
             let controlRestored = activeCall?.id == call.id && activeCall?.call_control == false && call.call_control == true
             let isNew = controlRestored || (simulated ? activeCall?.id != call.id :
                 data.deletedCallIDs?.contains(call.id) != true && !data.calls.contains { $0.id == call.id })
+            if isNew, !simulated, call.state == .ringing { noteAndroidClock(ringingSince: call.date) }
             defer {
                 if !simulated {
                     data.update(call)
@@ -4238,7 +4422,7 @@ final class RelayController: NSObject, ObservableObject {
                 if data.importedCalls != nil || data.callHistoryVersion != nil || callHistoryPurgePending {
                     data.importedCalls = nil
                     data.callHistoryVersion = nil
-                    callHistoryPurgePending = !persist()
+                    callHistoryPurgePending = !persistNow()
                 }
             }
             sharesContacts = capabilities.contacts == true
@@ -4261,7 +4445,7 @@ final class RelayController: NSObject, ObservableObject {
                     data.replaceContacts([])
                     data.contactsVersion = nil
                     indexContacts()
-                    persist()
+                    persistNow()
                 }
                 if let previous, previous.texts != texts || previous.contacts != contacts {
                     needsSync = true
@@ -4455,6 +4639,7 @@ final class RelayController: NSObject, ObservableObject {
         if previous == nil && call.state != .ended && managedCalls.count >= 8 { return }
         let origin = takeoverID == id ? takeoverSceneID : nil
         let isNew = data.deletedCallIDs?.contains(call.id) != true && !data.calls.contains { $0.id == call.id }
+        if isNew, call.state == .ringing, call.simulated != true { noteAndroidClock(ringingSince: call.date) }
         defer {
             data.update(call)
             persistLiveCalls()
@@ -4520,6 +4705,8 @@ final class RelayController: NSObject, ObservableObject {
         switch call.state {
         case .ringing:
             if let id, sentOutgoingCall?.id == id { return }
+            // The person dismissed this ring on iPhone while only Android could decline it.
+            if let id, silencedRings.contains(id) { return }
             if isNew { logger.info("Authenticated ringing event received") }
             if callTrafficHasPriority { armSyncDeadline() }
             if isNew && (call.simulated == true || (callControl && audioMode == .twoWay)) {
@@ -4557,6 +4744,7 @@ final class RelayController: NSObject, ObservableObject {
             break
         case .ended:
             guard let id else { return }
+            silencedRings.remove(id)
             if queuedAnswer == id { queuedAnswer = nil }
             closeOutgoingDial(id)
             if audioCallID == id { stopAudio() }
@@ -4588,6 +4776,12 @@ final class RelayController: NSObject, ObservableObject {
         if let session, session <= latestAudioSession { return }
         let media = start.audio_media.flatMap(CallMedia.init(rawValue:))
         guard start.audio_media == nil || media != nil else { return }
+        // Each audio offer restarts the AES-GCM counters at zero, so a repeated key would reuse nonces.
+        let keyDigest = Data(SHA256.hash(data: key))
+        if usedAudioKeys?.call == id, usedAudioKeys?.digests.contains(keyDigest) == true {
+            logger.error("Rejected call audio that reused an earlier key")
+            return
+        }
         let diagnosticID = start.diagnostic_id
         recordAudioProbe(diagnosticID, "offered")
         stopAudio()
@@ -4605,6 +4799,8 @@ final class RelayController: NSObject, ObservableObject {
                 ? "Call audio unavailable" : "Allow the microphone for ezcall in iPhone Settings to talk on calls."
             return
         }
+        if usedAudioKeys?.call != id { usedAudioKeys = (id, []) }
+        usedAudioKeys?.digests.append(keyDigest)
         audioCallID = id
         audioDiagnosticID = diagnosticID
         if requestedSmsLAN { retrySyncOverBluetooth(backoff: false) }
@@ -5083,6 +5279,7 @@ final class RelayController: NSObject, ObservableObject {
                     }
                     if let next {
                         if let prepared {
+                            self.drainPersistWrites()
                             try LocalVault.commitSyncSave(prepared)
                             self.unsavedSMSPages = 0
                         } else {
@@ -5141,6 +5338,8 @@ final class RelayController: NSObject, ObservableObject {
 
     private func persistLiveCalls() {
         guard vaultRead, let key = dataKey else { return }
+        // The journal belongs to the newest data file, so it waits for a save already being written.
+        drainPersistWrites()
         do {
             try LocalVault.saveLiveCalls(data, using: key)
         } catch {
@@ -5148,9 +5347,28 @@ final class RelayController: NSObject, ObservableObject {
         }
     }
 
+    /// Schedules a save of `data`. Saves made within a short window share one write, which is encoded and
+    /// encrypted off the main thread. `flushPersist()` writes a pending save at once.
     @discardableResult
     private func persist() -> Bool {
+        guard vaultRead, let key = dataKey, key.count == 32 else { return false }
+        unsavedSMSPages = 0
+        guard pendingPersist == nil else { return true }
+        let work = DispatchWorkItem { [weak self] in
+            MainActor.assumeIsolated { self?.startPersistWrite() }
+        }
+        pendingPersist = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25, execute: work)
+        return true
+    }
+
+    /// Saves `data` before returning. Use where removed data must leave the disk right away.
+    @discardableResult
+    private func persistNow() -> Bool {
         guard vaultRead, let key = dataKey else { return false }
+        pendingPersist?.cancel()
+        pendingPersist = nil
+        drainPersistWrites()
         do {
             try LocalVault.saveData(data, using: key)
             unsavedSMSPages = 0
@@ -5158,6 +5376,61 @@ final class RelayController: NSObject, ObservableObject {
         } catch {
             feedback = "Couldn’t save recent activity on this iPhone."
             return false
+        }
+    }
+
+    /// Starts any scheduled save now, for example before the app is suspended.
+    func flushPersist() {
+        guard pendingPersist != nil else { return }
+        startPersistWrite()
+    }
+
+    private func endPersistBackgroundTask() {
+        guard persistBackgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(persistBackgroundTask)
+        persistBackgroundTask = .invalid
+    }
+
+    /// Waits for saves already handed to the write queue, before writing the vault directly.
+    private func drainPersistWrites() {
+        guard persistWritesInFlight > 0 else { return }
+        persistQueue.sync {}
+    }
+
+    private func startPersistWrite() {
+        pendingPersist?.cancel()
+        pendingPersist = nil
+        guard vaultRead, let key = dataKey else { return }
+        let snapshot = data
+        let generation = UUID()
+        LocalVault.currentGeneration = generation
+        persistWritesInFlight += 1
+        if persistBackgroundTask == .invalid {
+            persistBackgroundTask = UIApplication.shared.beginBackgroundTask(withName: "Save recent activity") { [weak self] in
+                // iOS calls this on the main thread and suspends the app when it returns.
+                if Thread.isMainThread {
+                    MainActor.assumeIsolated { self?.endPersistBackgroundTask() }
+                } else {
+                    DispatchQueue.main.sync { MainActor.assumeIsolated { self?.endPersistBackgroundTask() } }
+                }
+            }
+        }
+        persistQueue.async { [weak self] in
+            var saved = true
+            do {
+                try LocalVault.writeSealedData(LocalVault.sealData(snapshot, using: key, generation: generation))
+            } catch {
+                saved = false
+            }
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.persistWritesInFlight -= 1
+                if self.persistWritesInFlight == 0 { self.endPersistBackgroundTask() }
+                guard !saved else { return }
+                // The file keeps its previous generation; journal writes fall back to full saves.
+                if LocalVault.currentGeneration == generation { LocalVault.currentGeneration = nil }
+                self.feedback = "Couldn’t save recent activity on this iPhone."
+            }
         }
     }
 
@@ -5189,11 +5462,18 @@ final class RelayController: NSObject, ObservableObject {
             .map { _ in message.timestamp.addingTimeInterval(SMSCode.copyLifetime) }
         alert(body, title: name(for: message.address), id: notificationID("message", message.id),
               messageID: message.id, codeExpiry: codeExpiry,
-              canReply: canSendSMS && smsDestination(message.address) != nil)
+              canReply: canSendSMS && smsDestination(message.address) != nil,
+              thread: smsNotificationThread(message.address))
+    }
+
+    /// Groups SMS notifications by conversation without putting the number itself in the identifier.
+    private func smsNotificationThread(_ address: String) -> String {
+        "sms-" + SHA256.hash(data: Data(smsThreadKey(address).utf8)).prefix(12).map { String(format: "%02x", $0) }.joined()
     }
 
     private func alert(_ body: String, title: String = "", id: String, messageID: String? = nil,
-                       codeExpiry: Date? = nil, canReply: Bool = false, replyCall: String? = nil) {
+                       codeExpiry: Date? = nil, canReply: Bool = false, replyCall: String? = nil,
+                       thread: String? = nil) {
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -5209,7 +5489,7 @@ final class RelayController: NSObject, ObservableObject {
                 content.userInfo["codeExpiry"] = codeExpiry.timeIntervalSince1970
                 scheduleSMSCodeNotificationExpiry(codeExpiry)
             }
-            content.threadIdentifier = "android-sms"
+            content.threadIdentifier = thread ?? "android-sms"
         }
         if let replyCall {
             content.categoryIdentifier = "relay-call-reply"
@@ -5226,6 +5506,31 @@ final class RelayController: NSObject, ObservableObject {
                 logger.info("Call notification accepted by iOS")
             }
         }
+    }
+
+    /// Registers the notification actions in the current app language. iOS keeps the titles it was given,
+    /// so this runs again when the language changes.
+    static func registerNotificationCategories() {
+        let reply = UNTextInputNotificationAction(identifier: "relay-sms-reply", title: ezText("Reply"),
+            options: [.authenticationRequired], textInputButtonTitle: ezText("Send"), textInputPlaceholder: ezText("Text Message · SMS"))
+        let read = UNNotificationAction(identifier: "relay-sms-read", title: ezText("Mark as Read"), options: [.authenticationRequired])
+        let copy = UNNotificationAction(identifier: "relay-sms-copy", title: ezText("Copy Code"),
+            options: [.foreground, .authenticationRequired], icon: UNNotificationActionIcon(systemImageName: "doc.on.doc"))
+        let decline = UNTextInputNotificationAction(identifier: "relay-call-decline-sms",
+            title: ezText("Decline with SMS"), options: [.authenticationRequired],
+            textInputButtonTitle: ezText("Send"), textInputPlaceholder: ezText("Text Message · SMS"))
+        let placeholder = ezText("New message on Android")
+        UNUserNotificationCenter.current().setNotificationCategories([
+            UNNotificationCategory(identifier: "relay-call-reply", actions: [decline], intentIdentifiers: [], options: []),
+            UNNotificationCategory(identifier: "relay-sms", actions: [reply, read], intentIdentifiers: [],
+                                   hiddenPreviewsBodyPlaceholder: placeholder, options: []),
+            UNNotificationCategory(identifier: "relay-sms-code", actions: [copy, reply, read], intentIdentifiers: [],
+                                   hiddenPreviewsBodyPlaceholder: placeholder, options: []),
+            UNNotificationCategory(identifier: "relay-sms-read-only", actions: [read], intentIdentifiers: [],
+                                   hiddenPreviewsBodyPlaceholder: placeholder, options: []),
+            UNNotificationCategory(identifier: "relay-sms-code-read-only", actions: [copy, read], intentIdentifiers: [],
+                                   hiddenPreviewsBodyPlaceholder: placeholder, options: [])
+        ])
     }
 
     private func notificationID(_ type: String, _ id: String) -> String {
@@ -5368,15 +5673,18 @@ final class RelayController: NSObject, ObservableObject {
         openedSMSNotifications.removeAll()
         data.clearSMS()
         refreshPasscodes()
-        persist()
+        persistNow()
     }
 
     private func after(_ delay: TimeInterval, _ run: @escaping @MainActor (RelayController) -> Void) -> Timer {
-        Timer.scheduledTimer(withTimeInterval: delay, repeats: false) { [weak self] _ in
+        let timer = Timer(timeInterval: delay, repeats: false) { [weak self] _ in
             MainActor.assumeIsolated {
                 if let self { run(self) }
             }
         }
+        // Common modes keep call, sync and pairing deadlines running while a list is scrolling.
+        RunLoop.main.add(timer, forMode: .common)
+        return timer
     }
 
     private func armSyncDeadline() {
@@ -5425,13 +5733,16 @@ final class RelayController: NSObject, ObservableObject {
 extension RelayController: @preconcurrency PKPushRegistryDelegate {
     func pushRegistry(_ registry: PKPushRegistry, didUpdate credentials: PKPushCredentials, for type: PKPushType) {
         guard type == .voIP else { return }
-        voipToken = credentials.token.map { String(format: "%02x", $0) }.joined()
+        let token = credentials.token.map { String(format: "%02x", $0) }.joined()
+        voipToken = token
+        LocalVault.saveLastVoIPToken(token)
         syncPushRoutes()
     }
 
     func pushRegistry(_ registry: PKPushRegistry, didInvalidatePushTokenFor type: PKPushType) {
-        guard type == .voIP, let token = voipToken else { return }
+        guard type == .voIP, let token = voipToken ?? LocalVault.lastVoIPToken() else { return }
         voipToken = nil
+        LocalVault.saveLastVoIPToken(nil)
         syncPushRoutes(revoking: token)
     }
 
@@ -5450,16 +5761,28 @@ extension RelayController: @preconcurrency PKPushRegistryDelegate {
 #endif
 
     private func handleVoIPPush(_ verified: UUID?, mustReport: Bool, completion: @escaping () -> Void) {
-        if !mustReport {
-            guard let id = verified, !calls.has(id), !pushRings.contains(id),
-                  !data.calls.contains(where: { $0.id == id.uuidString.lowercased() && $0.state == .ended }) else {
-                completion()
-                return
-            }
+        // A live call is already presented; reporting its UUID again changes nothing.
+        let live = verified.map { calls.has($0) || pushRings.contains($0) } ?? false
+        // A repeated or late push for a call that already finished must not ring again.
+        let finished = verified.map { id in
+            !live && (handledPushCalls.contains(id) || silencedRings.contains(id) ||
+                data.calls.contains { $0.id == id.uuidString.lowercased() && $0.state == .ended })
+        } ?? false
+        if !mustReport, verified == nil || live || finished {
+            completion()
+            return
         }
-        calls.reportPush(verified ?? UUID(), valid: verified != nil, completion: completion)
+        if verified == nil || finished {
+            logger.notice("PushKit wake-up ended without ringing verified=\(verified != nil, privacy: .public)")
+            // A fresh UUID can't collide with a call CallKit still knows, so the report always succeeds.
+            calls.reportEndedPush(UUID(), reason: verified == nil ? .failed : .remoteEnded, completion: completion)
+            return
+        }
         guard let id = verified else { return }
-        if managedCalls[id] == nil, activeCall?.id != id.uuidString.lowercased(), pushRings.insert(id).inserted {
+        calls.reportPush(id, completion: completion)
+        if !handledPushCalls.contains(id) { handledPushCalls.append(id) }
+        if handledPushCalls.count > 32 { handledPushCalls.removeFirst(handledPushCalls.count - 32) }
+        if !live, managedCalls[id] == nil, activeCall?.id != id.uuidString.lowercased(), pushRings.insert(id).inserted {
             Task { [weak self] in
                 try? await Task.sleep(for: .seconds(18))
                 guard let self, self.pushRings.remove(id) != nil else { return }

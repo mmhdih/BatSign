@@ -125,6 +125,12 @@
     <string>$(EZCALL_REVIEW_APP_ID)</string>
     <key>EzcallWidgetGroup</key>
     <string>group.$(EZCALL_BUNDLE_IDENTIFIER)</string>
+    <key>BatSignPushServer</key>
+    <string>$(BATSIGN_PUSH_SERVER)</string>
+    <key>BatSignUpdatePolicyURL</key>
+    <string>$(BATSIGN_UPDATE_POLICY_URL)</string>
+    <key>BatSignTestFlightURL</key>
+    <string>$(BATSIGN_TESTFLIGHT_URL)</string>
 </dict>
 </plist>
 
