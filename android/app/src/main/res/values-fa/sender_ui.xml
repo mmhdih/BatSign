@@ -18,7 +18,7 @@
     <string name="s_ui_messages_group">پیام‌ها</string>
     <string name="s_ui_sharing_tab">اشتراک‌گذاری</string>
     <string name="s_ui_guide_sharing">هر زمان می‌توانید این موارد را در بخش اشتراک‌گذاری تغییر دهید. اندروید ممکن است مجوز بخواهد.</string>
-    <string name="s_ui_guide_pairing">در گوشی دوم، گیرندهٔ ایزی‌کال را در اندروید یا ایزی‌کال را در آیفون باز کنید و کد زیر را اسکن کنید.</string>
+    <string name="s_ui_guide_pairing">در گوشی دوم، گیرندهٔ بت ساین را در اندروید یا بت ساین را در آیفون باز کنید و کد زیر را اسکن کنید.</string>
     <string name="s_ui_guide_optional_audio">در تماس‌ها از بلندگو و میکروفون گوشی دیگر استفاده کنید.</string>
     <string name="s_ui_guide_call_dependency">با روشن کردن اعلان تماس، شمارهٔ تماس‌گیرنده و کنترل تماس فعال می‌شوند.</string>
     <string name="s_ui_finish_guide">پایان راه‌اندازی</string>
@@ -40,7 +40,7 @@
     <string name="s_permission_needed_short">مجوز لازم است</string>
     <string name="s_phone_app_optional">نگه‌داشتن، انتظار و انتقال تماس</string>
     <string name="s_call_alerts_required">اعلان تماس لازم است</string>
-    <string name="s_open_on_receiver">ezcall را روی گیرنده باز کنید.</string>
+    <string name="s_open_on_receiver">Bat Sign را روی گیرنده باز کنید.</string>
     <string name="s_reconnect_receiver">اتصال دوباره به %1$s</string>
     <string name="s_guide_choose_access">موارد اشتراک را انتخاب کنید.</string>
     <string name="s_guide_skip_audio">رد کردن صدای تماس</string>

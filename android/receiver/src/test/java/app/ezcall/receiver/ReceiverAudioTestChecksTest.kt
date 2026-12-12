@@ -75,8 +75,8 @@ class ReceiverAudioTestChecksTest {
         report.add("Microphone capture gap: 620ms")
         report.count(AudioTestMetric.UPLINK_QUEUE_DROPPED, 3)
 
-        val output = report.text("ezcall Receiver real-call audio report")
-        assertTrue(output.startsWith("ezcall Receiver real-call audio report\n"))
+        val output = report.text("Bat Sign Receiver real-call audio report")
+        assertTrue(output.startsWith("Bat Sign Receiver real-call audio report\n"))
         assertTrue(output.contains("+620 ms  Microphone capture gap: 620ms"))
         assertTrue(output.contains("UPLINK_QUEUE_DROPPED=3"))
         assertFalse(output.contains("Test ID:"))

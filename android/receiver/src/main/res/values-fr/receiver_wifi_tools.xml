@@ -15,6 +15,6 @@
     <string name="ez_tools_wifi_open">Réseau ouvert</string>
     <string name="ez_tools_wifi_on_status">Wi-Fi du téléphone émetteur activé</string>
     <string name="ez_tools_wifi_off_status">Wi-Fi du téléphone émetteur désactivé</string>
-    <string name="ez_tools_tile">Outils EZcall</string>
+    <string name="ez_tools_tile">Outils Bat Sign</string>
     <string name="r_status_widget">Widget d’état</string>
 </resources>

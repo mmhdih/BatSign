@@ -9,10 +9,10 @@
     <string name="ez_close">Kapat</string>
     <string name="ez_continue">Devam et</string>
     <string name="ez_contacts">Kişiler</string>
-    <string name="ez_brand">ezcall</string>
+    <string name="ez_brand">Bat Sign</string>
     <string name="ez_test_echo_heard">Kendi sesimi geri duydum</string>
     <string name="ez_test_echo_confirmed">Ses yankısı doğrulandı</string>
-    <string name="ez_test_speak_after_tones">Test seslerinden sonra konuş. ezcall sesi otomatik olarak kontrol eder.</string>
+    <string name="ez_test_speak_after_tones">Test seslerinden sonra konuş. Bat Sign sesi otomatik olarak kontrol eder.</string>
     <string name="ez_test_own_wave">Mikrofonun</string>
     <string name="ez_test_incoming_wave">Gelen ses</string>
     <string name="ez_test_sent_tone_wave">Gönderilen test sesi</string>

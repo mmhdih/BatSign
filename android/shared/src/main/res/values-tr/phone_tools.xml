@@ -6,7 +6,7 @@
     <string name="ez_tools_handset">Telefon</string>
     <string name="ez_tools_unknown">Bilinmiyor</string>
     <string name="ez_tools_working">Gönderen telefon bekleniyor…</string>
-    <string name="ez_tools_update">Telefon Araçları’nı kullanmak için gönderen telefondaki ezcall uygulamasını güncelleyin.</string>
+    <string name="ez_tools_update">Telefon Araçları’nı kullanmak için gönderen telefondaki Bat Sign uygulamasını güncelleyin.</string>
     <string name="ez_tools_connect">Bu araçları kullanmak için gönderen telefona bağlanın.</string>
     <string name="ez_tools_radios_opt_in">Gönderen telefonda «Paylaşım» bölümünden uzaktan radyo denetimlerine izin verin.</string>
     <string name="ez_tools_phone_opt_in">Gönderen telefonda «Paylaşım» bölümünden Telefon Araçları’na izin verin.</string>
@@ -47,7 +47,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">Kablosuz çağrı ağı</string>
     <string name="ez_tools_confirm_radio">Bu değişiklik gönderen telefonunuzla bağlantıyı kesebilir.</string>
-    <string name="ez_tools_confirm_airplane">Bu değişiklik bağlantıyı kesebilir. ezcall bağlantıyı doğrulayamazsa Android 45 saniye sonra uçak modunu kapatmayı dener.</string>
+    <string name="ez_tools_confirm_airplane">Bu değişiklik bağlantıyı kesebilir. Bat Sign bağlantıyı doğrulayamazsa Android 45 saniye sonra uçak modunu kapatmayı dener.</string>
     <string name="ez_tools_done">Onaylandı.</string>
     <string name="ez_tools_unsupported">Bu işlem gönderen telefonda kullanılamıyor.</string>
     <string name="ez_tools_invalid">Geçerli bir operatör kodu veya menü seçeneği girin.</string>
@@ -55,7 +55,7 @@
     <string name="ez_tools_expired">Operatör menüsü artık kullanılamıyor. Başka bir menü açmadan önce gönderen telefonu kontrol edin.</string>
     <string name="ez_tools_carrier_failed">Operatör isteği tamamlamadı.</string>
     <string name="ez_tools_carrier_unavailable">Ağda bu kod için hizmet yok.</string>
-    <string name="ez_tools_menu_setup">Operatör menülerini kullanmak için gönderen telefonun kilidini açık tutun ve ezcall’da «Kablosuz hata ayıklama»yı doğrulayın.</string>
+    <string name="ez_tools_menu_setup">Operatör menülerini kullanmak için gönderen telefonun kilidini açık tutun ve Bat Sign’da «Kablosuz hata ayıklama»yı doğrulayın.</string>
     <string name="ez_tools_alarm_muted">Gönderen telefonda alarm sesini açın.</string>
     <string name="ez_tools_alarm_dnd">«Rahatsız Etmeyin» sesi kapatabilir. Gönderen telefonu kontrol edin.</string>
     <string name="ez_tools_unconfirmed">Sonuç doğrulanmadı. Tekrar denemeden önce gönderen telefonu kontrol edin.</string>

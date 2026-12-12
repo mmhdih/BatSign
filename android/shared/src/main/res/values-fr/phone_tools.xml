@@ -6,7 +6,7 @@
     <string name="ez_tools_handset">Téléphone</string>
     <string name="ez_tools_unknown">Inconnu</string>
     <string name="ez_tools_working">En attente du téléphone émetteur…</string>
-    <string name="ez_tools_update">Mettez à jour ezcall sur le téléphone émetteur pour utiliser Outils du téléphone.</string>
+    <string name="ez_tools_update">Mettez à jour Bat Sign sur le téléphone émetteur pour utiliser Outils du téléphone.</string>
     <string name="ez_tools_connect">Connectez-vous au téléphone émetteur pour utiliser ces outils.</string>
     <string name="ez_tools_radios_opt_in">Autorisez les commandes radio à distance dans « Partage » sur le téléphone émetteur.</string>
     <string name="ez_tools_phone_opt_in">Autorisez Outils du téléphone dans « Partage » sur le téléphone émetteur.</string>
@@ -47,7 +47,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">Réseau d’appels Wi-Fi</string>
     <string name="ez_tools_confirm_radio">Cette modification peut interrompre la liaison avec votre téléphone émetteur.</string>
-    <string name="ez_tools_confirm_airplane">Cette modification peut interrompre la liaison. Android tentera de désactiver le mode Avion après 45 secondes si ezcall ne peut pas confirmer la liaison.</string>
+    <string name="ez_tools_confirm_airplane">Cette modification peut interrompre la liaison. Android tentera de désactiver le mode Avion après 45 secondes si Bat Sign ne peut pas confirmer la liaison.</string>
     <string name="ez_tools_done">Confirmé.</string>
     <string name="ez_tools_unsupported">Cette action n’est pas disponible sur le téléphone émetteur.</string>
     <string name="ez_tools_invalid">Saisissez un code opérateur ou une option de menu valide.</string>
@@ -55,7 +55,7 @@
     <string name="ez_tools_expired">Le menu opérateur n’est plus disponible. Vérifiez le téléphone émetteur avant d’ouvrir un autre menu.</string>
     <string name="ez_tools_carrier_failed">L’opérateur n’a pas terminé la demande.</string>
     <string name="ez_tools_carrier_unavailable">Le réseau n’offre aucun service pour ce code.</string>
-    <string name="ez_tools_menu_setup">Gardez le téléphone émetteur déverrouillé et vérifiez « Débogage sans fil » dans ezcall pour utiliser les menus opérateur.</string>
+    <string name="ez_tools_menu_setup">Gardez le téléphone émetteur déverrouillé et vérifiez « Débogage sans fil » dans Bat Sign pour utiliser les menus opérateur.</string>
     <string name="ez_tools_alarm_muted">Augmentez le volume de l’alarme sur le téléphone émetteur.</string>
     <string name="ez_tools_alarm_dnd">« Ne pas déranger » peut couper le son. Vérifiez le téléphone émetteur.</string>
     <string name="ez_tools_unconfirmed">Résultat non confirmé. Vérifiez le téléphone émetteur avant de réessayer.</string>

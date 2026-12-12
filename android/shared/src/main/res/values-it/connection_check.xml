@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">Tempo di attesa scaduto</string>
     <string name="ez_link_check_send_failed">Impossibile inviare il messaggio di prova</string>
     <string name="ez_link_check_send">Invia report della verifica</string>
-    <string name="ez_link_check_consent">Vuoi inviare a EZcall il modello del telefono, le versioni dell’app e del sistema, le impostazioni Bluetooth e della batteria e i risultati della verifica per migliorare la connessione? Il report non contiene contatti, numeri, messaggi, indirizzi Bluetooth o chiavi di abbinamento.</string>
+    <string name="ez_link_check_consent">Vuoi inviare a Bat Sign il modello del telefono, le versioni dell’app e del sistema, le impostazioni Bluetooth e della batteria e i risultati della verifica per migliorare la connessione? Il report non contiene contatti, numeri, messaggi, indirizzi Bluetooth o chiavi di abbinamento.</string>
     <string name="ez_link_check_sent">Report della verifica inviato.</string>
     <string name="ez_link_check_failed">Impossibile inviare il report della verifica. Riprova.</string>
 </resources>

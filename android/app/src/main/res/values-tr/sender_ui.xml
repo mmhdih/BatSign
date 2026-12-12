@@ -23,7 +23,7 @@
     <string name="s_ui_messages_group">Mesajlar</string>
     <string name="s_ui_sharing_tab">Paylaşım</string>
     <string name="s_ui_guide_sharing">Bu seçenekleri Paylaşım bölümünden değiştirebilirsiniz. Android izin isteyebilir.</string>
-    <string name="s_ui_guide_pairing">Diğer telefonda Android için ezcall Receiver’ı veya iPhone için ezcall’ı açıp kodu tarayın.</string>
+    <string name="s_ui_guide_pairing">Diğer telefonda Android için Bat Sign Receiver’ı veya iPhone için Bat Sign’ı açıp kodu tarayın.</string>
     <string name="s_ui_guide_optional_audio">Aramalar sırasında diğer telefonun hoparlörünü ve mikrofonunu kullanın.</string>
     <string name="s_ui_guide_call_dependency">Arama uyarıları, arayan numarasını ve arama kontrolünü açar.</string>
     <string name="s_ui_finish_guide">Kurulumu bitir</string>
@@ -45,7 +45,7 @@
     <string name="s_permission_needed_short">İzin gerekli</string>
     <string name="s_phone_app_optional">Bekletme, çağrı bekletme ve aktarma</string>
     <string name="s_call_alerts_required">Arama bildirimleri gerekli</string>
-    <string name="s_open_on_receiver">Alıcıda ezcall uygulamasını açın.</string>
+    <string name="s_open_on_receiver">Alıcıda Bat Sign uygulamasını açın.</string>
     <string name="s_reconnect_receiver">%1$s cihazına yeniden bağlan</string>
     <string name="s_guide_choose_access">Neleri paylaşacağınızı seçin.</string>
     <string name="s_guide_skip_audio">Arama sesini atla</string>

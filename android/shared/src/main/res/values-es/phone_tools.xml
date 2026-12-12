@@ -6,7 +6,7 @@
     <string name="ez_tools_handset">Teléfono</string>
     <string name="ez_tools_unknown">Desconocido</string>
     <string name="ez_tools_working">Esperando al teléfono emisor…</string>
-    <string name="ez_tools_update">Actualiza ezcall en el teléfono emisor para usar Herramientas del teléfono.</string>
+    <string name="ez_tools_update">Actualiza Bat Sign en el teléfono emisor para usar Herramientas del teléfono.</string>
     <string name="ez_tools_connect">Conéctate al teléfono emisor para usar estas herramientas.</string>
     <string name="ez_tools_radios_opt_in">Permite los controles de radio remotos en «Compartir» en el teléfono emisor.</string>
     <string name="ez_tools_phone_opt_in">Permite Herramientas del teléfono en «Compartir» en el teléfono emisor.</string>
@@ -47,7 +47,7 @@
     <string name="ez_tools_5g">5G</string>
     <string name="ez_tools_iwlan">Red de llamadas por Wi-Fi</string>
     <string name="ez_tools_confirm_radio">Este cambio puede interrumpir el enlace con tu teléfono emisor.</string>
-    <string name="ez_tools_confirm_airplane">Este cambio puede interrumpir el enlace. Android intentará desactivar el modo avión después de 45 segundos si ezcall no puede confirmar el enlace.</string>
+    <string name="ez_tools_confirm_airplane">Este cambio puede interrumpir el enlace. Android intentará desactivar el modo avión después de 45 segundos si Bat Sign no puede confirmar el enlace.</string>
     <string name="ez_tools_done">Confirmado.</string>
     <string name="ez_tools_unsupported">Esta acción no está disponible en el teléfono emisor.</string>
     <string name="ez_tools_invalid">Introduce un código del operador o una opción del menú válidos.</string>
@@ -55,7 +55,7 @@
     <string name="ez_tools_expired">El menú del operador ya no está disponible. Revisa el teléfono emisor antes de abrir otro menú.</string>
     <string name="ez_tools_carrier_failed">El operador no completó la solicitud.</string>
     <string name="ez_tools_carrier_unavailable">La red no tiene servicio para este código.</string>
-    <string name="ez_tools_menu_setup">Mantén desbloqueado el teléfono emisor y verifica «Depuración inalámbrica» en ezcall para usar los menús del operador.</string>
+    <string name="ez_tools_menu_setup">Mantén desbloqueado el teléfono emisor y verifica «Depuración inalámbrica» en Bat Sign para usar los menús del operador.</string>
     <string name="ez_tools_alarm_muted">Sube el volumen de alarma en el teléfono emisor.</string>
     <string name="ez_tools_alarm_dnd">«No molestar» puede silenciar el sonido. Revisa el teléfono emisor.</string>
     <string name="ez_tools_unconfirmed">Resultado sin confirmar. Revisa el teléfono emisor antes de volver a intentarlo.</string>

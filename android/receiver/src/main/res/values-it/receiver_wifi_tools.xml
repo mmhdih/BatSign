@@ -15,6 +15,6 @@
     <string name="ez_tools_wifi_open">Rete aperta</string>
     <string name="ez_tools_wifi_on_status">Wi-Fi del mittente attivo</string>
     <string name="ez_tools_wifi_off_status">Wi-Fi del mittente disattivato</string>
-    <string name="ez_tools_tile">Strumenti EZcall</string>
+    <string name="ez_tools_tile">Strumenti Bat Sign</string>
     <string name="r_status_widget">Widget di stato</string>
 </resources>

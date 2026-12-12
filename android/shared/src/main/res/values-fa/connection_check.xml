@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">مهلت انتظار تمام شد</string>
     <string name="ez_link_check_send_failed">پیام آزمایشی ارسال نشد</string>
     <string name="ez_link_check_send">ارسال گزارش آزمایش</string>
-    <string name="ez_link_check_consent">مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به ایزی‌کال ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست.</string>
+    <string name="ez_link_check_consent">مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به بت ساین ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست.</string>
     <string name="ez_link_check_sent">گزارش آزمایش ارسال شد.</string>
     <string name="ez_link_check_failed">گزارش آزمایش ارسال نشد. دوباره تلاش کنید.</string>
 </resources>

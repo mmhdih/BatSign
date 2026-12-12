@@ -1,7 +1,7 @@
 <resources>
     <string name="s_calibration_make_call">Bir test araması yapın</string>
     <string name="s_calibration_waiting_call">Aramanız bekleniyor</string>
-    <string name="s_calibration_call_steps">1. Üçüncü bir telefondan bu Android telefondaki SIM kartın numarasını arayın.\n\n2. Alıcı telefonda ezcall üzerinden aramayı yanıtlayın.\n\n3. Aramayı açık tutun ve alıcı telefondaki dinleme ve konuşma yönergelerini izleyin.</string>
+    <string name="s_calibration_call_steps">1. Üçüncü bir telefondan bu Android telefondaki SIM kartın numarasını arayın.\n\n2. Alıcı telefonda Bat Sign üzerinden aramayı yanıtlayın.\n\n3. Aramayı açık tutun ve alıcı telefondaki dinleme ve konuşma yönergelerini izleyin.</string>
     <string name="s_calibration_intro">Üçüncü bir telefonla gerçek arama yaparak sesi iki yönlü ayarlayın.</string>
     <string name="s_calibration_start">Otomatik kurulumu başlat</string>
     <string name="s_calibration_help">%1$s\n\nGönderen telefonu konuşmanın yapıldığı yerden uzak tutun. Alıcıdaki dinleme ve konuşma talimatlarını izleyin. Ses yolları denenirken aramayı kapatmayın.</string>
@@ -12,7 +12,7 @@
     <string name="s_calibration_failed">Otomatik kurulum iki yönlü sesi doğrulayamadı. Tanılama raporu gönderin veya yeniden deneyin.</string>
     <string name="s_calibration_saved">Tercih edilen ayar</string>
     <string name="s_calibration_gatt">Bluetooth GATT</string>
-    <string name="s_calibration_update_receiver">Otomatik kurulum için alıcı telefondaki ezcall uygulamasını güncelleyin. Normal aramalar kullanılabilir.</string>
+    <string name="s_calibration_update_receiver">Otomatik kurulum için alıcı telefondaki Bat Sign uygulamasını güncelleyin. Normal aramalar kullanılabilir.</string>
     <string name="s_calibration_audio_unavailable">Android bu telefonda arama sesi yoluna erişim vermiyor. Tanılama raporu gönderebilirsiniz.</string>
     <string name="s_calibration_choose_receiver">Test edilecek alıcı telefonu seçin</string>
 </resources>

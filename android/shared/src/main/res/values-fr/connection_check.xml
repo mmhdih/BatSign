@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">Le délai d’attente a expiré</string>
     <string name="ez_link_check_send_failed">L’envoi du message de test a échoué</string>
     <string name="ez_link_check_send">Envoyer le rapport de test</string>
-    <string name="ez_link_check_consent">Envoyer à EZcall le modèle du téléphone, les versions de l’application et du système, les réglages Bluetooth et de batterie et les résultats du test pour améliorer la connexion ? Le rapport ne contient ni contacts, ni numéros, ni messages, ni adresses Bluetooth, ni clés d’association.</string>
+    <string name="ez_link_check_consent">Envoyer à Bat Sign le modèle du téléphone, les versions de l’application et du système, les réglages Bluetooth et de batterie et les résultats du test pour améliorer la connexion ? Le rapport ne contient ni contacts, ni numéros, ni messages, ni adresses Bluetooth, ni clés d’association.</string>
     <string name="ez_link_check_sent">Rapport de test envoyé.</string>
     <string name="ez_link_check_failed">Impossible d’envoyer le rapport de test. Réessayez.</string>
 </resources>

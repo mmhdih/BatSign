@@ -15,7 +15,7 @@ internal fun Context.senderNotice(notice: String): String = when (notice) {
     "If the receiving phone still shows the old link, forget this phone there before scanning." -> getString(R.string.s_old_link)
     "Nearby devices permission is needed to pair." -> getString(R.string.s_nearby_pair)
     "Nearby devices permission is needed to resume the relay." -> getString(R.string.s_relay_nearby)
-    "Open ezcall to start the relay." -> getString(R.string.s_relay_open_app)
+    "Open Bat Sign to start the relay." -> getString(R.string.s_relay_open_app)
     "Pairing code expired. Start pairing again." -> getString(R.string.s_relay_expired)
     "Receiving phone connected · Bluetooth relay active" -> getString(R.string.s_relay_notice_connected)
     "Reconnecting Bluetooth." -> getString(R.string.s_relay_reconnecting)

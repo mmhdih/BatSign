@@ -1,10 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bat Sign mark: a phone handset (Material "call" glyph, Apache-2.0) carried by small wings under a signal. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
-    android:viewportWidth="256"
-    android:viewportHeight="256">
-    <group android:translateX="32" android:translateY="32">
-        <path android:fillColor="#FFFFFF"
-            android:pathData="@string/ezcall_mark_path" />
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <group android:pivotX="512" android:pivotY="400" android:scaleX="1.15" android:scaleY="1.15" android:translateX="0" android:translateY="120">
+        <group android:pivotX="12" android:pivotY="12" android:rotation="135" android:scaleX="15" android:scaleY="15" android:translateX="500" android:translateY="458">
+            <path android:fillColor="#FFFFFF" android:pathData="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+        </group>
+        <path android:fillColor="#FFFFFF" android:pathData="M360 452 C 330 410 290 392 240 392 C 262 410 270 430 268 452 C 288 444 306 448 318 462 C 326 450 342 448 360 452 Z" />
+        <path android:fillColor="#FFFFFF" android:pathData="M664 452 C 694 410 734 392 784 392 C 762 410 754 430 756 452 C 736 444 718 448 706 462 C 698 450 682 448 664 452 Z" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:pathData="M456 330 A 80 80 0 0 1 568 330" />
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="22" android:strokeLineCap="round" android:pathData="M420 290 A 135 135 0 0 1 604 290" />
     </group>
 </vector>

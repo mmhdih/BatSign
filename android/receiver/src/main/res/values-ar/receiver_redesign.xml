@@ -1,6 +1,6 @@
 <resources>
     <string name="r_pair_intro">استقبل المكالمات والرسائل النصية من هاتف أندرويد الذي يحمل شريحة SIM.</string>
-    <string name="r_call_brand">EZcall</string>
+    <string name="r_call_brand">Bat Sign</string>
     <string name="r_calling">جارٍ إجراء المكالمة…</string>
     <string name="r_history_outgoing">صادرة</string>
     <string name="r_history_incoming">واردة</string>
@@ -16,13 +16,13 @@
     <string name="r_text_message">رسالة نصية</string>
     <string name="r_community_support">دعم المجتمع</string>
     <string name="r_financial_support">الدعم المالي</string>
-    <string name="r_recommend">أوصِ بتطبيق ezcall</string>
+    <string name="r_recommend">أوصِ بتطبيق Bat Sign</string>
     <string name="r_recommend_detail">شارك التطبيق مع شخص قد يستفيد منه.</string>
-    <string name="r_rate">قيّم ezcall</string>
+    <string name="r_rate">قيّم Bat Sign</string>
     <string name="r_rate_detail">اترك تقييمًا في App Store أو Google Play.</string>
     <string name="r_rate_stores_unavailable">صفحات المتاجر العامة غير متاحة. يمكنك إرسال ملاحظات أو عرض النسخة التجريبية.</string>
     <string name="r_open_beta">عرض نسخة آيفون التجريبية</string>
-    <string name="r_support_intro">ساعد الآخرين في العثور على ezcall أو ادعم تطويره.</string>
+    <string name="r_support_intro">ساعد الآخرين في العثور على Bat Sign أو ادعم تطويره.</string>
     <string name="r_history_declined">مرفوضة</string>
     <string name="r_history_blocked">محظورة</string>
 </resources>

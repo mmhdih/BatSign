@@ -165,7 +165,7 @@ internal object ReceiverState {
     fun changed() { listeners.toList().forEach { it() } }
 }
 
-private const val CALL_AUDIO_REPORT_TITLE = "ezcall Receiver real-call audio report"
+private const val CALL_AUDIO_REPORT_TITLE = "Bat Sign Receiver real-call audio report"
 private fun Context.callAudioReportPreferences() = getSharedPreferences("receiver_call_audio_report", Context.MODE_PRIVATE)
 internal fun Context.lastCallAudioReport() = ReceiverState.lastCallAudio?.text(CALL_AUDIO_REPORT_TITLE)
     ?: callAudioReportPreferences().getString("last", null)

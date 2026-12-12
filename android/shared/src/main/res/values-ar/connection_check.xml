@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">انتهت مهلة الانتظار</string>
     <string name="ez_link_check_send_failed">تعذّر إرسال رسالة الاختبار</string>
     <string name="ez_link_check_send">إرسال تقرير الاختبار</string>
-    <string name="ez_link_check_consent">هل تريد إرسال طراز الهاتف وإصدارات التطبيق والنظام وإعدادات البلوتوث والطاقة ونتائج الاختبار إلى EZcall لتحسين الاتصال؟ لا يحتوي التقرير على جهات الاتصال أو الأرقام أو الرسائل أو عناوين البلوتوث أو مفاتيح الاقتران.</string>
+    <string name="ez_link_check_consent">هل تريد إرسال طراز الهاتف وإصدارات التطبيق والنظام وإعدادات البلوتوث والطاقة ونتائج الاختبار إلى Bat Sign لتحسين الاتصال؟ لا يحتوي التقرير على جهات الاتصال أو الأرقام أو الرسائل أو عناوين البلوتوث أو مفاتيح الاقتران.</string>
     <string name="ez_link_check_sent">تم إرسال تقرير الاختبار.</string>
     <string name="ez_link_check_failed">تعذّر إرسال تقرير الاختبار. حاول مرة أخرى.</string>
 </resources>

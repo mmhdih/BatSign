@@ -1,5 +1,5 @@
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@android:color/white" />
+    <background android:drawable="@color/launcher_background" />
     <foreground android:drawable="@drawable/ic_sender_icon_mark" />
     <monochrome android:drawable="@drawable/ezcall_icon_mark" />
 </adaptive-icon>

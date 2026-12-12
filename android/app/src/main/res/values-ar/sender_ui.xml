@@ -23,7 +23,7 @@
     <string name="s_ui_messages_group">الرسائل</string>
     <string name="s_ui_sharing_tab">المشاركة</string>
     <string name="s_ui_guide_sharing">يمكنك تغيير هذه الخيارات في قسم المشاركة. قد يطلب Android إذنًا.</string>
-    <string name="s_ui_guide_pairing">افتح ezcall Receiver على Android أو ezcall على iPhone في الهاتف الآخر وامسح الرمز أدناه.</string>
+    <string name="s_ui_guide_pairing">افتح Bat Sign Receiver على Android أو Bat Sign على iPhone في الهاتف الآخر وامسح الرمز أدناه.</string>
     <string name="s_ui_guide_optional_audio">استخدم مكبر الصوت والميكروفون في هاتفك الآخر أثناء المكالمات.</string>
     <string name="s_ui_guide_call_dependency">تتيح تنبيهات المكالمات عرض رقم المتصل والتحكم بالمكالمات.</string>
     <string name="s_ui_finish_guide">إنهاء الإعداد</string>
@@ -45,7 +45,7 @@
     <string name="s_permission_needed_short">الإذن مطلوب</string>
     <string name="s_phone_app_optional">تعليق المكالمة وانتظارها وتحويلها</string>
     <string name="s_call_alerts_required">تنبيهات المكالمات مطلوبة</string>
-    <string name="s_open_on_receiver">افتح ezcall على الهاتف المستقبِل.</string>
+    <string name="s_open_on_receiver">افتح Bat Sign على الهاتف المستقبِل.</string>
     <string name="s_reconnect_receiver">إعادة الاتصال بـ %1$s</string>
     <string name="s_guide_choose_access">اختر ما تريد مشاركته.</string>
     <string name="s_guide_skip_audio">تخطي صوت المكالمات</string>

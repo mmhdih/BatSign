@@ -18,7 +18,7 @@
     <string name="s_ui_messages_group">Messages</string>
     <string name="s_ui_sharing_tab">Sharing</string>
     <string name="s_ui_guide_sharing">You can change these anytime in Sharing. Android may ask for permission.</string>
-    <string name="s_ui_guide_pairing">Open ezcall on your other phone.\nTap Scan QR.</string>
+    <string name="s_ui_guide_pairing">Open Bat Sign on your other phone.\nTap Scan QR.</string>
     <string name="s_ui_guide_optional_audio">Use your other phone’s speaker and mic for calls.</string>
     <string name="s_ui_guide_call_dependency">Turn on Call alerts to use caller number and call control.</string>
     <string name="s_ui_finish_guide">Finish setup</string>
@@ -40,7 +40,7 @@
     <string name="s_permission_needed_short">Permission needed</string>
     <string name="s_phone_app_optional">Hold, waiting &amp; transfer</string>
     <string name="s_call_alerts_required">Call alerts required</string>
-    <string name="s_open_on_receiver">Open ezcall on the receiver.</string>
+    <string name="s_open_on_receiver">Open Bat Sign on the receiver.</string>
     <string name="s_reconnect_receiver">Reconnect to %1$s</string>
     <string name="s_guide_choose_access">Choose what to share.</string>
     <string name="s_guide_skip_audio">Skip call audio</string>

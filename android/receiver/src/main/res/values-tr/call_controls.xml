@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="r_answer_microphone_needed">Bu telefonda yanıtlamak için EZcall uygulamasına mikrofon izni verin.</string>
+    <string name="r_answer_microphone_needed">Bu telefonda yanıtlamak için Bat Sign uygulamasına mikrofon izni verin.</string>
     <string name="r_call_restoring_audio">Arama yeniden bağlandı. Ses geri yükleniyor…</string>
     <string name="r_call_audio_unavailable">Arama sesi bu telefonda kullanılamıyor.</string>
     <string name="r_call_waiting_to_reconnect">Arama bağlantısı kesildi. Yeniden bağlantı bekleniyor…</string>

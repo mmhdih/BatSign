@@ -24,7 +24,7 @@
     <string name="ez_link_check_timeout">Timed out</string>
     <string name="ez_link_check_send_failed">The test message could not be sent</string>
     <string name="ez_link_check_send">Send test report</string>
-    <string name="ez_link_check_consent">Send the phone model, app and system versions, Bluetooth and power settings, and test results to EZcall to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.</string>
+    <string name="ez_link_check_consent">Send the phone model, app and system versions, Bluetooth and power settings, and test results to Bat Sign to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.</string>
     <string name="ez_link_check_sent">Test report sent.</string>
     <string name="ez_link_check_failed">Could not send the test report. Please try again.</string>
 </resources>

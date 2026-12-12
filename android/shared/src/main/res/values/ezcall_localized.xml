@@ -9,10 +9,10 @@
     <string name="ez_close">Close</string>
     <string name="ez_continue">Continue</string>
     <string name="ez_contacts">Contacts</string>
-    <string name="ez_brand">ezcall</string>
+    <string name="ez_brand">Bat Sign</string>
     <string name="ez_test_echo_heard">I heard my voice back</string>
     <string name="ez_test_echo_confirmed">Voice echo confirmed</string>
-    <string name="ez_test_speak_after_tones">Speak after the test tones. ezcall checks the audio automatically.</string>
+    <string name="ez_test_speak_after_tones">Speak after the test tones. Bat Sign checks the audio automatically.</string>
     <string name="ez_test_own_wave">Your microphone</string>
     <string name="ez_test_incoming_wave">Incoming audio</string>
     <string name="ez_test_sent_tone_wave">Outgoing test tone</string>

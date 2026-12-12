@@ -676,7 +676,7 @@ class CallAudioTest {
         assertFalse(log.record(ReceiverTestStep.PACKET_AUTHENTICATED))
         assertTrue(log.record(ReceiverTestStep.PCM_WRITTEN))
         assertEquals(
-            "EasyCall audio test · Receiver\n+25 ms  First downlink packet authenticated\n+45 ms  Decoded PCM accepted by AudioTrack",
+            "Bat Sign audio test · Receiver\n+25 ms  First downlink packet authenticated\n+45 ms  Decoded PCM accepted by AudioTrack",
             log.text()
         )
     }
