@@ -1,0 +1,7 @@
+<resources>
+    <string name="r_status_connected">Connecté</string>
+    <string name="r_status_disconnected">Déconnecté</string>
+    <string name="r_connected_detail">Votre autre téléphone est connecté. Les appels utilisent sa SIM.</string>
+    <string name="r_disconnected_detail">La connexion avec votre autre téléphone est perdue. Vérifiez les deux téléphones et réessayez.</string>
+    <string name="r_tagline">Appelez depuis ce téléphone avec la SIM de votre autre téléphone.</string>
+</resources>

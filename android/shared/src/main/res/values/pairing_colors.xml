@@ -1,3 +1,6 @@
 <resources>
-    <color name="ezcall_pairing_hero">#2042CD</color>
+    <!-- Brand surface behind pairing and welcome screens. -->
+    <color name="ezcall_pairing_hero">@color/batsign_petrol</color>
+    <!-- Secondary text on the petrol brand surface. -->
+    <color name="ezcall_pairing_body">#D5F6E8</color>
 </resources>

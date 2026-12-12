@@ -1,4 +1,6 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Persian uses Vazirmatn. The bundled font has no Latin letters or digits, so Latin text falls back to Roboto.
+         HeadlineMedium, BodyLarge and LabelLarge follow the brand book: 28/40 bold, 16/28 regular, 14/24 bold. -->
     <style name="Theme.ezcall.FontBase" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="android:fontFamily">@font/vazirmatn</item>
         <item name="fontFamily">@font/vazirmatn</item>
@@ -26,7 +28,11 @@
     <style name="TextAppearance.ezcall.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
         <item name="android:fontFamily">@font/vazirmatn</item>
         <item name="fontFamily">@font/vazirmatn</item>
-        <item name="android:textFontWeight" tools:targetApi="28">400</item>
+        <item name="android:textSize">28sp</item>
+        <item name="lineHeight">40sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">40sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight" tools:targetApi="28">700</item>
     </style>
     <style name="TextAppearance.ezcall.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
         <item name="android:fontFamily">@font/vazirmatn</item>
@@ -51,6 +57,10 @@
     <style name="TextAppearance.ezcall.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
         <item name="android:fontFamily">@font/vazirmatn</item>
         <item name="fontFamily">@font/vazirmatn</item>
+        <item name="android:textSize">16sp</item>
+        <item name="lineHeight">28sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">28sp</item>
+        <item name="android:letterSpacing">0</item>
         <item name="android:textFontWeight" tools:targetApi="28">400</item>
     </style>
     <style name="TextAppearance.ezcall.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
@@ -66,7 +76,11 @@
     <style name="TextAppearance.ezcall.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:fontFamily">@font/vazirmatn</item>
         <item name="fontFamily">@font/vazirmatn</item>
-        <item name="android:textFontWeight" tools:targetApi="28">600</item>
+        <item name="android:textSize">14sp</item>
+        <item name="lineHeight">24sp</item>
+        <item name="android:lineHeight" tools:targetApi="28">24sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textFontWeight" tools:targetApi="28">700</item>
     </style>
     <style name="TextAppearance.ezcall.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
         <item name="android:fontFamily">@font/vazirmatn</item>

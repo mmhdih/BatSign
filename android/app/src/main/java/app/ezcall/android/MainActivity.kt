@@ -52,7 +52,6 @@ import androidx.core.view.WindowCompat
 import androidx.core.view.doOnNextLayout
 import androidx.core.view.isNotEmpty
 import androidx.core.widget.NestedScrollView
-import androidx.core.widget.TextViewCompat
 import com.google.android.material.R as MaterialR
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
@@ -410,7 +409,7 @@ class MainActivity : AppCompatActivity() {
             minHeight = dp(56)
             minimumHeight = dp(56)
             cornerRadius = dp(28)
-            backgroundTintList = ColorStateList.valueOf(Color.WHITE)
+            backgroundTintList = ColorStateList.valueOf(getColor(R.color.batsign_mint))
             setTextColor(getColor(R.color.sender_welcome_button_ink))
         }, space())
         guideAction.addView(textButton(getString(R.string.s_ui_skip_setup), ::skipSetup).apply {
@@ -800,7 +799,7 @@ class MainActivity : AppCompatActivity() {
                     .apply { setTextColor(getColor(R.color.sender_welcome_description)) }, space(top = 4))
                 addView(actionButton(getString(R.string.s_show_qr), ::ensureBluetooth).apply {
                     val ink = getColor(R.color.sender_welcome_button_ink)
-                    backgroundTintList = ColorStateList.valueOf(Color.WHITE)
+                    backgroundTintList = ColorStateList.valueOf(getColor(R.color.batsign_mint))
                     setTextColor(ink)
                     setIconResource(R.drawable.ic_qr)
                     iconTint = ColorStateList.valueOf(ink)
@@ -998,13 +997,8 @@ class MainActivity : AppCompatActivity() {
     private fun sectionedCardHeader(icon: Int, title: String, description: String?, accent: Boolean,
                                     statusDot: Boolean = false, iconLabel: String? = null) = row().apply {
         val primary = color(androidx.appcompat.R.attr.colorPrimary)
-        val container = color(MaterialR.attr.colorPrimaryContainer)
-        val surface = color(MaterialR.attr.colorSurfaceContainer)
-        val ink = color(if (accent) MaterialR.attr.colorOnPrimaryContainer else MaterialR.attr.colorOnSurface)
-        background = if (accent) {
-            GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(container, MaterialColors.layer(surface, container, 0.45f)))
-        } else rounded(surface, 0)
+        val ink = color(MaterialR.attr.colorOnSurface)
+        background = rounded(color(MaterialR.attr.colorSurfaceContainer), 0)
         setPaddingRelative(dp(16), dp(16), dp(16), dp(16))
         ViewCompat.setScreenReaderFocusable(this, true)
         addView(artwork(icon).apply {
@@ -1021,16 +1015,20 @@ class MainActivity : AppCompatActivity() {
         addView(stack().apply {
             addView(text(title, R.style.TextAppearance_ezcall_TitleLarge, ink), space())
             description?.let { label ->
-                addView(row().apply {
-                    if (statusDot) addView(View(this@MainActivity).apply {
-                        background = rounded(if (accent) primary else color(MaterialR.attr.colorOutline), 4)
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    }, LinearLayout.LayoutParams(dp(8), dp(8)).apply { marginEnd = dp(8) })
-                    addView(text(label, if (statusDot) R.style.TextAppearance_ezcall_LabelLarge
-                        else R.style.TextAppearance_ezcall_BodyMedium,
-                        if (accent) ink else color(MaterialR.attr.colorOnSurfaceVariant)),
-                        LinearLayout.LayoutParams(0, -2, 1f))
-                }, space(top = 4))
+                if (statusDot) {
+                    // The link state is a word in a Material status chip: petrol on mint while connected.
+                    addView(text(label, R.style.TextAppearance_ezcall_LabelLarge,
+                        color(if (accent) MaterialR.attr.colorOnPrimaryFixed else MaterialR.attr.colorOnSurfaceVariant)).apply {
+                        gravity = Gravity.CENTER_VERTICAL
+                        minHeight = dp(28)
+                        setPaddingRelative(dp(12), dp(2), dp(12), dp(2))
+                        background = rounded(color(if (accent) MaterialR.attr.colorPrimaryFixed
+                            else MaterialR.attr.colorSurfaceContainerHighest), 14)
+                    }, LinearLayout.LayoutParams(-2, -2).apply { topMargin = dp(6) })
+                } else {
+                    addView(text(label, R.style.TextAppearance_ezcall_BodyMedium,
+                        color(MaterialR.attr.colorOnSurfaceVariant)), space(top = 4))
+                }
             }
         }, LinearLayout.LayoutParams(0, -2, 1f))
     }
@@ -1107,11 +1105,14 @@ class MainActivity : AppCompatActivity() {
 
     private var pairingWindow = false
 
+    // Debug builds let the README screenshot test capture the pairing screen with a fictional code.
+    private val pairingScreenshotsAllowed get() = BuildConfig.DEBUG && intent.getBooleanExtra(ALLOW_PAIRING_SCREENSHOTS, false)
+
     // The pairing code is a secret: keep it out of screenshots and recents, and make it easy to scan.
     private fun showPairingWindow(visible: Boolean) {
         if (pairingWindow == visible) return
         pairingWindow = visible
-        if (visible) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        if (visible && !pairingScreenshotsAllowed) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
         window.attributes = window.attributes.apply {
             screenBrightness = if (visible) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
@@ -2925,7 +2926,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun qrBitmap(value: String): Bitmap {
         if (value == qrValue) qrImage?.let { return it }
-        val logo = BitmapFactory.decodeResource(resources, R.drawable.sender_header_brand)
+        val logo = BitmapFactory.decodeResource(resources, R.drawable.sender_qr_brand)
         val brandPixels = IntArray(logo.width * logo.height)
         logo.getPixels(brandPixels, 0, logo.width, 0, 0, logo.width, logo.height)
         val size = dp(256)
@@ -3000,8 +3001,9 @@ class MainActivity : AppCompatActivity() {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    // The reverse mark (mint and jade) on the petrol welcome surface, with a quarter of its height as clear space.
     private fun welcomeBrandLockup() = row().apply {
-        addView(artwork(R.drawable.sender_welcome_brand), LinearLayout.LayoutParams(dp(52), dp(52)))
+        addView(artwork(R.drawable.batsign_mark_reverse), LinearLayout.LayoutParams(dp(68), dp(32)))
         addView(text(getString(R.string.ez_brand), R.style.TextAppearance_ezcall_SenderWordmark, Color.WHITE),
             LinearLayout.LayoutParams(-2, -2).apply { marginStart = dp(12) })
     }
@@ -3009,17 +3011,7 @@ class MainActivity : AppCompatActivity() {
     private fun toolbarSenderMark() = FrameLayout(this).apply {
         contentDescription = "${getString(R.string.ez_brand)} ${getString(R.string.s_sender)}"
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        addView(artwork(R.drawable.sender_header_brand), FrameLayout.LayoutParams(dp(38), dp(38), Gravity.START or Gravity.TOP))
-        addView(text("S", R.style.TextAppearance_ezcall_LabelSmall, color(MaterialR.attr.colorOnPrimaryContainer)).apply {
-            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            gravity = Gravity.CENTER
-            includeFontPadding = false
-            maxLines = 1
-            TextViewCompat.setAutoSizeTextTypeUniformWithConfiguration(this, 8, 11, 1, android.util.TypedValue.COMPLEX_UNIT_SP)
-            background = rounded(color(MaterialR.attr.colorPrimaryContainer), 10).apply {
-                setStroke(dp(1), color(MaterialR.attr.colorSurface))
-            }
-        }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.END or Gravity.BOTTOM))
+        addView(artwork(R.drawable.batsign_mark), FrameLayout.LayoutParams(dp(44), dp(21), Gravity.CENTER))
     }
 
     private fun headerButton(icon: Int, label: String, filled: Boolean = false, action: () -> Unit) =
@@ -3178,17 +3170,19 @@ class MainActivity : AppCompatActivity() {
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density + 0.5f).toInt()
 
-    private companion object {
-        const val NEARBY = 1
-        const val NOTICE = 2
-        const val SHARE = 3
-        const val ENABLE_BLUETOOTH = 4
-        const val WIRELESS_NOTICE = 5
-        const val SHIZUKU_AUDIO = 6
-        const val SHARING_SETTINGS = 7
-        const val SIM_PERMISSION = 8
-        const val TOOLS_PERMISSION = 19
-        const val CALL_NOTICE = 20
+    internal companion object {
+        /** Honoured only in debug builds: keeps FLAG_SECURE off the pairing QR for README screenshots. */
+        const val ALLOW_PAIRING_SCREENSHOTS = "app.ezcall.android.debug.ALLOW_PAIRING_SCREENSHOTS"
+        private const val NEARBY = 1
+        private const val NOTICE = 2
+        private const val SHARE = 3
+        private const val ENABLE_BLUETOOTH = 4
+        private const val WIRELESS_NOTICE = 5
+        private const val SHIZUKU_AUDIO = 6
+        private const val SHARING_SETTINGS = 7
+        private const val SIM_PERMISSION = 8
+        private const val TOOLS_PERMISSION = 19
+        private const val CALL_NOTICE = 20
     }
 }
 

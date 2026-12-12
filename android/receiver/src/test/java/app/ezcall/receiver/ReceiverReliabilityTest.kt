@@ -134,6 +134,17 @@ class ReceiverReliabilityTest {
             SMS_NOT_SENT).forEach { assertTrue(it, it in receiverNoticeResources) }
     }
 
+    @Test fun legacyBrandNamesMatchTheBatSignText() {
+        assertEquals("Open Bat Sign to read it.", legacyBrandText("Open EZcall to read it."))
+        assertEquals("Open Bat Sign to view the call.", legacyBrandText("Open EasyCall to view the call."))
+        assertTrue(legacyBrandText("Open ezcall to read it.") in receiverNoticeResources)
+        assertEquals("پیامک را در Bat Sign باز کنید.", legacyBrandText("پیامک را در بت ساین باز کنید."))
+        assertEquals("در Bat Sign فرستنده", legacyBrandText("در بت ساینِ فرستنده"))
+        assertEquals("Bat Sign", legacyBrandText("بت\u200Cساین"))
+        assertEquals("app.ezcall.receiver", legacyBrandText("app.ezcall.receiver"))
+        assertEquals("پیامک", senderNotice("پیامک").removePrefix("\u0000sender:"))
+    }
+
     @Test fun syncOutcomeSeparatesSuccessFailureAndProgress() {
         assertEquals(true, syncOutcome("Messages and contacts are up to date."))
         assertNull(syncOutcome("Syncing messages and contacts…"))

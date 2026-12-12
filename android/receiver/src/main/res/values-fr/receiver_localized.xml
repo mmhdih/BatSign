@@ -13,7 +13,7 @@
     <string name="r_incoming_sms">Message entrant, %1$s</string>
     <string name="r_call_from_sender">Appel depuis le téléphone émetteur</string>
     <string name="r_enable_call_screen">Afficher les appels sur l’écran de verrouillage</string>
-    <string name="r_pair_instructions">Sur le téléphone Android qui contient votre carte SIM, choisissez « Démarrer le jumelage » dans Bat Sign. Scannez ensuite son code QR ici.</string>
+    <string name="r_pair_instructions">Connectez le téléphone avec la SIM pour appeler depuis ce téléphone.</string>
     <string name="r_scan_qr">Scanner le QR</string>
     <string name="r_choose_qr">Choisir une image du code QR</string>
     <string name="r_encrypted">Connexion Bluetooth chiffrée</string>

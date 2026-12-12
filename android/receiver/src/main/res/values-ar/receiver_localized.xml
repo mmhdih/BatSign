@@ -13,7 +13,7 @@
     <string name="r_incoming_sms">رسالة واردة، %1$s</string>
     <string name="r_call_from_sender">مكالمة من هاتف الإرسال</string>
     <string name="r_enable_call_screen">عرض المكالمات على شاشة القفل</string>
-    <string name="r_pair_instructions">على هاتف Android الذي يحمل شريحة SIM، اختر «بدء الاقتران» في Bat Sign. ثم امسح رمز QR هنا.</string>
+    <string name="r_pair_instructions">صِل الهاتف الذي فيه الشريحة لتتصل من هذا الهاتف.</string>
     <string name="r_scan_qr">مسح رمز QR</string>
     <string name="r_choose_qr">اختيار صورة رمز QR</string>
     <string name="r_encrypted">اتصال بلوتوث مشفّر</string>

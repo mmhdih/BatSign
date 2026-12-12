@@ -43,7 +43,7 @@ internal class SenderPairingCode(value: String, private val size: Int, logo: Int
                 val left = start + x * scale
                 val top = start + y * scale
                 for (py in top until top + scale) {
-                    bitmap.fill(if (finder) BLUE else INK, py * size + left, py * size + left + scale)
+                    bitmap.fill(if (finder) PETROL else INK, py * size + left, py * size + left + scale)
                 }
             }
         }
@@ -69,7 +69,7 @@ internal class SenderPairingCode(value: String, private val size: Int, logo: Int
 
     private companion object {
         const val WHITE = -1
-        const val BLUE = 0xFF174AC0.toInt()
-        const val INK = 0xFF101D37.toInt()
+        const val PETROL = 0xFF06474A.toInt()
+        const val INK = 0xFF0E1A1A.toInt()
     }
 }

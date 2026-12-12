@@ -122,9 +122,14 @@ internal fun senderNotice(text: String): String {
 
 private val legacyBrand = Regex("""(?<![\w./:@-])(EasyCall|EZcall|ezcall)(?![\w:/@_-]|\.[A-Za-z])""")
 
-/** Older Senders name the app "ezcall" or "EasyCall"; match their messages to the Bat Sign text. */
-internal fun legacyBrandText(text: String): String =
-    if (' ' in text && text.contains("call", ignoreCase = true)) legacyBrand.replace(text, "Bat Sign") else text
+/** Older Senders wrote the name in Persian script, sometimes with the ezafe; the product name is always "Bat Sign". */
+private val legacyPersianBrand = Regex("بت\u200C?\\s*ساین\u0650?")
+
+/** Older Senders name the app "ezcall", "EasyCall" or "بت ساین"; match their messages to the Bat Sign text. */
+internal fun legacyBrandText(text: String): String {
+    val named = legacyPersianBrand.replace(text, "Bat Sign")
+    return if (' ' in named && named.contains("call", ignoreCase = true)) legacyBrand.replace(named, "Bat Sign") else named
+}
 
 internal fun Context.receiverNotice(notice: String): String {
     receiverNoticeResources[legacyBrandText(notice)]?.let { return getString(it) }

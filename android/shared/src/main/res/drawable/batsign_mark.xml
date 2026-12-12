@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bat Sign mark (docs/brand/SVG/bat-sign-mark.svg). Petrol and jade on light surfaces; the night colours give the reverse mark. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="106dp"
+    android:height="50dp"
+    android:viewportWidth="353"
+    android:viewportHeight="167">
+    <group android:translateX="1" android:translateY="5">
+        <path android:fillColor="@color/batsign_mark_body" android:pathData="M0 16 C48 -9 97 -5 143 25 C142 13 145 5 151 -3 Q160 3 166 13 Q175 10 186 13 L197 0 Q205 8 207 29 C247 -2 297 -8 351 17 Q306 39 293 92 Q231 83 172 160 Q161 141 149 126 Q104 90 51 92 Q48 46 0 16 Z" />
+        <path android:fillColor="@color/batsign_jade" android:pathData="M207 29 C247 -2 297 -8 351 17 Q306 39 293 92 Q231 83 172 160 Q161 141 149 126 Z" />
+    </group>
+</vector>

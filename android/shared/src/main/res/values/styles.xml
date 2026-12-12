@@ -19,10 +19,20 @@
         <item name="colorOnPrimary">@color/ezcall_on_primary</item>
         <item name="colorPrimaryContainer">@color/ezcall_primary_container</item>
         <item name="colorOnPrimaryContainer">@color/ezcall_on_primary_container</item>
+        <item name="colorPrimaryInverse">@color/ezcall_inverse_primary</item>
+        <!-- The status chip stays petrol on mint in both light and dark themes. -->
+        <item name="colorPrimaryFixed">@color/batsign_mint</item>
+        <item name="colorOnPrimaryFixed">@color/batsign_petrol</item>
         <item name="colorSecondary">@color/ezcall_secondary</item>
-        <item name="colorOnSecondary">@color/ezcall_on_primary</item>
+        <item name="colorOnSecondary">@color/ezcall_on_secondary</item>
         <item name="colorSecondaryContainer">@color/ezcall_secondary_container</item>
-        <item name="colorOnSecondaryContainer">@color/ezcall_on_primary_container</item>
+        <item name="colorOnSecondaryContainer">@color/ezcall_on_secondary_container</item>
+        <item name="colorTertiary">@color/ezcall_tertiary</item>
+        <item name="colorOnTertiary">@color/ezcall_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/ezcall_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/ezcall_on_tertiary_container</item>
+        <item name="colorSurfaceInverse">@color/ezcall_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/ezcall_inverse_on_surface</item>
         <item name="colorSurface">@color/ezcall_surface</item>
         <item name="colorOnSurface">@color/ezcall_on_surface</item>
         <item name="colorSurfaceVariant">@color/ezcall_surface_container</item>
@@ -34,6 +44,7 @@
         <item name="colorSurfaceContainerHighest">@color/ezcall_surface_container_highest</item>
         <item name="colorOutline">@color/ezcall_outline</item>
         <item name="colorOutlineVariant">@color/ezcall_outline_variant</item>
+        <item name="android:textColorLink">?attr/colorPrimary</item>
         <item name="android:colorBackground">@color/ezcall_background</item>
         <item name="android:windowBackground">@color/ezcall_background</item>
         <item name="android:statusBarColor">@android:color/transparent</item>

@@ -11,10 +11,10 @@
         <item name="android:textAppearance">@style/TextAppearance.ezcall.TitleLarge</item>
         <item name="cornerRadius">20dp</item>
     </style>
-    <color name="receiver_surface">#F5F6FA</color>
-    <color name="receiver_call_surface">#E9EDFC</color>
+    <color name="receiver_surface">@color/ezcall_surface</color>
+    <color name="receiver_call_surface">#EEF5F2</color>
     <color name="receiver_call_end">#B3261E</color>
-    <color name="receiver_pairing_body">#EDF2FF</color>
-    <color name="receiver_pairing_settings">#EDF2FF</color>
+    <color name="receiver_pairing_body">@color/ezcall_pairing_body</color>
+    <color name="receiver_pairing_settings">#D5F6E8</color>
     <color name="receiver_pairing_settings_ink">@color/ezcall_on_surface</color>
 </resources>

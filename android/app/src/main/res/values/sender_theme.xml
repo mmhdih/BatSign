@@ -5,13 +5,13 @@
         <item name="colorSurfaceContainerLow">@color/sender_card</item>
         <item name="materialCardViewFilledStyle">@style/Widget.ezcall.SenderCard</item>
     </style>
-    <color name="sender_surface">#F5F6FA</color>
-    <color name="sender_card">#EEF1F8</color>
-    <color name="sender_welcome_background">#173AA6</color>
-    <color name="sender_welcome_description">#E0E9FF</color>
-    <color name="sender_welcome_button_ink">#15398B</color>
-    <color name="sender_hero_blue">#174AC0</color>
-    <color name="sender_qr_border">#C9D2E3</color>
+    <color name="sender_surface">@color/ezcall_surface</color>
+    <color name="sender_card">@color/ezcall_surface_container_low</color>
+    <color name="sender_welcome_background">@color/batsign_petrol</color>
+    <color name="sender_welcome_description">@color/ezcall_pairing_body</color>
+    <color name="sender_welcome_button_ink">@color/batsign_petrol</color>
+    <color name="sender_hero_blue">@color/batsign_petrol</color>
+    <color name="sender_qr_border">#BEC9C7</color>
     <style name="Widget.ezcall.SenderCard" parent="Widget.Material3.CardView.Filled">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
     </style>
