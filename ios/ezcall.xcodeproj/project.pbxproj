@@ -601,12 +601,12 @@
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = dwarf;
                 ENABLE_TESTABILITY = YES;
-                CURRENT_PROJECT_VERSION = 200;
+                CURRENT_PROJECT_VERSION = 201;
                 BATSIGN_PUSH_SERVER = "";
                 BATSIGN_TESTFLIGHT_URL = "";
                 BATSIGN_UPDATE_POLICY_URL = "";
                 EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
-                MARKETING_VERSION = 1.0.0;
+                MARKETING_VERSION = 1.0.1;
                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
             };
@@ -617,12 +617,12 @@
             buildSettings = {
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                CURRENT_PROJECT_VERSION = 200;
+                CURRENT_PROJECT_VERSION = 201;
                 BATSIGN_PUSH_SERVER = "";
                 BATSIGN_TESTFLIGHT_URL = "";
                 BATSIGN_UPDATE_POLICY_URL = "";
                 EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
-                MARKETING_VERSION = 1.0.0;
+                MARKETING_VERSION = 1.0.1;
                 SWIFT_COMPILATION_MODE = wholemodule;
                 VALIDATE_PRODUCT = YES;
             };

@@ -83,8 +83,8 @@ internal open class SupportActivity : AppCompatActivity() {
         screen.findViewWithTag<MaterialToolbar>("supportToolbar").setNavigationOnClickListener { finish() }
         val feedback = screen.findViewById<MaterialButton>(android.R.id.button1)
         val star = screen.findViewWithTag<MaterialButton>("supportStar")
-        supportLink(feedback, "https://github.com/mmhdih/TACALL/issues")
-        supportLink(star, "https://github.com/mmhdih/TACALL")
+        supportLink(feedback, "https://github.com/mmhdih/BatSign/issues")
+        supportLink(star, "https://github.com/mmhdih/BatSign")
         customize(screen, feedback, star)
     }
 

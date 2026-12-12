@@ -23,7 +23,7 @@ internal enum class UpdateMessage {
 }
 
 internal object UpdateReleases {
-    private const val REPO = "mmhdih/TACALL"
+    private const val REPO = "mmhdih/BatSign"
     private const val MAX_APK = 128L * 1024 * 1024
     private const val MAX_METADATA = 1024 * 1024
     private val versionPattern = Regex("""(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)""")
@@ -82,7 +82,7 @@ internal object UpdateReleases {
         val expected = "https://github.com/$REPO/releases/download/${candidate.tag}/${asset.getString("name")}"
         val size = asset.optLong("size")
         val digest = digestPattern.matchEntire(asset.optString("digest"))?.groupValues?.get(1)
-        if (asset.optString("browser_download_url") != expected || asset.optString("state") != "uploaded" ||
+        if (!asset.optString("browser_download_url").equals(expected, ignoreCase = true) || asset.optString("state") != "uploaded" ||
             size !in 1..MAX_APK || digest == null) throw UpdateProblem(UpdateMessage.UNAVAILABLE)
         return ReleaseUpdate(candidate.version, URI(expected), size, digest.hexToByteArray())
     }

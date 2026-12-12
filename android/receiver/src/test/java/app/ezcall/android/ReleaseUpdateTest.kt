@@ -69,6 +69,6 @@ class ReleaseUpdateTest {
     private fun asset(role: String, version: String, tag: String): String {
         val name = "batsign-$role-$version-release.apk"
         return """{"name":"$name","state":"uploaded","size":${content.size},"digest":"sha256:$hash",
-            "browser_download_url":"https://github.com/mmhdih/TACALL/releases/download/$tag/$name"}"""
+            "browser_download_url":"https://github.com/mmhdih/BatSign/releases/download/$tag/$name"}"""
     }
 }
