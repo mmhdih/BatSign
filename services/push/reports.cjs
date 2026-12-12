@@ -1,10 +1,14 @@
 'use strict';
 
 const {createHash, timingSafeEqual} = require('node:crypto');
+const {RateLimiter} = require('./limits.cjs');
 
 const minute = 60_000;
-const retention = 30 * 1440 * minute;
+const day = 1440 * minute;
+const retention = 30 * day;
+// A Sender upload can embed two Receiver observations of up to 7 KB each.
 const maxBytes = 16 * 1024;
+const maxStored = 5_000;
 const readLimit = 50;
 const hexKey = /^[a-f0-9]{64}$/;
 const readTokenPattern = /^Bearer ([a-f0-9]{64})$/;
@@ -14,7 +18,9 @@ const eventCodes = new Set(`RELAY_START RELAY_STOP RELAY_UNCLEAN_RESTART BLUETOO
     AUDIO_ATTEMPT AUDIO_TRANSPORT AUDIO_GUIDED_RESULT AUDIO_INPUT`.split(/\s+/));
 
 const fields = (keys, check) => Object.fromEntries(keys.split(/\s+/).map(key => [key, check]));
-const text = value => typeof value === 'string' && /^[^\p{C}]{0,128}$/u.test(value);
+// Device and build identifiers: Build.MODEL values such as "moto g(7) plus" and Apple models such as "iPhone15,2"
+// need parentheses, plus and comma. No other punctuation, no control characters and no non-ASCII text.
+const text = value => typeof value === 'string' && /^[A-Za-z0-9 _.,:/()+-]{0,64}$/.test(value);
 const integer = value => Number.isSafeInteger(value) && value >= 0;
 const counter = value => integer(value) && value <= 2_147_483_647;
 const ordinal = value => counter(value) && value > 0;
@@ -30,6 +36,9 @@ const reportRole = choices('sender android_receiver iphone_receiver');
 const ordered = (value, limit, check) => Array.isArray(value) && value.length <= limit &&
     value.every((entry, index) => check(entry) && (index === 0 || entry.elapsed_ms >= value[index - 1].elapsed_ms));
 const route = choices('normal redirect');
+const simState = value => typeof value === 'string' && /^(?:absent|ready|locked|network_locked|other_\d{1,3})$/.test(value);
+const audioMethod = choices('ROOT SHIZUKU WIRELESS USB');
+const guidedResult = choices('BOTH RECEIVER_ONLY THIRD_PHONE_ONLY NEITHER UNAVAILABLE');
 const eventDetails = {
     code: code => eventCodes.has(code),
     elapsed_ms: integer,
@@ -76,10 +85,11 @@ const profile = {
     app: {version: text, version_code: integer},
     bluetooth: {...fields(`adapter enabled le_peripheral le_2m_phy le_coded_phy le_extended_advertising`, flag),
         le_max_advertising_data: integer},
-    telephony: {feature: flag, sim_state: text, modems: integer},
+    telephony: {feature: flag, sim_state: simState, modems: integer},
     call_audio: {...fields(`pstn_audio_api handset_isolation_api enabled normal_mode_only root_available
         shizuku_running shizuku_supported shizuku_authorized interceptable uplink_confirmed_normal uplink_confirmed_redirect`, flag),
-        ...fields('method remembered_route next_route', text), guided_tests: fields('REDIRECT NORMAL', text)},
+        method: audioMethod, ...fields('remembered_route next_route', route),
+        guided_tests: fields('REDIRECT NORMAL', guidedResult)},
     power: {...fields(`ignoring_battery_optimizations background_restricted power_save device_idle
         notifications_enabled xiaomi_family`, flag), standby_bucket: integer},
     network: {wifi: flag},
@@ -235,8 +245,11 @@ function validReport(value) {
         integer(value.profile.device.sdk) && !!value.journal && Array.isArray(value.recent_events);
 }
 
-function connectionReports(database, clock, readKeyHash) {
+function connectionReports(database, clock, readKeyHash, limits = {}) {
     if (!hexKey.test(readKeyHash ?? '')) return null;
+    const perMinute = new RateLimiter({capacity: limits.perMinute ?? 6, perMs: minute});
+    const perDay = new RateLimiter({capacity: limits.perDay ?? 50, perMs: day});
+    const stored = limits.maxStored ?? maxStored;
     const readKeyDigest = Buffer.from(readKeyHash, 'hex');
     database.exec(`
         CREATE TABLE IF NOT EXISTS connection_reports (
@@ -247,6 +260,9 @@ function connectionReports(database, clock, readKeyHash) {
     const recent = database.prepare('SELECT count(*) AS total FROM connection_reports WHERE received > ?');
     const count = database.prepare('SELECT count(*) AS total FROM connection_reports');
     const save = database.prepare('INSERT INTO connection_reports (received, report) VALUES (?, ?)');
+    // Keep intake open when storage is full: the newest reports describe the current builds.
+    const evict = database.prepare(`DELETE FROM connection_reports WHERE id IN (
+        SELECT id FROM connection_reports ORDER BY id ASC LIMIT ?)`);
     const list = database.prepare(`
         WITH identified AS (
             SELECT id, received, report,
@@ -271,11 +287,14 @@ function connectionReports(database, clock, readKeyHash) {
         ORDER BY id DESC LIMIT $limit
     `);
     const cleanup = setInterval(() => {
-        try { expire.run(clock() - retention); }
+        const now = clock();
+        perMinute.prune(now);
+        perDay.prune(now);
+        try { expire.run(now - retention); }
         catch { console.warn('Connection report cleanup failed'); }
     }, 60 * minute).unref();
 
-    return {close: () => clearInterval(cleanup), async handle(req, res, url) {
+    return {close: () => clearInterval(cleanup), async handle(req, res, url, client = 'unknown') {
         if (req.method === 'GET') {
             const key = readTokenPattern.exec(req.headers.authorization ?? '')?.[1];
             if (!key || !timingSafeEqual(readKeyDigest, createHash('sha256').update(key).digest())) {
@@ -298,6 +317,14 @@ function connectionReports(database, clock, readKeyHash) {
         }
         if (req.method !== 'POST') return res.writeHead(405, {Allow: 'GET, POST'}).end();
         if (req.headers['content-type']?.split(';')[0].trim() !== 'application/json') return res.writeHead(415).end();
+        // Limits apply per IPv4 address or IPv6 /64, held only in memory and never stored with the report.
+        const arrival = clock();
+        if (!perMinute.allowed(client, arrival) || !perDay.allowed(client, arrival)) {
+            const wait = perDay.allowed(client, arrival) ? 60 : 3600;
+            return res.writeHead(429, {'Retry-After': String(wait), Connection: 'close'}).end();
+        }
+        perMinute.take(client, arrival);
+        perDay.take(client, arrival);
         const chunks = [];
         let bytes = 0;
         let value;
@@ -312,10 +339,12 @@ function connectionReports(database, clock, readKeyHash) {
         if (!validReport(value)) return res.writeHead(400).end();
         const now = clock();
         expire.run(now - retention);
-        // Bound storage and write load without tracking device identifiers or addresses.
-        if (recent.get(now - minute).total >= 60 || count.get().total >= 5_000) {
+        // Bound write load across all clients without tracking device identifiers.
+        if (recent.get(now - minute).total >= (limits.globalPerMinute ?? 60)) {
             return res.writeHead(429, {'Retry-After': '60'}).end();
         }
+        const excess = count.get().total - stored + 1;
+        if (excess > 0) evict.run(excess);
         save.run(now, JSON.stringify(value));
         return res.writeHead(204).end();
     }};
