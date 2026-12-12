@@ -13,12 +13,12 @@
     },
     "Open Bat Sign": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "باز کردن بت ساین" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "باز کردن Bat Sign" } }
       }
     },
     "See Bat Sign status and open Calls or Messages.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت بت ساین را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "وضعیت Bat Sign را ببینید و تماس‌ها یا پیام‌ها را باز کنید." } }
       }
     },
     "Mobile data": {
@@ -232,7 +232,7 @@
     },
     "Bat Sign Hotspot": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات بت ساین" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات Bat Sign" } }
       }
     },
     "Status Unavailable": {
@@ -252,7 +252,7 @@
     },
     "Open Bat Sign and try again.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "بت ساین را باز کنید و دوباره تلاش کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "‏Bat Sign را باز کنید و دوباره تلاش کنید." } }
       }
     },
     "Hotspot On": {
@@ -319,13 +319,13 @@
     "Connected": {
       "extractionState": "manual",
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "وصل است" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "متصل" } }
       }
     },
     "Disconnected": {
       "extractionState": "manual",
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "قطع است" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "قطع" } }
       }
     },
     "Messages": {
@@ -356,7 +356,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "تاریخچهٔ تماس‌ها را در بت ساین یا برنامهٔ پیام‌های آیفون را باز کنید."
+            "value": "تاریخچهٔ تماس‌ها را در Bat Sign یا برنامهٔ پیام‌های آیفون را باز کنید."
           }
         }
       }

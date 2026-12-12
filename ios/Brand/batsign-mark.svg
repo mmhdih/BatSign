@@ -1,14 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="200 200 624 400"><g fill="#000" color="#000"><g id="mark">
-  <!-- Bat Sign mark: phone handset (Material "call" glyph, Apache-2.0) carried by small wings -->
-  <g transform="translate(512 470) rotate(135) scale(15) translate(-12 -12)">
-    <path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-  </g>
-  <path d="M360 452 C 330 410 290 392 240 392 C 262 410 270 430 268 452 C 288 444 306 448 318 462 C 326 450 342 448 360 452 Z"/>
-  <path d="M664 452 C 694 410 734 392 784 392 C 762 410 754 430 756 452 C 736 444 718 448 706 462 C 698 450 682 448 664 452 Z"/>
-  <!-- signal arcs -->
-  <g fill="none" stroke-linecap="round" stroke-width="22">
-    <path d="M456 330 A 80 80 0 0 1 568 330" stroke="currentColor"/>
-    <path d="M420 290 A 135 135 0 0 1 604 290" stroke="currentColor"/>
-  </g>
-</g>
-</g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -5 353 167"><path d="M0 16 C48 -9 97 -5 143 25 C142 13 145 5 151 -3 Q160 3 166 13 Q175 10 186 13 L197 0 Q205 8 207 29 C247 -2 297 -8 351 17 Q306 39 293 92 Q231 83 172 160 Q161 141 149 126 Q104 90 51 92 Q48 46 0 16 Z" fill="#06474A"/><path d="M207 29 C247 -2 297 -8 351 17 Q306 39 293 92 Q231 83 172 160 Q161 141 149 126 Z" fill="#489F83"/></svg>

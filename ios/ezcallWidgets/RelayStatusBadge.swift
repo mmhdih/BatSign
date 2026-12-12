@@ -5,7 +5,7 @@ struct RelayStatusBadge: View {
 
     var body: some View {
         HStack(spacing: 8) {
-            connectionIcon
+            connectionChip
             if state.hotspotEnabled != nil || state.batteryPercent != nil {
                 Divider().frame(height: 14).accessibilityHidden(true)
             }
@@ -14,7 +14,7 @@ struct RelayStatusBadge: View {
         }
         .font(.caption.weight(.semibold))
         .lineLimit(1)
-        .padding(.leading, 8)
+        .padding(.leading, 4)
         .padding(.trailing, 12)
         .padding(.vertical, 3)
         .background(.regularMaterial, in: Capsule())
@@ -28,8 +28,13 @@ struct RelayStatusBadge: View {
             : "antenna.radiowaves.left.and.right.slash")
             .font(.system(size: 17, weight: .semibold))
             .frame(width: 26, height: 26)
-            .foregroundStyle(state.isConnected ? Color.blue : Color.secondary)
+            .foregroundStyle(state.isConnected ? Color(uiColor: BatSignBrand.accent) : Color.secondary)
             .accessibilityLabel(connection)
+    }
+
+    /// The connection state in words, petrol on mint when connected, as in the brand book.
+    var connectionChip: some View {
+        BatSignStatusChip(connected: state.isConnected, title: connection)
     }
 
     var connection: Text {

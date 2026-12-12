@@ -4,15 +4,22 @@ import SwiftUI
 import UIKit
 
 /// The tint used across the app, chosen in Settings → Personalization, like iPhone's accent colors.
+/// The default is the Bat Sign accent: petrol in light mode and mint in dark mode.
 enum BatSignAccent: String, CaseIterable, Identifiable, Codable {
-    case blue, indigo, purple, pink, red, orange, yellow, green, teal, graphite
+    case batSign, jade, blue, indigo, purple, pink, red, orange, yellow, green, teal, graphite
 
     static let preference = "BatSignAccent"
+    static let standard = BatSignAccent.batSign
+
+    /// The colors offered in Personalization. Yellow stays readable for posters saved before the brand colors.
+    static let choices: [BatSignAccent] = [.batSign, .jade, .blue, .indigo, .purple, .pink, .red, .orange, .green, .teal, .graphite]
 
     var id: String { rawValue }
 
     var uiColor: UIColor {
         switch self {
+        case .batSign: BatSignBrand.accent
+        case .jade: BatSignBrand.jade
         case .blue: .systemBlue
         case .indigo: .systemIndigo
         case .purple: .systemPurple
@@ -30,6 +37,8 @@ enum BatSignAccent: String, CaseIterable, Identifiable, Codable {
 
     var titleKey: String {
         switch self {
+        case .batSign: "Bat Sign"
+        case .jade: "Jade"
         case .blue: "Blue"
         case .indigo: "Indigo"
         case .purple: "Purple"
@@ -106,8 +115,9 @@ enum BatSignRingtone: String, CaseIterable, Identifiable {
     var isAvailable: Bool { self == .system || url != nil }
 }
 
+/// The brand icon set: the default petrol icon, a white one, a mint one and a single-color one.
 enum BatSignAppIcon: String, CaseIterable, Identifiable {
-    case standard = "Default", night = "Night", gold = "Gold", mono = "Mono"
+    case standard = "Default", light = "Light", mint = "Mint", mono = "Mono"
 
     var id: String { rawValue }
 
@@ -195,7 +205,7 @@ struct ColorSwatchPicker: View {
                         }
                 }
             }
-            ForEach(BatSignAccent.allCases) { accent in
+            ForEach(BatSignAccent.choices) { accent in
                 swatchButton(accent) { Circle().fill(accent.color) }
             }
         }
@@ -229,7 +239,7 @@ struct ColorSwatchPicker: View {
 struct BatSignPersonalizationSettings: View {
     @ObservedObject var relay: RelayController
     @AppStorage(EzcallAppearance.preference) private var appearance = EzcallAppearance.system
-    @AppStorage(BatSignAccent.preference) private var accent = BatSignAccent.blue
+    @AppStorage(BatSignAccent.preference) private var accent = BatSignAccent.standard
     @AppStorage(BatSignRingtone.preference) private var ringtone = BatSignRingtone.system
     @AppStorage(BatSignPhoneLayout.preference) private var layout = BatSignPhoneLayout.classic
     @AppStorage(BatSignKeypadPreferences.sounds) private var keypadSounds = true
@@ -253,7 +263,7 @@ struct BatSignPersonalizationSettings: View {
             Section {
                 ColorSwatchPicker(selection: Binding(
                     get: { accent },
-                    set: { accent = $0 ?? .blue }
+                    set: { accent = $0 ?? .standard }
                 ))
             } header: {
                 Text("Accent Color")
@@ -265,6 +275,7 @@ struct BatSignPersonalizationSettings: View {
                 } label: {
                     LabeledContent("Ringtone", value: ezText(ringtone.titleKey))
                 }
+                .accessibilityIdentifier("personalization.ringtone")
                 Toggle("Keypad Sounds", isOn: $keypadSounds)
                 Toggle("Haptics", isOn: $keypadHaptics)
             } header: {
@@ -397,6 +408,7 @@ struct BatSignAppIconPicker: View {
                 .buttonStyle(.plain)
                 .disabled(changing)
                 .accessibilityAddTraits(selected ? .isSelected : [])
+                .accessibilityIdentifier("appIcon." + icon.rawValue)
             }
         }
         .padding(.vertical, 6)

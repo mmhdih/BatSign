@@ -283,6 +283,16 @@ final class RelayController: NSObject, ObservableObject {
             }
         }
 
+        /// A short line that says which phone is involved and what to do next.
+        var detail: String? {
+            switch self {
+            case .unlinked: "Connect the phone with the SIM to call from this phone."
+            case .connected: "Your other phone is connected. Calls use its SIM."
+            case .searching, .unavailable: "Lost connection to your other phone. Check both phones and try again."
+            default: nil
+            }
+        }
+
         var inProgress: Bool {
             [.waiting, .searching, .connecting, .authenticating].contains(self)
         }
@@ -949,6 +959,10 @@ final class RelayController: NSObject, ObservableObject {
         #if DEBUG && targetEnvironment(simulator)
         if ProcessInfo.processInfo.arguments.contains("--ui-testing-seed-keep-data") {
             seedRetainedHistoryForUITests()
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-testing-seed-screenshots") {
+            seedScreenshotDataForUITests()
+        } else if ProcessInfo.processInfo.arguments.contains("--ui-testing-reset") {
+            resetForUITests()
         }
         #endif
         // PushKit comes first: on a cold VoIP launch the push handler only needs the pairing secrets,
@@ -957,6 +971,9 @@ final class RelayController: NSObject, ObservableObject {
         registerForVoIPPushes()
         observeLifecycle()
         restoreVault()
+        #if DEBUG && targetEnvironment(simulator)
+        presentScreenshotStateForUITests()
+        #endif
         publishRelayStatus()
         WidgetConnection.reloadHomeWidgetAfterUpdate()
         refreshAlerts()
@@ -1033,6 +1050,103 @@ final class RelayController: NSObject, ObservableObject {
             connectionPaused = true
         } catch {
             preconditionFailure("Could not seed the retained-history UI test: \(error)")
+        }
+    }
+
+    /// Fictional people, calls and texts for the README screenshots, in the app's language.
+    /// Bluetooth stays off; `--ui-testing-connected` and `--ui-testing-in-call` then show those states.
+    private func seedScreenshotDataForUITests() {
+        let persian = EzcallLanguage.current == .fa
+        let key = Data(repeating: 94, count: 32)
+        let record = PairingRecord(secret: key, next: nil, cacheKey: key, peripheralID: UUID(), accessoryRegistered: nil)
+        let now = Date.now.timeIntervalSince1970 * 1_000
+        let minute = 60_000.0
+        let people: [(id: String, en: String, fa: String, number: String)] = [
+            ("sara", "Sara Ahmadi", "سارا احمدی", "+98 912 555 0101"),
+            ("reza", "Reza Karimi", "رضا کریمی", "+98 912 555 0102"),
+            ("maryam", "Maryam Rahimi", "مریم رحیمی", "+98 912 555 0103"),
+            ("ali", "Ali Moradi", "علی مرادی", "+98 912 555 0104"),
+            ("neda", "Neda Hosseini", "ندا حسینی", "+98 912 555 0105"),
+            ("amir", "Amir Jafari", "امیر جعفری", "+98 912 555 0106"),
+            ("leila", "Leila Kazemi", "لیلا کاظمی", "+98 912 555 0107")
+        ]
+        let contacts = people.map { person in
+            RelayContact(id: "screenshot-" + person.id, name: persian ? person.fa : person.en, numbers: [person.number])
+        }
+        func address(_ index: Int) -> String { people[index].number.filter { $0 != " " } }
+
+        let unknown = "+989125550199"
+        let callSpecs: [(minutes: Double, address: String, direction: String, missed: Bool, duration: Int?)] = [
+            (12, address(0), "in", false, 245),
+            (48, address(1), "out", false, 62),
+            (130, address(2), "in", true, nil),
+            (310, address(3), "out", false, 318),
+            (1_560, address(4), "in", true, nil),
+            (1_630, address(0), "out", false, 95),
+            (2_950, unknown, "in", false, 40),
+            (4_400, address(5), "out", false, 120)
+        ]
+        let calls = callSpecs.enumerated().map { index, spec in
+            RelayCall(id: "screenshot-call-\(index)", address: spec.address, date: now - spec.minutes * minute,
+                      state: .ended, simulated: nil, test_audio_confirmation: nil, missed: spec.missed,
+                      direction: spec.direction, duration: spec.duration)
+        }
+
+        let textSpecs: [(minutes: Double, person: Int, direction: String, read: Bool, en: String, fa: String)] = [
+            (8, 0, "in", false, "Great, see you there!", "عالی، می‌بینمت!"),
+            (170, 0, "out", true, "Yes, 1 pm at the usual place.", "بله، ساعت ۱ همان جای همیشگی."),
+            (180, 0, "in", true, "Are we still on for lunch tomorrow?", "فردا ناهار سر قرارمان هستیم؟"),
+            (125, 2, "in", false, "Call me when you’re free.", "هر وقت آزاد شدی زنگ بزن."),
+            (1_435, 1, "in", true, "Yes, thanks. It came this morning.", "بله، ممنون. امروز صبح رسید."),
+            (1_440, 1, "out", true, "Did the package arrive?", "بسته رسید؟"),
+            (4_310, 3, "out", true, "Thanks for letting me know.", "ممنون که خبر دادی."),
+            (4_320, 3, "in", true, "The meeting moved to 4 pm.", "جلسه به ساعت ۴ منتقل شد.")
+        ]
+        let messages = textSpecs.enumerated().map { index, spec in
+            RelaySMS(id: "screenshot-sms-\(index)", address: address(spec.person), body: persian ? spec.fa : spec.en,
+                     date: now - spec.minutes * minute, direction: spec.direction, row: Int64(100 + index), read: spec.read)
+        }.sorted { $0.date > $1.date }
+
+        var fixture = RelayData(messages: messages, calls: calls.sorted { $0.date > $1.date }, contacts: contacts,
+                                callsViewedAt: .now)
+        fixture.favoriteContacts = ["screenshot-sara", "screenshot-reza", "screenshot-maryam"]
+        do {
+            BatSignLocalFiles.removeAll()
+            try LocalVault.removeArchive()
+            try LocalVault.removeInboxKey()
+            try LocalVault.savePairing(record)
+            try LocalVault.saveData(fixture, using: key)
+            // Bluetooth isn't started on the simulator; the screenshot state is set after the vault opens.
+            connectionPaused = true
+        } catch {
+            preconditionFailure("Could not seed the screenshot UI test: \(error)")
+        }
+        _ = ContactPosters.shared.save(ContactPoster(color: .jade, weight: .semibold), photo: nil,
+                                       for: [people[0].number])
+    }
+
+    /// Starts from a new installation's state, whatever earlier tests left behind, so the setup screens show.
+    private func resetForUITests() {
+        do {
+            try LocalVault.removeArchive()
+            try LocalVault.removeInboxKey()
+            try LocalVault.removePairing()
+        } catch {
+            preconditionFailure("Could not reset the UI test data: \(error)")
+        }
+        BatSignLocalFiles.removeAll()
+    }
+
+    private func presentScreenshotStateForUITests() {
+        let arguments = ProcessInfo.processInfo.arguments
+        guard arguments.contains("--ui-testing-seed-screenshots"), isPaired else { return }
+        if arguments.contains("--ui-testing-connected") || arguments.contains("--ui-testing-in-call") {
+            // Shows the linked state without Bluetooth: no peer is attached, so nothing is sent.
+            connectionPaused = false
+            status = .connected
+        }
+        if arguments.contains("--ui-testing-in-call") {
+            phoneCall = PhoneCall(id: UUID(), address: "+989125550101", connectedAt: Date.now.addingTimeInterval(-74))
         }
     }
     #endif

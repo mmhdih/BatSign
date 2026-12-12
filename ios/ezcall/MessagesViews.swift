@@ -1012,7 +1012,9 @@ struct NewMessageView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarTrailing) {
-                Button("Cancel") { dismiss() }.disabled(relay.sendingSMS)
+                Button("Cancel") { dismiss() }
+                    .disabled(relay.sendingSMS)
+                    .accessibilityIdentifier("newMessage.cancel")
             }
         }
         .interactiveDismissDisabled(relay.sendingSMS)

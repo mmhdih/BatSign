@@ -8,11 +8,11 @@
     "Deselect All": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "لغو انتخاب همه"}}}},
     "No Contacts to Import": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مخاطبی برای وارد کردن نیست"}}}},
     "Choose Contacts Manually": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "انتخاب دستی مخاطبان"}}}},
-    "Bat Sign keeps the selected contacts on this device.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بت ساین مخاطبان انتخاب‌شده را در همین دستگاه نگه می‌دارد."}}}},
+    "Bat Sign keeps the selected contacts on this device.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "‏Bat Sign مخاطبان انتخاب‌شده را در همین دستگاه نگه می‌دارد."}}}},
     "Always Ask for SIM": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "همیشه برای سیم‌کارت بپرس"}}}},
     "Choose a SIM for each call when more than one line can place calls.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وقتی بیش از یک خط برای تماس در دسترس است، برای هر تماس سیم‌کارت را انتخاب کنید."}}}},
-    "Choose the SIM in Bat Sign to continue.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ادامه، سیم‌کارت را در بت ساین انتخاب کنید."}}}},
-    "Open Bat Sign to choose the SIM for this call.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای انتخاب سیم‌کارت این تماس، بت ساین را باز کنید."}}}},
+    "Choose the SIM in Bat Sign to continue.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ادامه، سیم‌کارت را در Bat Sign انتخاب کنید."}}}},
+    "Open Bat Sign to choose the SIM for this call.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای انتخاب سیم‌کارت این تماس، Bat Sign را باز کنید."}}}},
     "End this call on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "این تماس را در اندروید پایان دهید."}}}},
     "I heard my voice": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "صدای خودم را شنیدم"}}}},
     "Echo confirmed": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بازگشت صدا تأیید شد"}}}},
@@ -265,7 +265,7 @@
         }
       }
     },
-    "Import Contacts to Bat Sign": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وارد کردن مخاطبان به بت ساین"}}}},
+    "Import Contacts to Bat Sign": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "وارد کردن مخاطبان به Bat Sign"}}}},
     "Contacts Imported": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مخاطبان وارد شدند"}}}},
     "SMS Code AutoFill": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پر کردن خودکار کد پیامک"}}}},
     "Suggest recent SMS codes from the linked Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کدهای پیامکی اخیر گوشی اندرویدی متصل را پیشنهاد می‌دهد."}}}},
@@ -274,7 +274,7 @@
     "Sync Now": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "همگام‌سازی"}}}},
     "Set up call control and audio on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کنترل و صدای تماس را روی اندروید تنظیم کنید."}}}},
     "SMS previews follow your iPhone’s Show Previews setting.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پیش‌نمایش پیامک تابع تنظیم Show Previews آیفون است."}}}},
-    "Copies appear in the Bat Sign group. Turning this off removes copies Bat Sign manages. Requires contact sharing on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کپی‌ها در گروه بت ساین قرار می‌گیرند. با خاموش کردن این گزینه، کپی‌های تحت مدیریت بت ساین حذف می‌شوند. اشتراک مخاطبان در اندروید باید فعال باشد."}}}},
+    "Copies appear in the Bat Sign group. Turning this off removes copies Bat Sign manages. Requires contact sharing on Android.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "کپی‌ها در گروه Bat Sign قرار می‌گیرند. با خاموش کردن این گزینه، کپی‌های تحت مدیریت Bat Sign حذف می‌شوند. اشتراک مخاطبان در اندروید باید فعال باشد."}}}},
     "Use Messages for Email Addresses": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای آدرس ایمیل از Messages استفاده کنید"}}}},
     "Link Your Android to Send SMS": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "برای ارسال پیامک، گوشی اندروید را وصل کنید"}}}},
     "Open Messages": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "باز کردن Messages"}}}},
@@ -284,7 +284,7 @@
     "Blocked": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مسدودشده"}}}},
     "Open Bat Sign to continue this call using the Android phone for audio.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "برای ادامهٔ تماس با صدای گوشی اندرویدی، بت ساین را باز کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "برای ادامهٔ تماس با صدای گوشی اندرویدی، Bat Sign را باز کنید." } }
       }
     },
     "Call Audio Unavailable": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "صدای تماس در دسترس نیست"}}}},
@@ -292,7 +292,7 @@
     "Call Audio isn’t ready. You may not hear the call on this iPhone. Use the sending Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "صدای تماس آماده نیست و ممکن است صدا را روی این آیفون نشنوید. برای مکالمه از گوشی اندرویدی فرستنده استفاده کنید."}}}},
     "Set the default calling SIM in Settings on the sending Android phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "سیم‌کارت پیش‌فرض تماس را در تنظیمات گوشی اندرویدی فرستنده انتخاب کنید."}}}},
     "Choose an available SIM, or set the default calling SIM in Android Settings.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "یک سیم‌کارت در دسترس انتخاب کنید یا سیم‌کارت پیش‌فرض تماس را در تنظیمات اندروید تعیین کنید."}}}},
-    "Confirm the call in Bat Sign. You may need to use the Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تماس را در بت ساین تأیید کنید. شاید برای مکالمه لازم باشد از گوشی اندرویدی استفاده کنید."}}}},
+    "Confirm the call in Bat Sign. You may need to use the Android phone for audio.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تماس را در Bat Sign تأیید کنید. شاید برای مکالمه لازم باشد از گوشی اندرویدی استفاده کنید."}}}},
     "Outgoing": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "خروجی"}}}},
     "Missed": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بی‌پاسخ"}}}},
     "SIM cards": {
@@ -325,7 +325,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای تماس گرفتن، صدای دوطرفهٔ تماس را در بت ساین روی گوشی فرستندهٔ اندروید فعال کنید."
+            "value": "برای تماس گرفتن، صدای دوطرفهٔ تماس را در Bat Sign روی گوشی فرستندهٔ اندروید فعال کنید."
           }
         }
       }
@@ -463,7 +463,7 @@
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "در انتظار پاسخ گوشی فرستنده…" } } }
     },
     "Update Bat Sign on the sending phone to use Phone Tools.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از ابزارهای گوشی، بت ساین را در گوشی فرستنده به‌روز کنید." } } }
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از ابزارهای گوشی، Bat Sign را در گوشی فرستنده به‌روز کنید." } } }
     },
     "Connect to the sending phone to use these tools.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای استفاده از این ابزارها به گوشی فرستنده وصل شوید." } } }
@@ -568,7 +568,7 @@
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "این تغییر ممکن است ارتباط با گوشی فرستنده را قطع کند." } } }
     },
     "Bat Sign will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "بت ساین تلاش می‌کند بلوتوث را روشن نگه دارد. اگر ارتباط تأیید نشود، اندروید پس از ۴۵ ثانیه تلاش می‌کند حالت پرواز را خاموش کند." } } }
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "‏Bat Sign تلاش می‌کند بلوتوث را روشن نگه دارد. اگر ارتباط تأیید نشود، اندروید پس از ۴۵ ثانیه تلاش می‌کند حالت پرواز را خاموش کند." } } }
     },
     "Call audio over Wi-Fi": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای تماس از طریق Wi-Fi" } } }
@@ -598,7 +598,7 @@
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "سرویس شبکه برای این کد در دسترس نیست." } } }
     },
     "Keep the sending phone unlocked and verify Wireless debugging in Bat Sign to use carrier menus.": {
-      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای کار با منوی اپراتور، قفل گوشی فرستنده را باز نگه دارید و اشکال‌زدایی بی‌سیم را در بت ساین تأیید کنید." } } }
+      "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای کار با منوی اپراتور، قفل گوشی فرستنده را باز نگه دارید و اشکال‌زدایی بی‌سیم را در Bat Sign تأیید کنید." } } }
     },
     "Turn up the alarm volume on the sending phone.": {
       "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "صدای زنگ هشدار را در گوشی فرستنده بالا ببرید." } } }
@@ -721,7 +721,7 @@
     },
     "Block Sender in Bat Sign?": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "فرستنده در بت ساین مسدود شود؟" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "فرستنده در Bat Sign مسدود شود؟" } }
       }
     },
     "This hides the conversation and silences alerts on this iPhone.": {
@@ -739,7 +739,7 @@
         "fa": { "stringUnit": { "state": "translated", "value": "تغییر وضعیت خواندن در همین گوشی اعمال می‌شود. در Android فقط برنامهٔ پیش‌فرض پیامک می‌تواند صندوق ورودی را تغییر دهد." } }
       }
     },
-    "Bat Sign couldn’t update its contact copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "بت ساین نتوانست کپی‌های مخاطبان را به‌روزرسانی کند." } } } },
+    "Bat Sign couldn’t update its contact copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "‏Bat Sign نتوانست کپی‌های مخاطبان را به‌روزرسانی کند." } } } },
     "Name": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "نام" } } } },
     "Favorites": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "علاقه‌مندی‌ها" } } } },
     "Favorite": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "علاقه‌مندی" } } } },
@@ -770,16 +770,16 @@
     "Couldn’t save the contact change. Try again.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تغییر مخاطب ذخیره نشد. دوباره تلاش کنید." } } } },
     "Saved on Sender: %lld": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ذخیره‌شده در فرستنده: %lld"}}}},
     "Duplicates skipped: %lld": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تکراری‌ها رد شدند: %lld"}}}},
-    "Bat Sign sends the names and phone numbers you selected to the linked Sender.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "بت ساین نام‌ها و شماره‌های انتخاب‌شده را به فرستندهٔ جفت‌شده می‌فرستد."}}}},
+    "Bat Sign sends the names and phone numbers you selected to the linked Sender.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "‏Bat Sign نام‌ها و شماره‌های انتخاب‌شده را به فرستندهٔ جفت‌شده می‌فرستد."}}}},
     "Copy to iPhone Contacts": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی در مخاطبان آیفون" } } } },
     "Updating Bat Sign copies…": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "در حال به‌روزرسانی کپی‌های Bat Sign…" } } } },
     "Bat Sign copies: %lld": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های Bat Sign‏: %lld" } } } },
     "Allow full Contacts access to create copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای ساخت کپی‌ها، دسترسی کامل به مخاطبان را مجاز کنید." } } } },
     "Allow full Contacts access to remove Bat Sign copies.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "برای حذف کپی‌های Bat Sign، دسترسی کامل به مخاطبان را مجاز کنید." } } } },
     "Retry Contact Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تلاش دوباره برای کپی مخاطبان" } } } },
-    "Bat Sign couldn’t verify every copy. Review the Bat Sign group in Contacts.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "بت ساین نتوانست همهٔ کپی‌ها را تأیید کند. گروه Bat Sign را در مخاطبان بررسی کنید." } } } },
+    "Bat Sign couldn’t verify every copy. Review the Bat Sign group in Contacts.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "‏Bat Sign نتوانست همهٔ کپی‌ها را تأیید کند. گروه Bat Sign را در مخاطبان بررسی کنید." } } } },
     "Retry Removing Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "تلاش دوباره برای حذف کپی‌ها" } } } },
-    "Copies go to the Bat Sign group in iPhone Contacts. Turning this off removes copies Bat Sign still manages. Connect to a Sender that shares contacts to turn this on.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌ها به گروه Bat Sign در مخاطبان آیفون می‌روند. با خاموش‌کردن این گزینه، کپی‌های تحت مدیریت بت ساین حذف می‌شوند. برای فعال‌کردن، به فرستنده‌ای وصل شوید که مخاطبان را به اشتراک می‌گذارد." } } } },
+    "Copies go to the Bat Sign group in iPhone Contacts. Turning this off removes copies Bat Sign still manages. Connect to a Sender that shares contacts to turn this on.": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌ها به گروه Bat Sign در مخاطبان آیفون می‌روند. با خاموش‌کردن این گزینه، کپی‌های تحت مدیریت Bat Sign حذف می‌شوند. برای فعال‌کردن، به فرستنده‌ای وصل شوید که مخاطبان را به اشتراک می‌گذارد." } } } },
     "Remove Bat Sign Copies?": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "کپی‌های Bat Sign حذف شوند؟" } } } },
     "Remove Bat Sign Copies": { "localizations": { "fa": { "stringUnit": { "state": "translated", "value": "حذف کپی‌های Bat Sign" } } } },
     "Allow microphone access to take the call.": {
@@ -854,7 +854,7 @@
     },
     "Bat Sign Hotspot": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات بت ساین" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "هات‌اسپات Bat Sign" } }
       }
     },
     "Hotspot control is unavailable on the paired Android.": {
@@ -879,7 +879,7 @@
     },
     "Disconnected": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "قطع است" } }
+        "fa": { "stringUnit": { "state": "translated", "value": "قطع" } }
       }
     },
     "Android Battery": {
@@ -904,7 +904,7 @@
     },
     "Allow Live Activities for Bat Sign in iPhone Settings and try again.": {
       "localizations": {
-        "fa": { "stringUnit": { "state": "translated", "value": "در تنظیمات آیفون، فعالیت‌های زندهٔ بت ساین را فعال کنید و دوباره تلاش کنید." } }
+        "fa": { "stringUnit": { "state": "translated", "value": "در تنظیمات آیفون، فعالیت‌های زندهٔ Bat Sign را فعال کنید و دوباره تلاش کنید." } }
       }
     },
     "Update Required": {
@@ -946,7 +946,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bat Sign در TestFlight"
+            "value": "‏Bat Sign در TestFlight"
           }
         }
       }
@@ -1364,7 +1364,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در بت ساین روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
+            "value": "در Bat Sign روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
           }
         },
         "en": {
@@ -1381,7 +1381,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در بت ساین روی گوشی فرستنده، «کنترل تماس» را فعال کنید."
+            "value": "در Bat Sign روی گوشی فرستنده، «کنترل تماس» را فعال کنید."
           }
         }
       }
@@ -1403,7 +1403,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای صحبت در تماس‌ها، در تنظیمات آیفون به بت ساین دسترسی میکروفون بدهید."
+            "value": "برای صحبت در تماس‌ها، در تنظیمات آیفون به Bat Sign دسترسی میکروفون بدهید."
           }
         }
       }
@@ -1656,7 +1656,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "سرویس بلوتوث اندروید با بت ساین سازگار نبود."
+            "value": "سرویس بلوتوث اندروید با Bat Sign سازگار نبود."
           }
         }
       }
@@ -1868,7 +1868,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدای تماس در گوشی اندرویدی فعال نیست. آن را در بت ساین روی گوشی فرستنده راه‌اندازی کنید."
+            "value": "صدای تماس در گوشی اندرویدی فعال نیست. آن را در Bat Sign روی گوشی فرستنده راه‌اندازی کنید."
           }
         }
       }
@@ -2726,7 +2726,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلوتوث و بت ساین را روی گوشی اندرویدی روشن نگه دارید. وقتی گوشی‌ها نزدیک هم باشند، خودکار دوباره وصل می‌شوند."
+            "value": "بلوتوث و Bat Sign را روی گوشی اندرویدی روشن نگه دارید. وقتی گوشی‌ها نزدیک هم باشند، خودکار دوباره وصل می‌شوند."
           }
         }
       }
@@ -2803,7 +2803,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "گوشی اندرویدی را به بت ساین وصل کنید و دوباره امتحان کنید."
+            "value": "گوشی اندرویدی را به Bat Sign وصل کنید و دوباره امتحان کنید."
           }
         }
       }
@@ -3342,7 +3342,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای اسکن کد جفت‌سازی، بت ساین را روی آیفون باز کنید."
+            "value": "برای اسکن کد جفت‌سازی، Bat Sign را روی آیفون باز کنید."
           }
         }
       }
@@ -3353,7 +3353,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بت ساین را روی اندروید باز کنید و روی **شروع جفت‌سازی** بزنید."
+            "value": "‏Bat Sign را روی اندروید باز کنید و روی **شروع جفت‌سازی** بزنید."
           }
         }
       }
@@ -3364,7 +3364,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای خواندن پیامک، بت ساین را باز کنید."
+            "value": "برای خواندن پیامک، Bat Sign را باز کنید."
           }
         }
       }
@@ -3375,7 +3375,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای دیدن تماس، بت ساین را باز کنید."
+            "value": "برای دیدن تماس، Bat Sign را باز کنید."
           }
         }
       }
@@ -3760,7 +3760,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "حمایت از بت ساین"
+            "value": "حمایت از Bat Sign"
           }
         }
       }
@@ -3870,7 +3870,7 @@
     "Attempt %lld · %@: %@ (%lld ms)": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تلاش %1$lld · %2$@: %3$@ (%4$lld میلی‌ثانیه)"}}}},
     "Testing: %@": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "در حال آزمایش: %@"}}}},
     "Send test report": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ارسال گزارش آزمایش"}}}},
-    "Send the phone model, app and system versions, Bluetooth and power settings, and test results to Bat Sign to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به بت ساین ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست."}}}},
+    "Send the phone model, app and system versions, Bluetooth and power settings, and test results to Bat Sign to improve connection reliability? The report contains no contacts, numbers, messages, Bluetooth addresses or pairing secrets.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "مدل گوشی، نسخهٔ برنامه و سیستم‌عامل، وضعیت بلوتوث و باتری و نتیجهٔ آزمایش برای بهبود اتصال به Bat Sign ارسال شوند؟ گزارش شامل مخاطبان، شماره‌ها، پیام‌ها، نشانی بلوتوث یا کلید جفت‌سازی نیست."}}}},
     "Send Bug Report": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ارسال گزارش اشکال"}}}},
     "Bug report sent.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش اشکال ارسال شد."}}}},
     "Could not send the bug report. Please try again.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گزارش اشکال ارسال نشد. دوباره تلاش کنید."}}}},
@@ -3927,7 +3927,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "از حمایت شما از بت ساین سپاسگزاریم."
+            "value": "از حمایت شما از Bat Sign سپاسگزاریم."
           }
         }
       }
@@ -3938,7 +3938,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "این کد متعلق به بت ساین نیست."
+            "value": "این کد متعلق به Bat Sign نیست."
           }
         }
       }
@@ -4268,7 +4268,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "روی گوشی اندرویدی، در بت ساین «کنترل تماس» را روشن کنید و صدای تماس را راه‌اندازی کنید. تماس‌های ورودی در صفحهٔ تماس آیفون نمایش داده می‌شوند."
+            "value": "روی گوشی اندرویدی، در Bat Sign «کنترل تماس» را روشن کنید و صدای تماس را راه‌اندازی کنید. تماس‌های ورودی در صفحهٔ تماس آیفون نمایش داده می‌شوند."
           }
         }
       }
@@ -4279,7 +4279,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "برای تماس از آیفون، «کنترل تماس» را در بت ساین روی گوشی اندرویدی روشن کنید."
+            "value": "برای تماس از آیفون، «کنترل تماس» را در Bat Sign روی گوشی اندرویدی روشن کنید."
           }
         }
       }
@@ -4290,7 +4290,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "در بت ساین روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
+            "value": "در Bat Sign روی گوشی فرستنده، «ارسال پیامک» را روشن کنید."
           }
         }
       }
@@ -4334,7 +4334,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کدی را اسکن کنید که بت ساین روی گوشی اندرویدی نشان می‌دهد."
+            "value": "کدی را اسکن کنید که Bat Sign روی گوشی اندرویدی نشان می‌دهد."
           }
         }
       }
@@ -4422,7 +4422,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "صدای بت ساین"
+            "value": "صدای Bat Sign"
           }
         }
       }
@@ -4433,7 +4433,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بت ساین می‌تواند دریافت تماس یا پیامک روی اندروید را به شما اطلاع دهد. نمایش فرستنده و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
+            "value": "‏Bat Sign می‌تواند دریافت تماس یا پیامک روی اندروید را به شما اطلاع دهد. نمایش فرستنده و متن در اعلان پیامک تابع تنظیم «نمایش پیش‌نمایش‌ها» در آیفون است."
           }
         }
       }
@@ -4444,7 +4444,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بت ساین رایگان است و حمایت مالی اختیاری است."
+            "value": "‏Bat Sign رایگان است و حمایت مالی اختیاری است."
           }
         }
       }
@@ -4653,7 +4653,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بت ساین در حال ارسال پیامک دیگری است. پس از پایان ارسال دوباره امتحان کنید."
+            "value": "‏Bat Sign در حال ارسال پیامک دیگری است. پس از پایان ارسال دوباره امتحان کنید."
           }
         }
       }
@@ -4675,7 +4675,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "ابتدا گوشی اندرویدی را با بت ساین جفت کنید."
+            "value": "ابتدا گوشی اندرویدی را با Bat Sign جفت کنید."
           }
         }
       }
@@ -4686,7 +4686,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بلوتوث را در بت ساین بررسی کنید و دوباره امتحان کنید."
+            "value": "بلوتوث را در Bat Sign بررسی کنید و دوباره امتحان کنید."
           }
         }
       }
@@ -4697,7 +4697,7 @@
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بت ساین نتوانست به گوشی اندرویدی وصل شود."
+            "value": "‏Bat Sign نتوانست به گوشی اندرویدی وصل شود."
           }
         }
       }
@@ -5059,13 +5059,17 @@
     "Pulse": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تپش"}}}},
     "Chime": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "زنگوله"}}}},
     "Default": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "پیش‌فرض"}}}},
-    "Night": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "شب"}}}},
-    "Gold": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "طلایی"}}}},
     "Mono": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "تک‌رنگ"}}}},
     "Thin": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "نازک"}}}},
     "Regular": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "معمولی"}}}},
     "Semibold": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "نیمه‌ضخیم"}}}},
-    "Bold": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ضخیم"}}}}
+    "Bold": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ضخیم"}}}},
+    "Connect the phone with the SIM to call from this phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گوشیِ سیم‌کارت‌دار را متصل کن تا از این گوشی تماس بگیری."}}}},
+    "Your other phone is connected. Calls use its SIM.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "گوشی دوم متصل است. تماس با سیم‌کارت آن برقرار می‌شود."}}}},
+    "Lost connection to your other phone. Check both phones and try again.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "ارتباط با گوشی دوم قطع شد. اتصال دو گوشی را بررسی کن و دوباره تلاش کن."}}}},
+    "Call from this phone with the SIM in your other phone.": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "از همین گوشی، با سیم‌کارت گوشی دیگرت تماس بگیر."}}}},
+    "Jade": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "یشمی"}}}},
+    "Mint": {"localizations": {"fa": {"stringUnit": {"state": "translated", "value": "نعنایی"}}}}
   },
   "version": "1.0"
 }
