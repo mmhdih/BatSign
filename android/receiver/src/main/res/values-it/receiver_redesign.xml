@@ -15,14 +15,10 @@
     <string name="r_sms_via_sender">SMS tramite il telefono mittente</string>
     <string name="r_text_message">Messaggio di testo</string>
     <string name="r_community_support">Supporto della comunità</string>
-    <string name="r_financial_support">Sostegno economico</string>
+    <string name="r_financial_support">Dona al creatore di EZcall</string>
     <string name="r_recommend">Consiglia Bat Sign</string>
     <string name="r_recommend_detail">Condividi l’app con chi potrebbe trovarla utile.</string>
-    <string name="r_rate">Valuta Bat Sign</string>
-    <string name="r_rate_detail">Lascia una valutazione su App Store o Google Play.</string>
-    <string name="r_rate_stores_unavailable">Le schede pubbliche sugli store non sono disponibili. Puoi inviare un commento o consultare la beta.</string>
-    <string name="r_open_beta">Apri la beta per iPhone</string>
-    <string name="r_support_intro">Aiuta altri a scoprire Bat Sign o sostieni il suo sviluppo.</string>
+    <string name="r_support_intro">Bat Sign è un semplice fork di EZcall. Aiuta altri a scoprirlo o sostieni il creatore originale di EZcall.</string>
     <string name="r_history_declined">Rifiutata</string>
     <string name="r_history_blocked">Bloccata</string>
 </resources>

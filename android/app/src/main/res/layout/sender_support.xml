@@ -161,7 +161,7 @@
                 android:layout_marginTop="12dp"
                 android:hint="@string/ez_support_no_browser"
                 android:minHeight="48dp"
-                android:text="@string/s_redesign_telegram_feedback" />
+                android:text="@string/ez_support_feedback_action" />
         </LinearLayout>
     </ScrollView>
 </LinearLayout>

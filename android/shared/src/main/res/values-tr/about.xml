@@ -1,0 +1,12 @@
+<resources>
+    <string name="ez_about_title">Bat Sign hakkında</string>
+    <string name="ez_about_detail">EZcall fork’u, değişiklikler ve haklar</string>
+    <string name="ez_about_fork">Bat Sign, EZcall’ın basit bir fork’udur. EZcall, asıl geliştiricisinin oluşturduğu açık kaynaklı bir uygulamadır. Bluetooth protokolü ve çoğu özellik dahil uygulamanın temeli EZcall’ın emeğidir.</string>
+    <string name="ez_about_changes_heading">Bu fork’un düzelttikleri ve değiştirdikleri</string>
+    <string name="ez_about_changes">• SIM kartlı telefondaki diğer uygulamalar artık diğer telefonunuza iletilen sahte SMS oluşturamaz.\n• USSD izni olmayan eşlenmiş bir telefon artık arama yönlendirme gibi kodları çalıştıramaz.\n• Yakındaki Bluetooth cihazları artık eşlemeyi engelleyemez. Telefonun Bluetooth adı yalnızca eşleme sırasında görünür ve eşleme QR kodu ekran görüntülerinde gizlenir.\n• Android: arka plan hizmeti çökmeleri düzeltildi, yeniden bağlanma hızlandı, zamanlanmış SMS’ler zamanında gider ve erişilebilirlik iyileşti.\n• iPhone: geçersiz push bildirimlerinden hayalet arama gelmez, kilit ekranından reddetme her zaman çalışır, unutulan telefonlar iPhone’u artık uyandırmaz ve otomatik doldurma kilitliyken gelen kodları saklar.\n• Push sunucusu kodu: tek bir saldırgan artık hizmeti herkes için kilitleyemez.\n• Telefon uygulaması tarzında, kişiselleştirilebilir yeni iPhone arayüzü ve Bat Sign görünümü.</string>
+    <string name="ez_about_rights_heading">Emeği geçenler ve haklar</string>
+    <string name="ez_about_rights">EZcall’ın tüm hakları asıl geliştiricisine aittir. Bat Sign yalnızca yukarıdaki düzeltmeleri ve değişiklikleri ekler ve aynı MIT Lisansı ile yayımlanır. Projeyi maddi olarak desteklemek isterseniz EZcall’ın asıl geliştiricisine bağış yapın.</string>
+    <string name="ez_about_open_ezcall">GitHub’da EZcall</string>
+    <string name="ez_about_open_batsign">GitHub’da Bat Sign</string>
+    <string name="ez_about_maintainer">Bat Sign fork’u: @mmhdih</string>
+</resources>

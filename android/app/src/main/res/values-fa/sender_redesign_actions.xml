@@ -14,7 +14,6 @@
     <string name="s_redesign_test_waiting">در انتظار تماس آزمایشی</string>
     <string name="s_redesign_floating_detail">برگرداندن صدا به این گوشی</string>
     <string name="s_redesign_audio_signals">سیگنال‌های صدا</string>
-    <string name="s_redesign_telegram_feedback">ارسال بازخورد در تلگرام</string>
     <string name="s_redesign_wallets">کیف پول‌ها</string>
     <string name="s_redesign_qr_countdown">اعتبار تا %1$s دیگر</string>
     <string name="s_redesign_report_privacy">شامل شماره‌ها، مخاطبان یا پیام‌ها نمی‌شود.</string>

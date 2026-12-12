@@ -60,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import app.ezcall.android.showCallKeypad
 import app.ezcall.android.PairKey
+import app.ezcall.android.AboutActivity
 import app.ezcall.android.Support
 import app.ezcall.android.UpdatePrompt
 import app.ezcall.android.UpdateRole
@@ -2053,6 +2054,8 @@ open class ReceiverActivity : AppCompatActivity() {
                 }
                 addView(SettingRow(R.drawable.receiver_send, getString(R.string.r_share_call_audio_report),
                     opensPage = true, click = ::shareCallAudioReport))
+                addView(SettingRow(R.drawable.ic_about, getString(R.string.ez_about_title), opensPage = true,
+                    click = ::openAbout).apply { updateDetail(getString(R.string.ez_about_detail)) })
                 addView(SettingRow(R.drawable.ic_support, getString(R.string.ez_support_title), opensPage = true,
                     click = ::openSupport).apply { updateDetail(getString(R.string.ez_support_optional)) })
             }, fullWidth(top = 6))
@@ -2147,6 +2150,7 @@ open class ReceiverActivity : AppCompatActivity() {
     }
 
     private fun openSupport() = support.open(R.layout.support_wallets, ReceiverSupportActivity::class.java)
+    private fun openAbout() = AboutActivity.open(this, R.layout.about_app, ReceiverAboutActivity::class.java)
 
     private val settingsLargeText get() = resources.configuration.fontScale >= 1.5f
 

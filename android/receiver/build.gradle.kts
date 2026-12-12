@@ -20,8 +20,8 @@ android {
         applicationId = "io.github.mmhdih.batsign.receiver"
         minSdk = 29
         targetSdk = 36
-        versionCode = 111
-        versionName = "1.1.1"
+        versionCode = 112
+        versionName = "1.1.2"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("boolean", "PLAY_DISTRIBUTION", "false")
     }

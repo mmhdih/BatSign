@@ -14,7 +14,6 @@
     <string name="s_redesign_test_waiting">En attente d’un appel test</string>
     <string name="s_redesign_floating_detail">Rétablir le son sur ce téléphone</string>
     <string name="s_redesign_audio_signals">Signaux audio</string>
-    <string name="s_redesign_telegram_feedback">Donner votre avis sur Telegram</string>
     <string name="s_redesign_wallets">Portefeuilles</string>
     <string name="s_redesign_qr_countdown">Expire dans %1$s</string>
     <string name="s_redesign_report_privacy">Sans numéros, contacts ni messages.</string>

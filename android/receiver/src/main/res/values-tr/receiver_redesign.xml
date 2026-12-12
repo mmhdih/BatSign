@@ -15,14 +15,10 @@
     <string name="r_sms_via_sender">Gönderen telefon üzerinden SMS</string>
     <string name="r_text_message">Kısa mesaj</string>
     <string name="r_community_support">Topluluk desteği</string>
-    <string name="r_financial_support">Maddi destek</string>
+    <string name="r_financial_support">EZcall’ın geliştiricisine bağış yap</string>
     <string name="r_recommend">Bat Sign’ı önerin</string>
     <string name="r_recommend_detail">Uygulamayı yararlanabilecek biriyle paylaşın.</string>
-    <string name="r_rate">Bat Sign’a puan verin</string>
-    <string name="r_rate_detail">App Store veya Google Play’de puan verin.</string>
-    <string name="r_rate_stores_unavailable">Mağaza sayfaları henüz herkese açık değil. Geri bildirim gönderebilir veya beta sürümüne bakabilirsiniz.</string>
-    <string name="r_open_beta">iPhone beta sürümünü aç</string>
-    <string name="r_support_intro">Daha fazla kişinin Bat Sign’ı keşfetmesine yardımcı olun veya geliştirilmesini destekleyin.</string>
+    <string name="r_support_intro">Bat Sign, EZcall’ın basit bir fork’udur. Daha fazla kişinin keşfetmesine yardım edin veya EZcall’ın asıl geliştiricisine destek olun.</string>
     <string name="r_history_declined">Reddedildi</string>
     <string name="r_history_blocked">Engellendi</string>
 </resources>

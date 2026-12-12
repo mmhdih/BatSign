@@ -18,6 +18,8 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import androidx.test.uiautomator.Until
 import app.ezcall.android.PairKey
 import app.ezcall.android.applyEzcallAppearance
@@ -158,6 +160,20 @@ class ReadmeScreenshotTest {
                 see(By.desc(string(R.string.ez_settings))).click()
                 see(By.text(string(R.string.r_settings_connection)))
                 capture("08-settings")
+                device.pressBack()
+                see(By.desc(string(R.string.r_calls)))
+            }
+            step("11-about") {
+                see(By.desc(string(R.string.ez_settings))).click()
+                if (!device.hasObject(By.text(string(R.string.ez_about_title)))) {
+                    runCatching {
+                        UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(string(R.string.ez_about_title)))
+                    }
+                }
+                see(By.text(string(R.string.ez_about_title))).click()
+                see(By.text(string(R.string.ez_about_rights_heading)))
+                capture("11-about")
+                device.pressBack()
                 device.pressBack()
                 see(By.desc(string(R.string.r_calls)))
             }

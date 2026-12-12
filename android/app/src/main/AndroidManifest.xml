@@ -77,6 +77,7 @@
             <intent-filter><action android:name="android.telecom.InCallService" /></intent-filter>
         </service>
         <activity android:name="app.ezcall.android.SenderSupportActivity" android:exported="false" />
+        <activity android:name="app.ezcall.android.AboutActivity" android:exported="false" />
         <provider android:name="app.ezcall.android.UpdateFileProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ez_update_paths" />

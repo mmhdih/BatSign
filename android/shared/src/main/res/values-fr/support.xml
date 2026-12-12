@@ -1,14 +1,14 @@
 <resources>
-    <string name="ez_support_title">Soutenir Bat Sign</string>
-    <string name="ez_support_optional">Contribution facultative</string>
+    <string name="ez_support_title">Soutenir le créateur d’EZcall</string>
+    <string name="ez_support_optional">Les dons vont au créateur d’origine d’EZcall</string>
     <string name="ez_support_copy">Copier l’adresse</string>
     <string name="ez_support_copied">Adresse copiée</string>
-    <string name="ez_support_prompt">Si vous aimez Bat Sign, vous pouvez le soutenir.</string>
+    <string name="ez_support_prompt">Bat Sign est un simple fork d’EZcall. Si vous l’aimez, vous pouvez soutenir le créateur d’origine d’EZcall.</string>
     <string name="ez_support_action">Soutenir</string>
-    <string name="ez_support_development">Aidez-nous à développer Bat Sign</string>
-    <string name="ez_support_intro">La contribution est facultative. Toutes les fonctionnalités restent gratuites.</string>
+    <string name="ez_support_development">Soutenir le créateur d’EZcall</string>
+    <string name="ez_support_intro">Bat Sign est un simple fork d’EZcall. Ces portefeuilles appartiennent au créateur d’origine d’EZcall, et les dons lui parviennent directement. Le don est facultatif et toutes les fonctionnalités restent gratuites.</string>
     <string name="ez_support_network">Utilisez le réseau indiqué pour chaque portefeuille.</string>
-    <string name="ez_support_feedback">Vos retours nous aident aussi à améliorer Bat Sign.</string>
+    <string name="ez_support_feedback">Pour les problèmes propres à Bat Sign, envoyez vos retours sur GitHub.</string>
     <string name="ez_support_feedback_action">Envoyer un commentaire</string>
     <string name="ez_support_no_browser">Aucun navigateur disponible</string>
     <string name="ez_support_star">Ajoutez une étoile à Bat Sign sur GitHub</string>

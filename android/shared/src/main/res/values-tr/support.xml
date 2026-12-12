@@ -1,14 +1,14 @@
 <resources>
-    <string name="ez_support_title">Bat Sign’a destek ol</string>
-    <string name="ez_support_optional">İsteğe bağlı destek</string>
+    <string name="ez_support_title">EZcall’ın geliştiricisine destek ol</string>
+    <string name="ez_support_optional">Bağışlar EZcall’ın asıl geliştiricisine gider</string>
     <string name="ez_support_copy">Adresi kopyala</string>
     <string name="ez_support_copied">Adres kopyalandı</string>
-    <string name="ez_support_prompt">Bat Sign’ı beğendiyseniz destek olabilirsiniz.</string>
+    <string name="ez_support_prompt">Bat Sign, EZcall’ın basit bir fork’udur. Beğendiyseniz EZcall’ın asıl geliştiricisine destek olabilirsiniz.</string>
     <string name="ez_support_action">Destek ol</string>
-    <string name="ez_support_development">Bat Sign’ı geliştirmemize yardım edin</string>
-    <string name="ez_support_intro">Destek olmak isteğe bağlıdır. Tüm özellikler ücretsiz kalır.</string>
+    <string name="ez_support_development">EZcall’ın geliştiricisine destek ol</string>
+    <string name="ez_support_intro">Bat Sign, EZcall’ın basit bir fork’udur. Bu cüzdanlar EZcall’ın asıl geliştiricisine aittir ve bağışlar doğrudan ona ulaşır. Bağış isteğe bağlıdır ve tüm özellikler ücretsiz kalır.</string>
     <string name="ez_support_network">Her cüzdan için belirtilen ağı kullanın.</string>
-    <string name="ez_support_feedback">Geri bildiriminiz de Bat Sign’ı geliştirmemize yardımcı olur.</string>
+    <string name="ez_support_feedback">Bat Sign’ın kendi sorunları için GitHub’da geri bildirim gönderin.</string>
     <string name="ez_support_feedback_action">Geri bildirim gönder</string>
     <string name="ez_support_no_browser">Kullanılabilir tarayıcı yok</string>
     <string name="ez_support_star">GitHub’da Bat Sign’a yıldız ver</string>

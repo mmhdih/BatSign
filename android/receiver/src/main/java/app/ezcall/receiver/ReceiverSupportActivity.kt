@@ -1,6 +1,5 @@
 package app.ezcall.receiver
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.view.Gravity
 import android.view.View
@@ -8,14 +7,12 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.ImageView
 import androidx.appcompat.widget.Toolbar
-import androidx.core.net.toUri
 import app.ezcall.android.SupportActivity
 import com.google.android.material.R as M
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.color.MaterialColors
-import app.ezcall.android.ModalSheetBuilder
 
 internal class ReceiverSupportActivity : SupportActivity() {
     private val onCall = { presentRingingCall() }
@@ -64,23 +61,8 @@ internal class ReceiverSupportActivity : SupportActivity() {
                 setPaddingRelative(dp(12), dp(8), dp(12), dp(8))
                 addView(action(R.string.r_recommend, R.string.r_recommend_detail, R.drawable.ic_support) {
                     val share = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,
-                        "https://ehsatn.github.io/EZcall/en.html")
+                        "https://github.com/mmhdih/BatSign")
                     startActivity(Intent.createChooser(share, getString(R.string.r_recommend)))
-                })
-                addView(action(R.string.r_rate, R.string.r_rate_detail, android.R.drawable.btn_star_big_on) {
-                    ModalSheetBuilder(this@ReceiverSupportActivity)
-                        .setTitle(R.string.r_rate)
-                        .setMessage(R.string.r_rate_stores_unavailable)
-                        .setPositiveButton(R.string.ez_support_feedback_action) { _, _ -> feedback.performClick() }
-                        .setNeutralButton(R.string.r_open_beta) { _, _ ->
-                            try {
-                                startActivity(Intent(Intent.ACTION_VIEW, "https://testflight.apple.com/join/gRnJCZ5E".toUri()))
-                            } catch (_: ActivityNotFoundException) {
-                                feedback.text = feedback.hint
-                            }
-                        }
-                        .setNegativeButton(R.string.ez_cancel, null)
-                        .show()
                 })
                 addView(star, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
                 addView(feedback, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })

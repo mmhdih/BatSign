@@ -1,14 +1,14 @@
 <resources>
-    <string name="ez_support_title">Support Bat Sign</string>
-    <string name="ez_support_optional">Optional contribution</string>
+    <string name="ez_support_title">Support EZcall’s creator</string>
+    <string name="ez_support_optional">Donations go to EZcall’s original creator</string>
     <string name="ez_support_copy">Copy Address</string>
     <string name="ez_support_copied">Address Copied</string>
-    <string name="ez_support_prompt">If you enjoy Bat Sign, consider supporting it.</string>
+    <string name="ez_support_prompt">Bat Sign is a simple fork of EZcall. If you enjoy it, consider supporting EZcall’s original creator.</string>
     <string name="ez_support_action">Support</string>
-    <string name="ez_support_development">Help us develop Bat Sign</string>
-    <string name="ez_support_intro">Contributing is optional. All features stay free.</string>
+    <string name="ez_support_development">Support EZcall’s creator</string>
+    <string name="ez_support_intro">Bat Sign is a simple fork of EZcall. These wallets belong to EZcall’s original creator, and donations go directly to them. Donating is optional, and every feature stays free.</string>
     <string name="ez_support_network">Use the network shown for each wallet.</string>
-    <string name="ez_support_feedback">Your feedback helps us improve Bat Sign, too.</string>
+    <string name="ez_support_feedback">For problems with Bat Sign itself, send feedback on GitHub.</string>
     <string name="ez_support_feedback_action">Send Feedback</string>
     <string name="ez_support_no_browser">No browser available</string>
     <string name="ez_support_star">Star Bat Sign on GitHub</string>

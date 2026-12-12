@@ -52,6 +52,7 @@
         AA000000000000000000000C /* InCallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001D /* InCallView.swift */; };
         BB5161A00000000000000003 /* BatSignPhoneViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5161A00000000000000004 /* BatSignPhoneViews.swift */; };
         BB5161A00000000000000001 /* BatSignPersonalization.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5161A00000000000000002 /* BatSignPersonalization.swift */; };
+        BB5161A00000000000000011 /* BatSignAboutView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB5161A00000000000000012 /* BatSignAboutView.swift */; };
         AA000000000000000000000D /* EzcallLanguage.swift in Sources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001E /* EzcallLanguage.swift */; };
         AA000000000000000000000E /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = AA000000000000000000001F /* Localizable.xcstrings */; };
         57D00000000000000000002A /* NotificationSettings.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 57D00000000000000000002B /* NotificationSettings.xcstrings */; };
@@ -153,6 +154,7 @@
         AA000000000000000000001D /* InCallView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InCallView.swift; sourceTree = "<group>"; };
         BB5161A00000000000000004 /* BatSignPhoneViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatSignPhoneViews.swift; sourceTree = "<group>"; };
         BB5161A00000000000000002 /* BatSignPersonalization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatSignPersonalization.swift; sourceTree = "<group>"; };
+        BB5161A00000000000000012 /* BatSignAboutView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BatSignAboutView.swift; sourceTree = "<group>"; };
         AA000000000000000000001E /* EzcallLanguage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EzcallLanguage.swift; sourceTree = "<group>"; };
         AA000000000000000000001F /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
         57D00000000000000000002B /* NotificationSettings.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = NotificationSettings.xcstrings; sourceTree = "<group>"; };
@@ -256,6 +258,7 @@
                 AA000000000000000000001D /* InCallView.swift */,
                 BB5161A00000000000000004 /* BatSignPhoneViews.swift */,
                 BB5161A00000000000000002 /* BatSignPersonalization.swift */,
+                BB5161A00000000000000012 /* BatSignAboutView.swift */,
                 AA000000000000000000001E /* EzcallLanguage.swift */,
                 AA0000000000000000000091 /* SiriShortcuts.swift */,
                 AA0000000000000000000095 /* IOSUpdatePolicy.swift */,
@@ -496,6 +499,7 @@
                 AA000000000000000000000C /* InCallView.swift in Sources */,
                 BB5161A00000000000000003 /* BatSignPhoneViews.swift in Sources */,
                 BB5161A00000000000000001 /* BatSignPersonalization.swift in Sources */,
+                BB5161A00000000000000011 /* BatSignAboutView.swift in Sources */,
                 AA000000000000000000000D /* EzcallLanguage.swift in Sources */,
                 AA0000000000000000000090 /* SiriShortcuts.swift in Sources */,
                 AA0000000000000000000094 /* IOSUpdatePolicy.swift in Sources */,
@@ -609,12 +613,12 @@
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = dwarf;
                 ENABLE_TESTABILITY = YES;
-                CURRENT_PROJECT_VERSION = 211;
+                CURRENT_PROJECT_VERSION = 212;
                 BATSIGN_PUSH_SERVER = "";
                 BATSIGN_TESTFLIGHT_URL = "";
                 BATSIGN_UPDATE_POLICY_URL = "";
                 EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
-                MARKETING_VERSION = 1.1.1;
+                MARKETING_VERSION = 1.1.2;
                 SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
                 SWIFT_OPTIMIZATION_LEVEL = "-Onone";
             };
@@ -625,12 +629,12 @@
             buildSettings = {
                 CLANG_ENABLE_MODULES = YES;
                 DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-                CURRENT_PROJECT_VERSION = 211;
+                CURRENT_PROJECT_VERSION = 212;
                 BATSIGN_PUSH_SERVER = "";
                 BATSIGN_TESTFLIGHT_URL = "";
                 BATSIGN_UPDATE_POLICY_URL = "";
                 EZCALL_BUNDLE_IDENTIFIER = io.github.mmhdih.batsign;
-                MARKETING_VERSION = 1.1.1;
+                MARKETING_VERSION = 1.1.2;
                 SWIFT_COMPILATION_MODE = wholemodule;
                 VALIDATE_PRODUCT = YES;
             };

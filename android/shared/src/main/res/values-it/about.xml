@@ -1,0 +1,12 @@
+<resources>
+    <string name="ez_about_title">Informazioni su Bat Sign</string>
+    <string name="ez_about_detail">Fork di EZcall, modifiche e crediti</string>
+    <string name="ez_about_fork">Bat Sign è un semplice fork di EZcall, l’app open source creata dal suo sviluppatore originale. Il nucleo dell’app, compresi il protocollo Bluetooth e la maggior parte delle funzioni, è opera di EZcall.</string>
+    <string name="ez_about_changes_heading">Cosa corregge e cambia questo fork</string>
+    <string name="ez_about_changes">• Le altre app sul telefono con la SIM non possono più creare SMS falsi inoltrati all’altro telefono.\n• Un telefono associato senza permesso USSD non può più eseguire codici come il trasferimento di chiamata.\n• I dispositivi Bluetooth vicini non possono più bloccare l’associazione. Il nome Bluetooth del telefono è visibile solo durante l’associazione e il codice QR di associazione è nascosto negli screenshot.\n• Android: corretti i crash del servizio in background, riconnessione più rapida, SMS programmati inviati in orario e migliore accessibilità.\n• iPhone: niente chiamate fantasma da notifiche push non valide, il rifiuto dalla schermata di blocco funziona sempre, i telefoni dimenticati non riattivano più l’iPhone e la compilazione automatica conserva i codici ricevuti a telefono bloccato.\n• Codice del server push: un attaccante non può più bloccare il servizio per tutti.\n• Una nuova interfaccia iPhone nello stile dell’app Telefono, con personalizzazione, e l’aspetto di Bat Sign.</string>
+    <string name="ez_about_rights_heading">Crediti e diritti</string>
+    <string name="ez_about_rights">Tutti i diritti su EZcall restano al suo creatore originale. Bat Sign aggiunge solo le correzioni e le modifiche sopra elencate ed è distribuito con la stessa licenza MIT. Se vuoi sostenere il progetto economicamente, fai una donazione al creatore originale di EZcall.</string>
+    <string name="ez_about_open_ezcall">EZcall su GitHub</string>
+    <string name="ez_about_open_batsign">Bat Sign su GitHub</string>
+    <string name="ez_about_maintainer">Fork di Bat Sign: @mmhdih</string>
+</resources>

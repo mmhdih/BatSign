@@ -1839,8 +1839,9 @@ class MainActivity : AppCompatActivity() {
         settingsBattery = battery
         content.addView(settingsGroup(notifications, battery), space(top = 8))
         content.addView(groupLabel(R.string.s_settings_support_group), space(top = 18))
-        content.addView(settingsGroup(appUpdateRow(), settingsRow(R.drawable.ic_support, getString(R.string.ez_support_title),
-            getString(R.string.ez_support_optional), action = ::openSupport)), space(top = 8))
+        content.addView(settingsGroup(appUpdateRow(), settingsRow(R.drawable.ic_about, getString(R.string.ez_about_title),
+            getString(R.string.ez_about_detail), action = ::openAbout), settingsRow(R.drawable.ic_support,
+            getString(R.string.ez_support_title), getString(R.string.ez_support_optional), action = ::openSupport)), space(top = 8))
         val packageInfo = packageManager.getPackageInfo(packageName, 0)
         packageInfo.versionName?.let { version ->
             val installed = "$version (${PackageInfoCompat.getLongVersionCode(packageInfo)})"
@@ -1876,6 +1877,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openSupport() = support.open(R.layout.sender_support, SenderSupportActivity::class.java)
+    private fun openAbout() = AboutActivity.open(this, R.layout.about_app)
 
     private fun renderBatteryPage() {
         renderPermissionPage(R.drawable.ic_battery, R.string.s_battery_action, R.string.s_battery_help, ::requestBatteryExemption)

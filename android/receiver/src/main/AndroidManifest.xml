@@ -51,6 +51,7 @@
         <activity android:name=".ReceiverOtpFillActivity" android:exported="false"
             android:theme="@android:style/Theme.NoDisplay" />
         <activity android:name=".ReceiverSupportActivity" android:exported="false" />
+        <activity android:name=".ReceiverAboutActivity" android:exported="false" />
         <provider android:name="app.ezcall.android.UpdateFileProvider" android:authorities="${applicationId}.updates"
             android:exported="false" android:grantUriPermissions="true">
             <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/ez_update_paths" />

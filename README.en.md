@@ -7,7 +7,7 @@
 
 <h3 align="center">Call from this phone with the SIM in your other phone.</h3>
 
-<p align="center">Designed, developed and maintained by <a href="https://github.com/mmhdih"><b>@mmhdih</b></a></p>
+<p align="center">A simple fork of <a href="https://github.com/ehsatn/EZcall"><b>EZcall</b></a> · All rights to EZcall remain with its original creator · Fork maintained by <a href="https://github.com/mmhdih">@mmhdih</a></p>
 
 <p align="center">
   <a href="https://github.com/mmhdih/BatSign/releases/latest"><b>Download the latest release</b></a> ·
@@ -228,8 +228,33 @@ The screenshots use made-up data. Names and numbers are not real.
 
 **Publishing a release:** set the same new version in `android/app`, `android/receiver` and the iOS project and merge it into `main`. [`release.yml`](.github/workflows/release.yml) then creates the `v<version>` tag, builds everything, signs the APKs with the `BATSIGN_ANDROID_SIGNING_PASSPHRASE` secret and publishes the release. Never change that secret: Android refuses updates signed with a different key.
 
-## Maintainer, credits and license
+## About, rights and support
 
-**Bat Sign is designed, developed and maintained by [@mmhdih](https://github.com/mmhdih):** the new brand and look of all three apps, the iPhone interface in the style of the Phone app, the security and stability fixes, and building and publishing the releases. Send ideas and problem reports through [Issues](https://github.com/mmhdih/BatSign/issues).
+**Bat Sign is a simple fork of [EZcall](https://github.com/ehsatn/EZcall)**, and all rights to EZcall remain with its original creator. The core of the app, including the Bluetooth protocol and most features, is EZcall's work. EZcall's commit history is kept in this repository.
 
-Bat Sign is built on the open-source [EZcall](https://github.com/ehsatn/EZcall), with thanks to its authors. EZcall's commit history is kept in this repository, and the Bluetooth protocol is unchanged. The code is under the [MIT License](LICENSE); third-party components keep their own terms ([notices](THIRD_PARTY.md)).
+The fork is maintained by [@mmhdih](https://github.com/mmhdih), who added these changes:
+
+- **Security:**
+  - Other apps on the phone with the SIM can no longer fake text messages.
+  - A paired phone without USSD permission can no longer run codes such as call forwarding.
+  - Nearby Bluetooth devices can no longer block pairing.
+  - The phone's Bluetooth name is advertised only while pairing.
+- **Android stability:**
+  - Fixed background-service crashes.
+  - Reconnection is faster.
+  - Scheduled texts are sent on time.
+  - Accessibility is better.
+- **iPhone:**
+  - No more ghost calls from invalid pushes.
+  - Declining from the Lock Screen always works.
+  - A forgotten phone no longer wakes the iPhone.
+  - AutoFill codes are no longer lost while the phone is locked.
+  - The app builds with Xcode 26.
+- **Push server code:** one attacker can no longer lock the service for everyone.
+- **Look:** an iPhone interface in the style of the Phone app, with personalization, and the Bat Sign brand.
+
+The full technical list was also sent to EZcall's creator. The apps show the same information under **Settings → About Bat Sign**.
+
+**Donations:** the wallets on the "Support EZcall's creator" page in the Android apps belong to EZcall's original creator, and donations go directly to them. Report problems with Bat Sign itself through [Issues](https://github.com/mmhdih/BatSign/issues).
+
+**License:** the code is under the [MIT License](LICENSE); third-party components keep their own terms ([notices](THIRD_PARTY.md)).

@@ -38,6 +38,7 @@ final class ReadmeScreenshotUITests: XCTestCase {
             captureMessages(language, strings)
             captureSettings(language, strings)
             captureConnection(language, strings)
+            captureAbout(language, strings)
             captureInCall(language, strings)
             captureSetup(language, strings)
         }
@@ -133,6 +134,25 @@ final class ReadmeScreenshotUITests: XCTestCase {
                 capture(language, "11-app-icon", in: app)
             } else {
                 note("11-app-icon")
+            }
+        }
+        app.terminate()
+    }
+
+    @MainActor
+    private func captureAbout(_ language: String, _ strings: Strings) {
+        let app = launch(language: language, seed: true, connected: true)
+        if openSettings(in: app, strings, step: "15-about") {
+            let about = app.buttons["settings.about"].firstMatch
+            var swipes = 0
+            while !(about.exists && about.isHittable) && swipes < 6 {
+                app.swipeUp()
+                swipes += 1
+                settle(0.6)
+            }
+            if tap(about, step: "15-about") {
+                settle(1)
+                capture(language, "15-about", in: app)
             }
         }
         app.terminate()

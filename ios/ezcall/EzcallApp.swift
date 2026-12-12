@@ -2368,6 +2368,12 @@ private struct RelaySettings: View {
             Section {
                 EzcallLanguagePicker()
                     .pickerStyle(.navigationLink)
+                NavigationLink {
+                    BatSignAboutView()
+                } label: {
+                    settingsLabel("About Bat Sign", systemImage: "info.circle")
+                }
+                .accessibilityIdentifier("settings.about")
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                    let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
                     LabeledContent("Version", value: "\(version) (\(build))")

@@ -155,6 +155,12 @@ class ReadmeScreenshotTest {
                 capture("10-support")
                 device.pressBack()
             }
+            step("11-about") {
+                scrollTo(string(R.string.ez_about_title)).click()
+                see(By.text(string(R.string.ez_about_rights_heading)))
+                capture("11-about")
+                device.pressBack()
+            }
         }
     }
 
