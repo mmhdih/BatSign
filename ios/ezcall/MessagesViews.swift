@@ -528,7 +528,7 @@ struct ConversationView: View {
             Text(LocalizedStringKey(relay.retainedSMSOnly(ids) ? "Delete the selected messages from this iPhone?" :
                     "Permanently delete the selected SMS from this iPhone and the sending Android?"))
         }
-        .confirmationDialog("Block Sender in EZcall?", isPresented: $confirmBlock, titleVisibility: .visible) {
+        .confirmationDialog("Block Sender in Bat Sign?", isPresented: $confirmBlock, titleVisibility: .visible) {
             Button("Block Sender", role: .destructive) { relay.editSMSLocal { $0.blocked.insert(address) } }
         } message: { Text("This hides the conversation and silences alerts on this iPhone.") }
         .safeAreaInset(edge: .top, spacing: 0) {
@@ -1271,7 +1271,7 @@ private struct SMSComposer: View {
     private var hint: String? {
         if let problem { return problem }
         if relay.status != .connected { return ezText("Waiting for your Android to connect") }
-        if !relay.canSendSMS { return ezText("Turn on Send SMS in ezcall on the sending phone.") }
+        if !relay.canSendSMS { return ezText("Turn on Send SMS in Bat Sign on the sending phone.") }
         if !isNewMessage && smsDestination(address) == nil { return ezText("This sender can’t receive replies.") }
         return nil
     }

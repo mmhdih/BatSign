@@ -83,7 +83,7 @@ struct PhoneToolsResult: Decodable {
         case "expired", "different_screen": "The carrier menu is no longer available. Check the sending phone before opening another menu."
         case "carrier_failed": "The carrier did not complete the request."
         case "carrier_unavailable": "The network has no service for this code."
-        case "menu_setup": "Keep the sending phone unlocked and verify Wireless debugging in ezcall to use carrier menus."
+        case "menu_setup": "Keep the sending phone unlocked and verify Wireless debugging in Bat Sign to use carrier menus."
         case "alarm_muted": "Turn up the alarm volume on the sending phone."
         case "alarm_dnd": "Do Not Disturb may silence the sound. Check the sending phone."
         case "wifi_off": "Turn on Wi-Fi on the sending phone first."
@@ -158,7 +158,7 @@ struct PhoneToolsView: View {
                             .id(PhoneToolDestination.carrier)
                     }
                 } else if relay.senderStatus != nil {
-                    Text("Update ezcall on the sending phone to use Phone Tools.")
+                    Text("Update Bat Sign on the sending phone to use Phone Tools.")
                 }
             }
             .tint(Color.primary)
@@ -182,7 +182,7 @@ struct PhoneToolsView: View {
             }
         } message: { action in
             if action.action == "airplane", action.enabled == true {
-                Text("ezcall will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.")
+                Text("Bat Sign will try to keep Bluetooth on. If the link isn’t confirmed, Android will try to turn off airplane mode after 45 seconds.")
             } else {
                 Text("This change may interrupt the link to your sending phone.")
             }

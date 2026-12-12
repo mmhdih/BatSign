@@ -229,7 +229,7 @@ final class CallBridge: NSObject {
             Task { @MainActor in
                 guard let self, self.entries[id]?.appEndAction == actionID else { return }
                 self.entries[id]?.appEndAction = nil
-                self.logger.info("EasyCall end transaction rejected")
+                self.logger.info("Bat Sign end transaction rejected")
                 self.relay?.phoneCallEndFailed(id)
             }
         }
@@ -301,7 +301,7 @@ extension CallBridge: @preconcurrency CXCallObserverDelegate {
             relay?.callPresentationEnded(call.uuid)
             relay?.phoneCallEnded(call.uuid)
         } else if call.hasConnected {
-            logger.info("iOS reports an active ezcall call")
+            logger.info("iOS reports an active Bat Sign call")
         }
     }
 }
@@ -331,7 +331,7 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
     func provider(_ provider: CXProvider, timedOutPerforming action: CXAction) {
         if let end = action as? CXEndCallAction, entries[end.callUUID]?.appEndAction == end.uuid {
             entries[end.callUUID]?.appEndAction = nil
-            logger.info("EasyCall end transaction timed out")
+            logger.info("Bat Sign end transaction timed out")
             relay?.phoneCallEndFailed(end.callUUID)
         }
         if let held = action as? CXSetHeldCallAction, holds[held.callUUID] === held {
@@ -370,12 +370,12 @@ extension CallBridge: @preconcurrency CXProviderDelegate {
                 relay?.callPresentationEnded(id)
             } else {
                 let otherCall = controller.callObserver.calls.contains { $0.uuid != id && !$0.hasEnded }
-                logger.notice("Forwarding end action (requested in EasyCall=\(fromApp, privacy: .public), another call=\(otherCall, privacy: .public))")
+                logger.notice("Forwarding end action (requested in Bat Sign=\(fromApp, privacy: .public), another call=\(otherCall, privacy: .public))")
                 relay?.callHangUp(id)
             }
             relay?.phoneCallEnded(id)
         } else {
-            logger.debug("CallKit end action has no live EasyCall entry")
+            logger.debug("CallKit end action has no live Bat Sign entry")
         }
         action.fulfill()
     }

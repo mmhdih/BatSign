@@ -640,7 +640,7 @@ struct EzcallApp: App {
         }
         relay.start()
         guard relay.isPaired else {
-            showRedialFailure("Link your Android to ezcall, then try again.")
+            showRedialFailure("Link your Android to Bat Sign, then try again.")
             return
         }
         pendingRedial = PendingRedial(number: number, deadline: ContinuousClock.now + .seconds(12))
@@ -659,7 +659,7 @@ struct EzcallApp: App {
             guard scenePhase == .active, UIApplication.shared.isProtectedDataAvailable else { return }
             guard relay.isPaired, setupComplete else {
                 pendingRedial = nil
-                showRedialFailure("Link your Android to ezcall, then try again.", fallbackNumber: redial.number)
+                showRedialFailure("Link your Android to Bat Sign, then try again.", fallbackNumber: redial.number)
                 return
             }
         }
@@ -1089,7 +1089,7 @@ private struct PairView: View {
                 .padding(.top, 40)
 
                 VStack(alignment: .leading, spacing: 20) {
-                    step("1.circle.fill", "Open ezcall on your Android and tap **Start pairing**.")
+                    step("1.circle.fill", "Open Bat Sign on your Android and tap **Start pairing**.")
                     step("2.circle.fill", "Choose what to share and tap **Show QR code**.")
                     step("3.circle.fill", "Keep both phones nearby while they connect.")
                 }
@@ -1196,7 +1196,7 @@ private struct SetupPermissionsView: View {
                     .accessibilityAddTraits(.isHeader)
                 Text(LocalizedStringKey(microphoneStep
                      ? "Allow the microphone so callers can hear you on calls you answer or place through your Android."
-                     : "ezcall can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting."))
+                     : "Bat Sign can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting."))
                     .foregroundStyle(.secondary)
             }
             .multilineTextAlignment(.center)
@@ -2353,7 +2353,7 @@ private struct RelaySettings: View {
                 .accessibilityIdentifier("settings.personalization")
             }
 
-            Section("EasyCall") {
+            Section("Bat Sign") {
                 EzcallLanguagePicker()
                     .pickerStyle(.navigationLink)
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
@@ -2388,7 +2388,7 @@ private struct RelaySettings: View {
                         }
                     }
                 } message: {
-                    Text("Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to EasyCall?")
+                    Text("Send your phone model, software versions, recent connection events and, when available, audio diagnostics from your last call to Bat Sign?")
                 }
                 if let bugReportStatus { Text(bugReportStatus).font(.footnote).foregroundStyle(.secondary) }
                 AppReviewLink()
@@ -2497,7 +2497,7 @@ private struct RelaySettings: View {
                     .alert("Live Activities Unavailable", isPresented: $showLiveStatusError) {
                         Button("OK", role: .cancel) {}
                     } message: {
-                        Text("Allow Live Activities for EasyCall in iPhone Settings and try again.")
+                        Text("Allow Live Activities for Bat Sign in iPhone Settings and try again.")
                     }
                 }
             }
@@ -2631,7 +2631,7 @@ private struct RelaySettings: View {
                     Text(LocalizedStringKey(result))
                 }
                 if relay.status == .connected && !relay.incrementalSync {
-                    Text("Update ezcall on Android to enable automatic checks for missed messages and contact changes.")
+                    Text("Update Bat Sign on Android to enable automatic checks for missed messages and contact changes.")
                 }
             }
 
@@ -2741,7 +2741,7 @@ private struct RelaySettings: View {
                     Label("iPhone Contacts", systemImage: "person.crop.circle")
                 }
                 Button { importingDeviceContacts = true } label: {
-                    Label("Import Contacts to EasyCall", systemImage: "person.crop.circle.badge.plus")
+                    Label("Import Contacts to Bat Sign", systemImage: "person.crop.circle.badge.plus")
                 }
                 Button {
                     if INPreferences.siriAuthorizationStatus() == .notDetermined {
@@ -2856,14 +2856,14 @@ private struct RequiredUpdateView: View {
                     Text("Update Required")
                         .font(.title2.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("Install the latest beta to keep using EasyCall.")
+                    Text("Install the latest beta to keep using Bat Sign.")
                         .foregroundStyle(.secondary)
 
                     if BatSignConfiguration.testFlightURL != nil {
                         ProminentButton(title: "Update in TestFlight") {
                             openURL(IOSUpdatePolicy.testFlightURL)
                         }
-                        Text("Turn on Automatic Updates under App Information on EasyCall’s TestFlight page.")
+                        Text("Turn on Automatic Updates under App Information on Bat Sign’s TestFlight page.")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                     }

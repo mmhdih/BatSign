@@ -39,7 +39,7 @@ struct ScannerSheet: View {
                     failed: { problem = true }
                 )
                 .overlay(alignment: .bottom) {
-                    Text(ezText(invalidCode ? "Use the code shown by ezcall on Android." : "Center the QR code in the camera."))
+                    Text(ezText(invalidCode ? "Use the code shown by Bat Sign on Android." : "Center the QR code in the camera."))
                         .font(.footnote)
                         .padding(12)
                         .background(.regularMaterial, in: Capsule())
@@ -61,7 +61,7 @@ struct ScannerSheet: View {
                         }
                         .buttonStyle(.borderedProminent)
                         if invalidCode {
-                            Text("Use the code shown by ezcall on Android.")
+                            Text("Use the code shown by Bat Sign on Android.")
                                 .foregroundStyle(.secondary)
                                 .padding()
                         }

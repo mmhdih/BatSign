@@ -87,7 +87,7 @@ struct CallBackMissedCallIntent: AppIntent {
         let relay = RelayController.shared
         relay.start()
         guard let call = relay.data.missedCalls.first else {
-            return .result(dialog: "EasyCall hasn’t recorded any missed calls yet.")
+            return .result(dialog: "Bat Sign hasn’t recorded any missed calls yet.")
         }
         guard let number = siriPhoneNumber(call.address) else {
             return .result(dialog: "This recent call doesn’t have a phone number.")
@@ -98,11 +98,11 @@ struct CallBackMissedCallIntent: AppIntent {
         } else {
             _ = try await connectedSiriRelay()
             relay.siriDestination = .confirmCallback(number)
-            return .result(dialog: "Confirm the phone number in EasyCall.")
+            return .result(dialog: "Confirm the phone number in Bat Sign.")
         }
         _ = try await connectedSiriRelay()
         guard relay.canDial else {
-            return .result(dialog: "Allow call control in ezcall on Android.")
+            return .result(dialog: "Allow call control in Bat Sign on Android.")
         }
         guard relay.activeCall == nil, relay.phoneCall == nil else {
             return .result(dialog: "Finish your current call first.")
@@ -197,7 +197,7 @@ struct ChooseCallRecipientIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         RelayController.shared.siriDestination = .call
-        return .result(dialog: "Choose a contact to call in EasyCall.")
+        return .result(dialog: "Choose a contact to call in Bat Sign.")
     }
 }
 
@@ -210,7 +210,7 @@ struct ComposeAndroidSMSIntent: AppIntent {
     @MainActor
     func perform() async throws -> some IntentResult & ProvidesDialog {
         RelayController.shared.siriDestination = .message
-        return .result(dialog: "Choose a recipient and write your message in EasyCall.")
+        return .result(dialog: "Choose a recipient and write your message in Bat Sign.")
     }
 }
 
@@ -234,7 +234,7 @@ struct CallThroughAndroidIntent: AppIntent {
         }
         let relay = try await connectedSiriRelay()
         guard relay.canDial else {
-            return .result(dialog: "Allow call control in ezcall on Android.")
+            return .result(dialog: "Allow call control in Bat Sign on Android.")
         }
         guard relay.activeCall == nil, relay.phoneCall == nil else {
             return .result(dialog: "Finish your current call first.")
@@ -249,8 +249,8 @@ private func dialThroughSiri(_ relay: RelayController, number: String) -> Intent
     let needsWarning = relay.needsHandsetAudioWarning
     let needsMicrophone = relay.audioMode == .twoWay && RelayMicrophonePermission.current != .granted
     relay.dial(number)
-    if relay.dialSIMChoice != nil { return "Choose the SIM in EasyCall to continue." }
-    if needsWarning { return "Confirm the call in EasyCall. You may need to use the Android phone for audio." }
+    if relay.dialSIMChoice != nil { return "Choose the SIM in Bat Sign to continue." }
+    if needsWarning { return "Confirm the call in Bat Sign. You may need to use the Android phone for audio." }
     if needsMicrophone { return "Allow microphone access in iPhone Settings to make calls." }
     return "Call requested through Android."
 }
@@ -284,7 +284,7 @@ struct SendAndroidSMSIntent: AppIntent {
         }
         let relay = try await connectedSiriRelay()
         guard relay.canSendSMS else {
-            return .result(dialog: "Turn on Send SMS in ezcall on the sending phone.")
+            return .result(dialog: "Turn on Send SMS in Bat Sign on the sending phone.")
         }
         try Task.checkCancellation()
         let result = await withCheckedContinuation { (continuation: CheckedContinuation<(Bool, String)?, Never>) in
@@ -294,7 +294,7 @@ struct SendAndroidSMSIntent: AppIntent {
             if request == nil { continuation.resume(returning: nil) }
         }
         guard let (sent, detail) = result else {
-            return .result(dialog: "EasyCall is already sending an SMS. Try again when it finishes.")
+            return .result(dialog: "Bat Sign is already sending an SMS. Try again when it finishes.")
         }
         return sent
             ? .result(dialog: "SMS sent from Android.")
@@ -396,27 +396,27 @@ private struct SiriRelayError: Error, CustomLocalizedStringResourceConvertible {
 @MainActor
 private func connectedSiriRelay() async throws -> RelayController {
     if await IOSUpdatePolicy.requiresUpdateForExternalAction() {
-        throw SiriRelayError(localizedStringResource: "Update EasyCall in TestFlight to continue.")
+        throw SiriRelayError(localizedStringResource: "Update Bat Sign in TestFlight to continue.")
     }
     let relay = RelayController.shared
     relay.start()
     guard relay.isPaired else {
-        throw SiriRelayError(localizedStringResource: "Link your Android to EasyCall first.")
+        throw SiriRelayError(localizedStringResource: "Link your Android to Bat Sign first.")
     }
     let deadline = ContinuousClock.now + .seconds(12)
     while relay.status != .connected || !relay.receivedCapabilities || relay.awaitingSIMStatus {
         switch relay.status {
         case .bluetoothOff, .denied, .unsupported, .unavailable:
-            throw SiriRelayError(localizedStringResource: "Check Bluetooth in EasyCall and try again.")
+            throw SiriRelayError(localizedStringResource: "Check Bluetooth in Bat Sign and try again.")
         default:
             guard ContinuousClock.now < deadline else {
-                throw SiriRelayError(localizedStringResource: "EasyCall couldn’t connect to your Android.")
+                throw SiriRelayError(localizedStringResource: "Bat Sign couldn’t connect to your Android.")
             }
             try await Task.sleep(for: .milliseconds(200))
         }
     }
     if IOSUpdatePolicy.requiresCachedUpdate {
-        throw SiriRelayError(localizedStringResource: "Update EasyCall in TestFlight to continue.")
+        throw SiriRelayError(localizedStringResource: "Update Bat Sign in TestFlight to continue.")
     }
     return relay
 }

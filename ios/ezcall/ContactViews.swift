@@ -227,9 +227,9 @@ struct ContactImportReview: View {
                     }
                 } footer: {
                     if target == .sender {
-                        Text("EasyCall sends the names and phone numbers you selected to the linked Sender.")
+                        Text("Bat Sign sends the names and phone numbers you selected to the linked Sender.")
                     } else {
-                        Text("EasyCall keeps the selected contacts on this device.")
+                        Text("Bat Sign keeps the selected contacts on this device.")
                     }
                 }
                 if !started && !loading {
@@ -238,7 +238,7 @@ struct ContactImportReview: View {
                     }
                 }
             }
-            .navigationTitle(target == .sender ? LocalizedStringKey("Import Contacts to Sender") : "Import Contacts to EasyCall")
+            .navigationTitle(target == .sender ? LocalizedStringKey("Import Contacts to Sender") : "Import Contacts to Bat Sign")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -332,28 +332,28 @@ struct ContactCopiesSettings: View {
                 .disabled(requesting || (!copies.enabled && (!relay.sharesContacts || relay.status != .connected)))
             switch copies.status {
             case .idle: EmptyView()
-            case .working: ProgressView("Updating EasyCall copies…")
-            case .copied(let count): Text("EasyCall copies: \(count)").foregroundStyle(.secondary)
+            case .working: ProgressView("Updating Bat Sign copies…")
+            case .copied(let count): Text("Bat Sign copies: \(count)").foregroundStyle(.secondary)
             case .permission, .cleanupPermission:
                 Text(copies.status == .permission ? LocalizedStringKey("Allow full Contacts access to create copies.") :
-                    LocalizedStringKey("Allow full Contacts access to remove EasyCall copies."))
+                    LocalizedStringKey("Allow full Contacts access to remove Bat Sign copies."))
                 Button("Open Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 }
             case .failure:
-                Text("EasyCall couldn’t update its contact copies.")
+                Text("Bat Sign couldn’t update its contact copies.")
                 Button("Retry Contact Copies") { relay.syncNow() }.disabled(!relay.canSync)
             case .cleanupFailure:
-                Text("EasyCall couldn’t verify every copy. Review the EasyCall group in Contacts.")
+                Text("Bat Sign couldn’t verify every copy. Review the Bat Sign group in Contacts.")
                 Button("Retry Removing Copies") { copies.resumeCleanup() }
             }
         } header: {
             Text("Contacts")
         } footer: {
-            Text("Copies appear in the EasyCall group. Turning this off removes copies EasyCall manages. Requires contact sharing on Android.")
+            Text("Copies appear in the Bat Sign group. Turning this off removes copies Bat Sign manages. Requires contact sharing on Android.")
         }
-        .confirmationDialog("Remove EasyCall Copies?", isPresented: $remove, titleVisibility: .visible) {
-            Button("Remove EasyCall Copies", role: .destructive) { copies.stop() }
+        .confirmationDialog("Remove Bat Sign Copies?", isPresented: $remove, titleVisibility: .visible) {
+            Button("Remove Bat Sign Copies", role: .destructive) { copies.stop() }
         }
     }
 

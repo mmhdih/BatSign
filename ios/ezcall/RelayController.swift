@@ -1240,7 +1240,7 @@ final class RelayController: NSObject, ObservableObject {
         guard vaultRead else { return false }
         guard !isPaired, !isPairing else { return false }
         guard let secret = RelayWire.pairingSecret(code) else {
-            feedback = "That code does not belong to ezcall."
+            feedback = "That code does not belong to Bat Sign."
             return false
         }
         pendingSecret = secret
@@ -1869,7 +1869,7 @@ final class RelayController: NSObject, ObservableObject {
             return
         }
         guard status == .connected, canDial else {
-            report(status == .connected ? "Turn on Call control in ezcall on Android to call from iPhone."
+            report(status == .connected ? "Turn on Call control in Bat Sign on Android to call from iPhone."
                 : "Connect to your Android to make calls.")
             return
         }
@@ -1890,7 +1890,7 @@ final class RelayController: NSObject, ObservableObject {
         dialSIMChoice = DialSIMChoice(number: number, prefersSystemUI: systemUI, sceneID: sceneID,
                                       deadline: background ? ContinuousClock.now + .seconds(45) : nil)
         if background {
-            alert(ezText("Open EasyCall to choose the SIM for this call."), title: ezText("Choose SIM"), id: "dial-sim-choice")
+            alert(ezText("Open Bat Sign to choose the SIM for this call."), title: ezText("Choose SIM"), id: "dial-sim-choice")
         }
         return true
     }
@@ -2558,7 +2558,7 @@ final class RelayController: NSObject, ObservableObject {
               call.managed == true || outgoingDial == nil,
               (handshake == .authenticated && (callControl || call.simulated == true)) || callReconnecting else { return false }
         guard canAnswerWithAudio(call) else {
-            report("Allow the microphone for ezcall in iPhone Settings to talk on calls.")
+            report("Allow the microphone for Bat Sign in iPhone Settings to talk on calls.")
             return false
         }
         callMuted(false)
@@ -2575,7 +2575,7 @@ final class RelayController: NSObject, ObservableObject {
         if let call = managedCalls[id] ?? activeCall, !canAnswerWithAudio(call) {
             queuedAnswer = nil
             calls.ended(id, reason: .failed)
-            report("Allow the microphone for ezcall in iPhone Settings to talk on calls.")
+            report("Allow the microphone for Bat Sign in iPhone Settings to talk on calls.")
             return
         }
         send(type: "call_answer", id: id.uuidString.lowercased())
@@ -2733,7 +2733,7 @@ final class RelayController: NSObject, ObservableObject {
                 if handsetDial == nil {
                     handsetDial = (number, nil, true, nil)
                     if !appIsActive {
-                        alert(ezText("Open EasyCall to continue this call using the Android phone for audio."),
+                        alert(ezText("Open Bat Sign to continue this call using the Android phone for audio."),
                               title: ezText("Call Audio Unavailable"), id: "handset-audio-warning")
                     }
                 }
@@ -3939,7 +3939,7 @@ final class RelayController: NSObject, ObservableObject {
         start()
         protectedDataBecameAvailable()
         guard isPaired, let pairingID = widgetPairingID else {
-            throw SenderControlError(localizedStringResource: "Link your Android to EasyCall first.")
+            throw SenderControlError(localizedStringResource: "Link your Android to Bat Sign first.")
         }
         tryConnect()
         let deadline = ContinuousClock.now + .seconds(8)
@@ -3948,7 +3948,7 @@ final class RelayController: NSObject, ObservableObject {
             try await Task.sleep(for: .milliseconds(200))
         }
         guard status == .connected, handshake == .authenticated else {
-            throw SenderControlError(localizedStringResource: "EasyCall couldn’t connect to your Android.")
+            throw SenderControlError(localizedStringResource: "Bat Sign couldn’t connect to your Android.")
         }
         guard widgetPairingID == pairingID else {
             throw SenderControlError(localizedStringResource: "This action is unavailable on the sending phone.")
@@ -3994,7 +3994,7 @@ final class RelayController: NSObject, ObservableObject {
 
     func setPhoneToolFromControl(_ tool: PhoneToolDestination, enabled requestedValue: Bool?) async throws {
         if await IOSUpdatePolicy.requiresUpdateForExternalAction() {
-            throw SenderControlError(localizedStringResource: "Update EasyCall in TestFlight to continue.")
+            throw SenderControlError(localizedStringResource: "Update Bat Sign in TestFlight to continue.")
         }
         if tool == .hotspot {
             try await setSenderNetworkFromControl(.hotspot, enabled: requestedValue)
@@ -4796,7 +4796,7 @@ final class RelayController: NSObject, ObservableObject {
         if session != nil, start.uplink, !uplink, activeCall?.simulated != true {
             // Confirming this route would silence the handset before the receiver can send speech.
             feedback = RelayMicrophonePermission.current == .granted
-                ? "Call audio unavailable" : "Allow the microphone for ezcall in iPhone Settings to talk on calls."
+                ? "Call audio unavailable" : "Allow the microphone for Bat Sign in iPhone Settings to talk on calls."
             return
         }
         if usedAudioKeys?.call != id { usedAudioKeys = (id, []) }
@@ -4893,7 +4893,7 @@ final class RelayController: NSObject, ObservableObject {
             if calls.audioActive { callAudioSession(true) }
             if start.uplink && !uplink {
                 feedback = RelayMicrophonePermission.current == .granted
-                    ? "Connecting…" : "Allow the microphone for ezcall in iPhone Settings to talk on calls."
+                    ? "Connecting…" : "Allow the microphone for Bat Sign in iPhone Settings to talk on calls."
             } else if !start.uplink {
                 feedback = "Android couldn’t use the iPhone microphone for this call."
             }
@@ -5499,7 +5499,7 @@ final class RelayController: NSObject, ObservableObject {
         let logger = self.logger
         UNUserNotificationCenter.current().add(request) { @Sendable error in
             if error != nil {
-                logger.warning("Could not schedule ezcall notification sms=\(messageID != nil, privacy: .public)")
+                logger.warning("Could not schedule Bat Sign notification sms=\(messageID != nil, privacy: .public)")
             } else if messageID != nil {
                 logger.info("SMS notification accepted by iOS")
             } else if id.hasPrefix("call-") {
@@ -5960,7 +5960,7 @@ extension RelayController: @preconcurrency CBCentralManagerDelegate, @preconcurr
         else {
             recordConnectionTest(.services, issue: .servicesFailed, error: error)
             if retryDiscovery(candidate, service: found) { return }
-            dropPeer("Android’s Bluetooth service didn’t match ezcall.")
+            dropPeer("Android’s Bluetooth service didn’t match Bat Sign.")
             return
         }
         writeChannel = input
