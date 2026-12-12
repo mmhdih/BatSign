@@ -1,0 +1,89 @@
+name: Bat Sign IPA for free sideloading
+
+# Builds an unsigned Bat Sign IPA that a free Apple ID can sign and install
+# with Sideloadly, AltStore or SideStore. Features that need a paid Apple
+# Developer account (widget, SMS-code AutoFill, Siri, push wake) are left out,
+# so the app uses a single App ID. The IPA is attached to the "batsign-free"
+# pre-release on this repository's Releases page.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths: ['ios/**', '.github/workflows/sideload-ipa.yml']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sideload-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      BUNDLE_ID: ${{ vars.BATSIGN_BUNDLE_ID || format('io.github.{0}.batsign', github.repository_owner) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Select the newest Xcode
+        run: |
+          xcode="$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)"
+          sudo xcode-select -s "$xcode/Contents/Developer"
+          xcodebuild -version
+
+      - name: Build without signing
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/ezcall.xcodeproj -scheme ezcall -configuration Release \
+            -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/build" \
+            EZCALL_BUNDLE_IDENTIFIER="$(echo "$BUNDLE_ID" | tr 'A-Z' 'a-z')" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build \
+            | xcbeautify --renderer github-actions
+
+      - name: Package the IPA
+        id: package
+        run: |
+          app="$RUNNER_TEMP/build/Build/Products/Release-iphoneos/ezcall.app"
+          # Extensions need App Groups and extra App IDs that free accounts lack.
+          rm -rf "$app/PlugIns"
+          version="$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")"
+          build="$(plutil -extract CFBundleVersion raw "$app/Info.plist")"
+          name="BatSign-$version-$build-free.ipa"
+          work="$(mktemp -d)"
+          mkdir "$work/Payload"
+          ditto "$app" "$work/Payload/BatSign.app"
+          mkdir -p "$RUNNER_TEMP/out"
+          (cd "$work" && ditto -c -k --norsrc --keepParent Payload "$RUNNER_TEMP/out/$name")
+          (cd "$RUNNER_TEMP/out" && shasum -a 256 "$name" > SHA256SUMS.txt)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version ($build)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: batsign-free-ipa
+          path: ${{ runner.temp }}/out/
+          retention-days: 14
+
+      - name: Publish to the batsign-free pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NAME: ${{ steps.package.outputs.name }}
+          VERSION: ${{ steps.package.outputs.version }}
+        run: |
+          tag=batsign-free
+          notes="Bat Sign $VERSION for free sideloading (branch ${GITHUB_REF_NAME}, commit ${GITHUB_SHA::7}). Install with Sideloadly, AltStore or SideStore using your Apple ID; re-sign every 7 days."
+          if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes "$notes" --prerelease --target "$GITHUB_SHA"
+            for asset in $(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name'); do
+              gh release delete-asset "$tag" "$asset" --repo "$GITHUB_REPOSITORY" --yes
+            done
+          else
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --target "$GITHUB_SHA" \
+              --title "Bat Sign (free sideload)" --notes "$notes"
+          fi
+          gh release upload "$tag" "$RUNNER_TEMP/out/$NAME" "$RUNNER_TEMP/out/SHA256SUMS.txt" --repo "$GITHUB_REPOSITORY" --clobber

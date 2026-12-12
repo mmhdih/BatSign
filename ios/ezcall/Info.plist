@@ -5,7 +5,7 @@
     <key>CFBundleDevelopmentRegion</key>
     <string>$(DEVELOPMENT_LANGUAGE)</string>
     <key>CFBundleDisplayName</key>
-    <string>EasyCall</string>
+    <string>Bat Sign</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
     <key>CFBundleInfoDictionaryVersion</key>
     <string>6.0</string>
     <key>CFBundleName</key>
-    <string>EasyCall</string>
+    <string>Bat Sign</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleURLTypes</key>
@@ -54,7 +54,7 @@
     <key>NSCameraUsageDescription</key>
     <string>Scan the pairing code on your Android.</string>
     <key>NSContactsUsageDescription</key>
-    <string>Show matching iPhone contacts, find people for Siri calls, and let you copy shared contacts to the EasyCall group.</string>
+    <string>Show matching iPhone contacts, find people for Siri calls, and let you copy shared contacts to the Bat Sign group.</string>
     <key>NSMicrophoneUsageDescription</key>
     <string>Talk on calls that you answer or place through your Android.</string>
     <key>NSLocalNetworkUsageDescription</key>
@@ -86,7 +86,7 @@
             <array>
                 <dict>
                     <key>UISceneConfigurationName</key>
-                    <string>EasyCall CarPlay</string>
+                    <string>Bat Sign CarPlay</string>
                     <key>UISceneClassName</key>
                     <string>CPTemplateApplicationScene</string>
                     <key>UISceneDelegateClassName</key>

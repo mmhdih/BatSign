@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>EasyCall</string>
+    <string>Bat Sign</string>
     <key>EzcallWidgetGroup</key>
     <string>group.$(EZCALL_BUNDLE_IDENTIFIER)</string>
     <key>NSExtension</key>
