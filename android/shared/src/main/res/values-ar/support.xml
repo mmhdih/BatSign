@@ -3,10 +3,10 @@
     <string name="ez_support_optional">تذهب التبرعات إلى المطوّر الأصلي لـ EZcall</string>
     <string name="ez_support_copy">نسخ العنوان</string>
     <string name="ez_support_copied">تم نسخ العنوان</string>
-    <string name="ez_support_prompt">Bat Sign نسخة مشتقة بسيطة من EZcall. إذا أعجبك، يمكنك دعم المطوّر الأصلي لـ EZcall.</string>
+    <string name="ez_support_prompt">‏Bat Sign نسخة مشتقة بسيطة من EZcall. إذا أعجبك، يمكنك دعم المطوّر الأصلي لـ EZcall.</string>
     <string name="ez_support_action">دعم</string>
     <string name="ez_support_development">ادعم مطوّر EZcall</string>
-    <string name="ez_support_intro">Bat Sign نسخة مشتقة بسيطة من EZcall. هذه المحافظ ملك للمطوّر الأصلي لـ EZcall، وتصل التبرعات إليه مباشرة. التبرع اختياري، وتظل جميع الميزات مجانية.</string>
+    <string name="ez_support_intro">‏Bat Sign نسخة مشتقة بسيطة من EZcall. هذه المحافظ ملك للمطوّر الأصلي لـ EZcall، وتصل التبرعات إليه مباشرة. التبرع اختياري، وتظل جميع الميزات مجانية.</string>
     <string name="ez_support_network">استخدم الشبكة المحددة لكل محفظة.</string>
     <string name="ez_support_feedback">لمشكلات Bat Sign نفسه، أرسل ملاحظاتك على GitHub.</string>
     <string name="ez_support_feedback_action">إرسال ملاحظات</string>

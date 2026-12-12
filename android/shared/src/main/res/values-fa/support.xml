@@ -3,10 +3,10 @@
     <string name="ez_support_optional">کمک مالی به سازندهٔ اصلی EZcall</string>
     <string name="ez_support_copy">کپی آدرس</string>
     <string name="ez_support_copied">آدرس کپی شد</string>
-    <string name="ez_support_prompt">Bat Sign یک فورک ساده از EZcall است. اگر از آن راضی هستید، می‌توانید از سازندهٔ اصلی EZcall حمایت کنید.</string>
+    <string name="ez_support_prompt">‏Bat Sign یک فورک ساده از EZcall است. اگر از آن راضی هستید، می‌توانید از سازندهٔ اصلی EZcall حمایت کنید.</string>
     <string name="ez_support_action">حمایت</string>
     <string name="ez_support_development">حمایت از سازندهٔ EZcall</string>
-    <string name="ez_support_intro">Bat Sign یک فورک ساده از EZcall است. این کیف پول‌ها متعلق به سازندهٔ اصلی EZcall هستند و کمک‌ها مستقیم به او می‌رسد. حمایت مالی اختیاری است و همهٔ امکانات رایگان می‌مانند.</string>
+    <string name="ez_support_intro">‏Bat Sign یک فورک ساده از EZcall است. این کیف پول‌ها متعلق به سازندهٔ اصلی EZcall هستند و کمک‌ها مستقیم به او می‌رسد. حمایت مالی اختیاری است و همهٔ امکانات رایگان می‌مانند.</string>
     <string name="ez_support_network">برای هر کیف پول، از شبکهٔ مشخص‌شده استفاده کنید.</string>
     <string name="ez_support_feedback">برای گزارش مشکل‌های خود Bat Sign، در GitHub بازخورد بفرستید.</string>
     <string name="ez_support_feedback_action">ارسال بازخورد</string>

@@ -18,7 +18,7 @@
     <string name="r_financial_support">تبرّع لمطوّر EZcall</string>
     <string name="r_recommend">أوصِ بتطبيق Bat Sign</string>
     <string name="r_recommend_detail">شارك التطبيق مع شخص قد يستفيد منه.</string>
-    <string name="r_support_intro">Bat Sign نسخة مشتقة بسيطة من EZcall. ساعد الآخرين في العثور عليه، أو ادعم المطوّر الأصلي لـ EZcall.</string>
+    <string name="r_support_intro">‏Bat Sign نسخة مشتقة بسيطة من EZcall. ساعد الآخرين في العثور عليه، أو ادعم المطوّر الأصلي لـ EZcall.</string>
     <string name="r_history_declined">مرفوضة</string>
     <string name="r_history_blocked">محظورة</string>
 </resources>
