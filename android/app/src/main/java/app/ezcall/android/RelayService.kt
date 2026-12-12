@@ -126,6 +126,8 @@ internal class RelayService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private val callAudioBubble by lazy { CallAudioBubble(this, handler) { useHandsetAudio(it, answerRinging = true) } }
     private val worker = Executors.newSingleThreadExecutor()
+    // Live SMS stays on its own queue, in arrival order, so a full snapshot on `worker` cannot delay it.
+    private val liveWorker = Executors.newSingleThreadExecutor()
     private val networkWorker = Executors.newSingleThreadExecutor()
     private val phoneToolsWorker = Executors.newSingleThreadExecutor()
     private val phoneTools = SenderPhoneTools(this)
@@ -195,7 +197,7 @@ internal class RelayService : Service() {
     private var stopped = false
     private var retryDelay = INITIAL_RETRY_MS
     private val retryTransport = Runnable { openTransport() }
-    private var callAudio: CallAudio? = null
+    @Volatile private var callAudio: CallAudio? = null
     // The call that the receiving phone answered or placed. Only that call's audio moves to the receiving phone.
     private var relayedCall: String? = null
     private var handsetAudioCall: String? = null
@@ -221,7 +223,10 @@ internal class RelayService : Service() {
         COC_UPLINK(CallMedia.COC, "uplink_received", "authenticated"),
         COC_DOWNLINK(CallMedia.COC, "downlink_sent", "coc_write_completed")
     }
+    // Main thread only. BLE and CoC threads hand their evidence over through noteAudioPath.
     private val audioPathEvidence = java.util.EnumSet.noneOf(AudioPathEvidence::class.java)
+    private val audioPathPosts = java.util.concurrent.atomic.AtomicInteger()
+    @Volatile private var audioPathRecorded = 0
     private var activeAudioRoute: String? = null
     private data class AudioOffer(val call: String, val receiver: String, val session: Int?)
     private var lastAudioOffer: AudioOffer? = null
@@ -405,7 +410,7 @@ internal class RelayService : Service() {
                 }
                 audioCommitted = true
                 if (supportsHandsetAudioIsolation() && RelayState.realAudioTest.trial?.callId != id) silentRecoveryCall = id
-                audioPathEvidence.clear()
+                clearAudioPathEvidence()
                 if (cocRecovery?.call == id) cocRecovery = null
                 val stableAt = SystemClock.elapsedRealtime() + AUDIO_ROUTE_STABLE_MS
                 audioRetryBudget.routeActive(id, stableAt)
@@ -622,7 +627,11 @@ internal class RelayService : Service() {
         override fun onReceive(context: Context, intent: Intent) {
             when (intent.action) {
                 Intent.ACTION_BATTERY_CHANGED -> publishSenderStatus()
-                Intent.ACTION_SCREEN_OFF -> callAudioBubble.hide()
+                Intent.ACTION_SCREEN_OFF -> {
+                    callAudioBubble.hide()
+                    scheduleStatusPoll()
+                }
+                Intent.ACTION_SCREEN_ON -> scheduleStatusPoll()
                 Intent.ACTION_USER_PRESENT -> updateCallAudioBubble(RelayState.current.connected)
                 BluetoothAdapter.ACTION_STATE_CHANGED -> openTransport()
                 BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
@@ -632,8 +641,13 @@ internal class RelayService : Service() {
                     transport?.onAclDisconnected(device, linkType)
                 }
                 TelephonyManager.ACTION_PHONE_STATE_CHANGED, ACTION_SUBSCRIPTION_PHONE_STATE -> handleCall(intent)
-                Telephony.Sms.Intents.SMS_RECEIVED_ACTION -> handleSms(intent)
             }
+        }
+    }
+    private var smsReceivedRegistered = false
+    private val smsReceived = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) handleSms(intent)
         }
     }
 
@@ -688,8 +702,13 @@ internal class RelayService : Service() {
             if (records.isEmpty() || intent?.action == ACTION_ADD_RECEIVER) beginPairing()
             openTransport()
             restoreLegacyRing()
-        } catch (_: Exception) {
-            stopWith("Could not start relay. Check Bluetooth and Nearby devices permissions.")
+            getSystemService(NotificationManager::class.java).cancel(RESUME_NOTICE)
+        } catch (error: Exception) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && error is android.app.ForegroundServiceStartNotAllowedException) {
+                // Android restarted the relay from the background, where it may not start a foreground service.
+                postResumeNotice()
+                stopWith(null)
+            } else stopWith("Could not start relay. Check Bluetooth and Nearby devices permissions.")
         }
         return if (stopped) START_NOT_STICKY else START_STICKY
     }
@@ -755,6 +774,7 @@ internal class RelayService : Service() {
             )
             transport = peripheral
             peripheral.selectAudioReceiver(owner.claim?.receiver)
+            peripheral.setPairingVisible(enrollment != null)
             peripheral.start(this)
         } catch (_: RuntimeException) {
             recoverTransport("Retrying Bluetooth discovery.")
@@ -783,17 +803,23 @@ internal class RelayService : Service() {
     }
 
     private fun listen() {
+        // Registering twice would deliver each broadcast twice on older Android versions.
+        unlisten()
         val actions = IntentFilter().apply {
             addAction(Intent.ACTION_BATTERY_CHANGED)
             addAction(Intent.ACTION_SCREEN_OFF)
+            addAction(Intent.ACTION_SCREEN_ON)
             addAction(Intent.ACTION_USER_PRESENT)
             addAction(BluetoothAdapter.ACTION_STATE_CHANGED)
             addAction(BluetoothDevice.ACTION_ACL_DISCONNECTED)
-            addAction(Telephony.Sms.Intents.SMS_RECEIVED_ACTION)
         }
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(events, actions, Context.RECEIVER_EXPORTED)
         else @Suppress("UnspecifiedRegisterReceiverFlag") registerReceiver(events, actions)
         registered = true
+        // Only the telephony stack holds BROADCAST_SMS, so other apps cannot inject messages for relaying.
+        ContextCompat.registerReceiver(this, smsReceived, IntentFilter(Telephony.Sms.Intents.SMS_RECEIVED_ACTION),
+            permission.BROADCAST_SMS, null, ContextCompat.RECEIVER_EXPORTED)
+        smsReceivedRegistered = true
         Log.i("EzcallSms", "sender listening sdk=${Build.VERSION.SDK_INT} sharing=${Feature.SMS.optedIn(this)} " +
             "receivePermission=${hasPermission(permission.RECEIVE_SMS)} readPermission=${hasPermission(permission.READ_SMS)} " +
             "defaultSmsApp=${Telephony.Sms.getDefaultSmsPackage(this) == packageName}")
@@ -808,6 +834,15 @@ internal class RelayService : Service() {
         ContextCompat.registerReceiver(this, smsSent, status, ContextCompat.RECEIVER_NOT_EXPORTED)
         smsReceiverRegistered = true
         runCatching { smsOutbox.arm() }
+    }
+
+    private fun unlisten() {
+        if (registered) runCatching { unregisterReceiver(events) }
+        registered = false
+        if (smsReceivedRegistered) runCatching { unregisterReceiver(smsReceived) }
+        smsReceivedRegistered = false
+        if (smsReceiverRegistered) runCatching { unregisterReceiver(smsSent) }
+        smsReceiverRegistered = false
     }
 
     private fun restoreLegacyRing() {
@@ -878,6 +913,23 @@ internal class RelayService : Service() {
             if (Build.VERSION.SDK_INT >= 34 && Feature.SMS.active(this))
                 ServiceInfo.FOREGROUND_SERVICE_TYPE_REMOTE_MESSAGING else 0
         startForeground(17, notification, types)
+    }
+
+    private fun postResumeNotice() {
+        runCatching {
+            val notifications = getSystemService(NotificationManager::class.java)
+            val text = ezcallContext().getString(R.string.s_relay_resume_notice)
+            notifications.createNotificationChannel(NotificationChannel(RESUME_CHANNEL,
+                ezcallContext().getString(R.string.s_relay_resume_channel), NotificationManager.IMPORTANCE_DEFAULT))
+            val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP), PendingIntent.FLAG_IMMUTABLE)
+            notifications.notify(RESUME_NOTICE, Notification.Builder(this, RESUME_CHANNEL)
+                .setSmallIcon(R.drawable.ic_ezcall_notification)
+                .setContentTitle(ezcallContext().getString(R.string.ez_brand))
+                .setContentText(text)
+                .setStyle(Notification.BigTextStyle().bigText(text))
+                .setContentIntent(open).setAutoCancel(true).build())
+        }
     }
 
     private fun updateCallAudioBubble(connected: Boolean) {
@@ -1010,6 +1062,7 @@ internal class RelayService : Service() {
     }
 
     private fun publishLinks(detail: String? = null) {
+        transport?.setPairingVisible(enrollment != null)
         val connected = transport?.links().orEmpty().map { it.id }.toSet()
         val receivers = runCatching { pairings.records() }.getOrDefault(emptyList()).map {
             it.device(connected = it.id in connected)
@@ -1227,7 +1280,11 @@ internal class RelayService : Service() {
 
     private fun scheduleStatusPoll() {
         handler.removeCallbacks(statusPoll)
-        if (!stopped && RelayState.current.connected) handler.postDelayed(statusPoll, 15_000L)
+        if (!stopped && RelayState.current.connected) {
+            // Battery, signal and radio status come from shell commands; poll less often while nobody uses the phone.
+            val interactive = getSystemService(PowerManager::class.java)?.isInteractive != false
+            handler.postDelayed(statusPoll, statusPollDelay(interactive))
+        }
     }
 
     private fun refreshNetwork(requestID: String? = null, payload: ByteArray = byteArrayOf(), link: ReceiverLink? = null) {
@@ -1431,7 +1488,7 @@ internal class RelayService : Service() {
         val channel = transport ?: return@Runnable
         if (stopped || watchingLinks.isEmpty() || !readableData().first) return@Runnable
         val since = System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(3)
-        worker.execute {
+        liveWorker.execute {
             val messages = runCatching { SenderSmsInbox(this).recentUnread(since) }.getOrNull() ?: return@execute
             handler.post {
                 if (channel !== transport || stopped || !readableData().first) return@post
@@ -1539,7 +1596,7 @@ internal class RelayService : Service() {
                     completeSms(sending.receiver, sending.id, null, messageID)
                 }
                 handler.postDelayed({ finishConfirmation(null) }, 2_000)
-                worker.execute {
+                liveWorker.execute {
                     val messageID = runCatching { SenderSmsInbox(this@RelayService).sentMessageID(row, sending.number, sending.body) }.getOrNull()
                     handler.post { finishConfirmation(messageID) }
                 }
@@ -1597,9 +1654,14 @@ internal class RelayService : Service() {
     }
 
     private fun handleRequest(link: ReceiverLink, message: JSONObject) {
-        val type = message.opt("type") as? String ?: error("Invalid request")
-        val id = message.opt("id") as? String ?: error("Missing request ID")
-        require(id.length == 36 && UUID.fromString(id).toString().equals(id, ignoreCase = true))
+        // The frame already passed the authenticated session. A request this version can't read is dropped,
+        // as protocol v1 has no generic error reply; closing the link would cut calls and SMS for a newer Receiver.
+        val type = message.opt("type") as? String
+        val id = message.opt("id") as? String
+        if (type == null || id == null || !requestId(id)) {
+            Log.w("EzcallRelay", "Ignored a malformed request")
+            return
+        }
         val isPong = type == "pong"
         if (isPong) {
             Log.i(ConnectionCheck.PONG_LOG_TAG, "attempt=$id pong_decoded")
@@ -1750,7 +1812,7 @@ internal class RelayService : Service() {
             "sms_delete" -> deleteSms(link, id, message)
             "call_decline_sms" -> declineWithSms(receiver, id, message)
             "sms_schedule", "sms_cancel", "sms_schedule_list" -> handleSmsSchedule(link, type, id, message)
-            else -> error("Unsupported request")
+            else -> Log.w("EzcallRelay", "Ignored unsupported request type ${type.take(40).filter { it.isLetterOrDigit() || it == '_' }}")
         }
     }
 
@@ -1949,7 +2011,9 @@ internal class RelayService : Service() {
         val waiting = pendingDial?.takeIf { SystemClock.elapsedRealtime() < it.deadline }
         when {
             number == null || SenderInCallService.emergency(this, number) -> sendCallError(id, "That number can't be dialed.", receiver)
-            UssdMenu.resemblesCode(number) -> sendCallError(id, "Use Carrier code (USSD) in Phone Tools to send this code.", receiver)
+            UssdMenu.dialsCode(number) ||
+                UssdMenu.dialsCode(android.telephony.PhoneNumberUtils.extractNetworkPortion(number).orEmpty()) ->
+                sendCallError(id, "Use Carrier code (USSD) in Phone Tools to send this code.", receiver)
             call != null || usingNativeCalls && nativeCalls.busy() || waiting != null ||
                 canceledNativeDial != null -> sendCallError(id, "Finish the current call on Android first.", receiver)
             !controlAllowed(permission.CALL_PHONE) -> sendCallError(id, "Allow call control in ezcall on Android.", receiver)
@@ -2268,7 +2332,7 @@ internal class RelayService : Service() {
                 RelayState.lastAudioSetup = null
             }
         Log.i("EzcallRelay", "Opening ${if (plan.normal) "Normal" else "Redirect"} SIM audio over ${media.wire}")
-        audioPathEvidence.clear()
+        clearAudioPathEvidence()
         activeAudioRoute = null
         val selection = when {
             testing -> "calibration"
@@ -2473,10 +2537,25 @@ internal class RelayService : Service() {
         return transport?.sendAudio(packet, expires, expires - AudioBridge.LIVE_QUEUE_MS) == true
     }
 
+    private fun clearAudioPathEvidence() {
+        audioPathEvidence.clear()
+        audioPathRecorded = 0
+    }
+
     private fun noteAudioPath(evidence: AudioPathEvidence) {
+        if (Looper.myLooper() !== handler.looper) {
+            // Audio packets arrive on Bluetooth threads; only the bookkeeping moves, with one pending post per kind.
+            val bit = 1 shl evidence.ordinal
+            if ((audioPathRecorded and bit) == 0 && (audioPathPosts.getAndUpdate { it or bit } and bit) == 0) handler.post {
+                audioPathPosts.getAndUpdate { it and bit.inv() }
+                noteAudioPath(evidence)
+            }
+            return
+        }
         val route = activeAudioRoute?.takeIf { audioCommitted } ?: return
         if (pinnedMedia?.second != evidence.media) return
         if (!audioPathEvidence.add(evidence)) return
+        audioPathRecorded = audioPathRecorded or (1 shl evidence.ordinal)
         val path = if (evidence.media == CallMedia.WIFI) "wifi" else "bluetooth"
         ConnectionJournal.record(this, ConnectionJournal.Code.AUDIO_TRANSPORT,
             "route=$route, path=$path, media=${evidence.media.wire}, direction=${evidence.direction}, " +
@@ -2948,7 +3027,7 @@ internal class RelayService : Service() {
         val sim = carrierCallSubscription(intent)
         val channel = transport ?: return
         val generation = activeGeneration
-        worker.execute {
+        liveWorker.execute {
             if (stopped || generation != activeGeneration || !liveSmsAllowed()) return@execute
             val message = SenderSmsInbox(this).liveMessage(address, body, date, originalTime, sim).put("type", "sms")
             handler.post {
@@ -3308,7 +3387,11 @@ internal class RelayService : Service() {
     private fun requestCallWake(id: String) {
         if (!Feature.CALLS.active(this) || !controlAllowed(permission.ANSWER_PHONE_CALLS)) return
         val connected = transport?.links()?.mapTo(mutableSetOf()) { it.id }.orEmpty()
-        VoipPush.ring(id, pairings.credentials(), connected)
+        // Decrypting every pairing key is slow Keystore work; keep it off the main thread during a ring.
+        liveWorker.execute {
+            val keys = runCatching { pairings.credentials() }.getOrDefault(emptyList())
+            if (stopped) keys.forEach { it.second.fill(0) } else VoipPush.ring(id, keys, connected)
+        }
         prepareCallConnection()
     }
 
@@ -3678,10 +3761,10 @@ internal class RelayService : Service() {
         credentials.forEach { it.key.fill(0) }
         enrollment?.key?.fill(0)
         enrollment = null
-        if (registered) unregisterReceiver(events)
-        if (smsReceiverRegistered) unregisterReceiver(smsSent)
+        unlisten()
         handler.removeCallbacksAndMessages(null)
         worker.shutdownNow()
+        liveWorker.shutdownNow()
         networkWorker.shutdownNow()
         phoneToolsWorker.shutdown()
         stopForeground(STOP_FOREGROUND_REMOVE)
@@ -3694,6 +3777,8 @@ internal class RelayService : Service() {
         const val ACTION_START = "app.ezcall.android.START_RELAY"
         const val ACTION_ADD_RECEIVER = "app.ezcall.android.ADD_RECEIVER"
         const val NOTIFICATION_CHANNEL = "relay"
+        private const val RESUME_CHANNEL = "relay_resume"
+        private const val RESUME_NOTICE = 18
         @Volatile private var instance: RelayService? = null
 
         fun calibrationReceivers() = instance?.transport?.links().orEmpty().filter { it.supportsCalibration }.map { it.id }
@@ -3831,6 +3916,11 @@ internal class RelayService : Service() {
             SharingPermissions.nearby(Build.VERSION.SDK_INT).all(context::hasPermission)
 
         internal fun nextRetryDelay(current: Long) = (current * 2).coerceAtMost(30_000L)
+
+        internal fun requestId(id: String) =
+            id.length == 36 && runCatching { UUID.fromString(id).toString().equals(id, ignoreCase = true) }.getOrDefault(false)
+
+        internal fun statusPollDelay(interactive: Boolean) = if (interactive) 15_000L else 60_000L
     }
 }
 

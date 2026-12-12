@@ -96,9 +96,9 @@ class MainActivity : AppCompatActivity() {
     private var guideFromSettings = false
     private var audioSetupParent: Detail? = null
     private val offersRoot by lazy(CallAudio.Setup::offersRoot)
-    private var offeredRoot = false
-    private var startingRoot = false
-    private var rootGranted = false
+    // Background jobs live in SenderTasks so a recreated Activity keeps their progress and result.
+    private val startingRoot get() = audioBusy && SenderTasks.audioSetupRun?.method == CallAudio.Setup.Method.ROOT
+    private val rootGranted get() = SenderTasks.audioSetupRun?.rootGranted == true
     private var reportParent: Detail? = null
     private val audioSetupFromGuide get() = audioSetupParent == Detail.GUIDE
     private var connectionPanel: LinearLayout? = null
@@ -129,9 +129,18 @@ class MainActivity : AppCompatActivity() {
             renderGuideAudio()
         }
     }
-    private var audioBusy = false
-    private var smsDeletionGrantInFlight = false
-    private var connectionReporting = false
+    private var otherAudioMethods: Boolean? = null
+    private val audioBusy get() = SenderTasks.audioSetup.running
+    private val smsDeletionGrantInFlight get() = SenderTasks.smsDeletion.running
+    private val connectionReporting get() = SenderTasks.connectionReport.running
+    private val taskListener: () -> Unit = {
+        if (!isDestroyed) {
+            showTaskOutcomes()
+            renderSharing()
+            renderLink(RelayState.current)
+            renderAudio()
+        }
+    }
     private var connectionTestReceiver: String? = null
     private var pendingForgetReceiver: String? = null
     internal var uploadConnectionReport = ConnectionReport::upload
@@ -367,11 +376,8 @@ class MainActivity : AppCompatActivity() {
 
     private fun openAudioSetup() {
         audioSetupParent = detail
+        // Root is only tried when the user picks it, so opening the chooser never triggers a superuser prompt.
         showDetail(Detail.AUDIO_SETUP)
-        if (supportsPstnCallAudio() && offersRoot && !offeredRoot && !CallAudio.Setup.enabled(this)) {
-            offeredRoot = true
-            setupAudio(method = CallAudio.Setup.Method.ROOT)
-        }
     }
 
     private fun openReport() {
@@ -542,6 +548,8 @@ class MainActivity : AppCompatActivity() {
         runCatching { SenderSmsOutbox(this).arm() }
         RelayState.listener = ::render
         RelayState.callAudioListeners.add(callAudioNavigation)
+        SenderTasks.listeners.add(taskListener)
+        showTaskOutcomes()
         val state = RelayState.current
         render(state)
         if (!addingReceiver && !state.running && state.detail == null && PairedReceivers.exists(this) &&
@@ -551,6 +559,46 @@ class MainActivity : AppCompatActivity() {
     private val requestPhoneRole = registerForActivityResult(androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult()) {
         RelayState.refreshSharing?.invoke()
         renderSharing()
+        if (SenderInCallService.roleHeld(this)) ensureCallAlerts()
+    }
+
+    private fun callNotificationsAllowed() = Build.VERSION.SDK_INT < 33 || hasPermission(permission.POST_NOTIFICATIONS)
+
+    private fun fullScreenCallsAllowed() = Build.VERSION.SDK_INT < 34 ||
+        getSystemService(NotificationManager::class.java).canUseFullScreenIntent()
+
+    // As the phone app, EZcall shows incoming calls itself: it needs notifications and, from Android 14, full-screen access.
+    private fun ensureCallAlerts() {
+        if (!callNotificationsAllowed()) {
+            val preferences = getPreferences(MODE_PRIVATE)
+            if (!preferences.getBoolean("askedNotification", false) ||
+                shouldShowRequestPermissionRationale(permission.POST_NOTIFICATIONS)) {
+                preferences.edit().putBoolean("askedNotification", true).apply()
+                requestPermissions(arrayOf(permission.POST_NOTIFICATIONS), CALL_NOTICE)
+            } else {
+                ModalSheetBuilder(this).setTitle(R.string.s_call_alerts_title)
+                    .setMessage(R.string.s_call_notifications_needed)
+                    .setNegativeButton(R.string.s_not_now, null)
+                    .setPositiveButton(R.string.ez_settings) { _, _ ->
+                        runCatching {
+                            startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName))
+                        }
+                    }.show()
+            }
+            return
+        }
+        if (!fullScreenCallsAllowed()) {
+            ModalSheetBuilder(this).setTitle(R.string.s_call_alerts_title)
+                .setMessage(R.string.s_full_screen_calls_needed)
+                .setNegativeButton(R.string.s_not_now, null)
+                .setPositiveButton(R.string.ez_settings) { _, _ ->
+                    val app = Uri.parse("package:$packageName")
+                    if (runCatching { startActivity(Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, app)) }.isFailure) {
+                        runCatching { startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app)) }
+                    }
+                }.show()
+        }
     }
 
     override fun onResume() {
@@ -566,6 +614,7 @@ class MainActivity : AppCompatActivity() {
         stopReconnectSpin()
         if (RelayState.listener == ::render) RelayState.listener = null
         RelayState.callAudioListeners.remove(callAudioNavigation)
+        SenderTasks.listeners.remove(taskListener)
         super.onStop()
     }
 
@@ -635,6 +684,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun renderLink(state: RelayState) {
         updateConnectionTab(state.reconnectingReceiver)
+        showPairingWindow(state.qr != null && connectionPanel != null)
         val panel = connectionPanel ?: return
         val inGuide = detail == Detail.GUIDE
         val paired = PairedReceivers.exists(this)
@@ -879,7 +929,19 @@ class MainActivity : AppCompatActivity() {
                             isEnabled = !ConnectionCheck.running && !receiver.paused
                             contentDescription = "${getString(R.string.s_receiver_test)} · $label"
                         }
-                        val linkAction = textButton(getString(if (receiver.connected) R.string.s_disconnect_device else R.string.s_reconnect)) {
+                        // Pausing keeps the pairing but stops automatic reconnection until the user resumes it.
+                        val linkLabel = when {
+                            receiver.connected -> R.string.s_pause_device
+                            receiver.paused -> R.string.s_resume_device
+                            else -> R.string.s_reconnect
+                        }
+                        if (receiver.connected || receiver.paused) {
+                            addView(secondaryText(getString(if (receiver.paused) R.string.s_resume_device_detail
+                                else R.string.s_pause_device_detail)).apply {
+                                setPaddingRelative(dp(4), dp(4), dp(4), dp(4))
+                            }, space())
+                        }
+                        val linkAction = textButton(getString(linkLabel)) {
                             when {
                                 receiver.connected -> setReceiverPaused(receiver.id, true)
                                 receiver.paused -> setReceiverPaused(receiver.id, false)
@@ -889,7 +951,11 @@ class MainActivity : AppCompatActivity() {
                             }
                         }.apply {
                             isEnabled = !relayStarting && state.detail != "Starting Bluetooth"
-                            if (!receiver.connected) contentDescription = getString(R.string.s_reconnect_receiver, label)
+                            contentDescription = when {
+                                receiver.connected -> "${getString(R.string.s_pause_device)} · $label"
+                                receiver.paused -> "${getString(R.string.s_resume_device)} · $label"
+                                else -> getString(R.string.s_reconnect_receiver, label)
+                            }
                         }
                         addView(actionRow(test, linkAction,
                             forgetButton { showForgetReceiverConfirmation(receiver.id) }), space())
@@ -1039,17 +1105,37 @@ class MainActivity : AppCompatActivity() {
         panel.addView(body(getString(R.string.s_redesign_pairing_nearby)).apply { gravity = Gravity.CENTER }, space(top = 8))
     }
 
+    private var pairingWindow = false
+
+    // The pairing code is a secret: keep it out of screenshots and recents, and make it easy to scan.
+    private fun showPairingWindow(visible: Boolean) {
+        if (pairingWindow == visible) return
+        pairingWindow = visible
+        if (visible) window.addFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        else window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_SECURE)
+        window.attributes = window.attributes.apply {
+            screenBrightness = if (visible) android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL
+                else android.view.WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+        }
+    }
+
     private fun pairingCountdown(expiresAt: Long?, ink: Int) =
         text(getString(R.string.s_ui_guide_qr_expiry), R.style.TextAppearance_ezcall_LabelMedium, ink).apply {
+            accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE
             if (expiresAt != null) post(object : Runnable {
                 override fun run() {
                     if (!isAttachedToWindow) return
                     val remaining = expiresAt - SystemClock.elapsedRealtime()
-                    val seconds = ((remaining + 999) / 1000).coerceAtLeast(0)
+                    val exact = ((remaining + 999) / 1000).coerceAtLeast(0)
+                    // A screen reader announces each change of a live region, so it hears the time in 15-second steps.
+                    val spoken = getSystemService(android.view.accessibility.AccessibilityManager::class.java)
+                        ?.isTouchExplorationEnabled == true
+                    val seconds = if (spoken) (exact + 14) / 15 * 15 else exact
                     val elapsed = BidiFormatter.getInstance(resources.configuration.locales[0])
                         .unicodeWrap(android.text.format.DateUtils.formatElapsedTime(seconds), TextDirectionHeuristicsCompat.LTR)
-                    text = getString(R.string.s_redesign_qr_countdown, elapsed)
-                    if (seconds > 0) postDelayed(this, 1000)
+                    val next = getString(R.string.s_redesign_qr_countdown, elapsed)
+                    if (text.toString() != next) text = next
+                    if (exact > 0) postDelayed(this, 1000)
                 }
             })
         }
@@ -1092,9 +1178,15 @@ class MainActivity : AppCompatActivity() {
             val roles = getSystemService(android.app.role.RoleManager::class.java)
             if (roles?.isRoleAvailable(android.app.role.RoleManager.ROLE_DIALER) == true) {
                 val held = SenderInCallService.roleHeld(this)
+                val alertsReady = callNotificationsAllowed() && fullScreenCallsAllowed()
                 panel.addView(surfaceCard(settingsRow(R.drawable.ic_call, getString(R.string.s_native_calls),
-                    getString(if (held) R.string.s_native_role_on else R.string.s_phone_app_optional)) {
-                    if (held) startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                    getString(when {
+                        held && !alertsReady -> R.string.s_call_alerts_needed
+                        held -> R.string.s_native_role_on
+                        else -> R.string.s_phone_app_optional
+                    })) {
+                    if (held && !alertsReady) ensureCallAlerts()
+                    else if (held) startActivity(Intent(android.provider.Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
                     else requestPhoneRole.launch(roles.createRequestRoleIntent(android.app.role.RoleManager.ROLE_DIALER))
                 }.view), space(top = 12))
                 if (held) panel.addView(surfaceCard(sharingToggle(
@@ -1143,25 +1235,48 @@ class MainActivity : AppCompatActivity() {
 
     private fun grantRemoteSmsDeletion(port: Int? = null) {
         if (smsDeletionGrantInFlight || !Feature.SMS.active(this)) return
-        smsDeletionGrantInFlight = true
-        renderSharing()
         val context = applicationContext
-        Thread {
+        SenderTasks.smsDeletion.start {
             val result = runCatching { SenderSmsInbox(context).requestDeleteAccess(port) }.getOrDefault(SmsDeleteGrant.DENIED)
             SenderSmsInbox.allowDeletion(context, result == SmsDeleteGrant.GRANTED)
-            runOnUiThread {
-                smsDeletionGrantInFlight = false
-                if (isDestroyed || isFinishing) return@runOnUiThread
-                renderSharing()
-                renderAudio()
-                when (result) {
-                    SmsDeleteGrant.GRANTED -> Unit
-                    SmsDeleteGrant.NEEDS_CONNECT_PORT -> showConnectPort(::grantRemoteSmsDeletion)
-                    SmsDeleteGrant.WIRELESS_UNAVAILABLE -> alert(getString(R.string.s_remote_sms_delete_connect_failed))
-                    SmsDeleteGrant.DENIED -> alert(getString(R.string.s_remote_sms_delete_unavailable))
+            result
+        }
+        renderSharing()
+    }
+
+    private fun showTaskOutcomes() {
+        SenderTasks.smsDeletion.takeOutcome()?.let { outcome ->
+            when (outcome.getOrDefault(SmsDeleteGrant.DENIED)) {
+                SmsDeleteGrant.GRANTED -> Unit
+                SmsDeleteGrant.NEEDS_CONNECT_PORT -> showConnectPort(::grantRemoteSmsDeletion)
+                SmsDeleteGrant.WIRELESS_UNAVAILABLE -> alert(getString(R.string.s_remote_sms_delete_connect_failed))
+                SmsDeleteGrant.DENIED -> alert(getString(R.string.s_remote_sms_delete_unavailable))
+            }
+        }
+        SenderTasks.connectionReport.takeOutcome()?.let { outcome ->
+            val (sent, senderOnly) = outcome.getOrDefault(false to false)
+            val message = if (sent) {
+                if (senderOnly) R.string.s_shared_report_sent_sender_only else R.string.s_connection_report_sent
+            } else R.string.s_connection_report_send_failed
+            android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
+        }
+        SenderTasks.audioSetup.takeOutcome()?.let { outcome ->
+            val run = SenderTasks.audioSetupRun
+            SenderTasks.audioSetupRun = null
+            if (run?.canceled == true) return@let
+            outcome.onSuccess { status ->
+                setupAudioReady = status
+                setupAudioError = null
+            }.onFailure {
+                setupAudioReady = null
+                setupAudioError = when {
+                    run?.usb == true -> R.string.s_audio_usb_failed
+                    run?.method == CallAudio.Setup.Method.ROOT -> R.string.s_audio_root_failed
+                    run?.method == CallAudio.Setup.Method.SHIZUKU -> R.string.s_audio_shizuku_failed
+                    else -> wirelessAudioSetupError(it, manualPort = run?.connectPort != null)
                 }
             }
-        }.start()
+        }
     }
 
     private fun addDeviceSharingOptions(panel: LinearLayout) {
@@ -1284,17 +1399,29 @@ class MainActivity : AppCompatActivity() {
         val active = feature.active(this)
         val selected = feature in selectedSharing
         val needsCallAlerts = !enabled && feature.needsCallAlerts && sharingRequestFromGuide == null
+        // Outside the guide a switch is on only while the feature works. One still waiting for Android's permission
+        // stays off, says so, and asks for the permission when tapped.
+        val immediate = sharingRequestFromGuide == null && detail != Detail.GUIDE
+        val pending = immediate && enabled && !active && (selected || feature.optedIn(this))
         val visibleSummary = when {
             !enabled && feature == Feature.CONTACT_WRITE && sharingRequestFromGuide == null -> getString(R.string.s_share_contacts_required)
+            pending -> getString(R.string.s_permission_tap_to_allow)
             selected || feature.optedIn(this) && !active && enabled -> getString(R.string.s_permission_needed_short)
             else -> null
         }
         val summary = if (needsCallAlerts) getString(R.string.s_call_alerts_required) else visibleSummary
         return sharingToggle(title, summary, visibleSummary, enabled = enabled,
-            checked = selected || active && (enabled || sharingRequestFromGuide != null)) { checked ->
+            checked = !pending && (selected || active && (enabled || sharingRequestFromGuide != null))) { checked ->
             if (checked) {
                 if (feature.permissions.all { hasPermission(it) }) feature.allow(this, true)
-                else selectedSharing.add(feature)
+                else {
+                    selectedSharing.add(feature)
+                    if (immediate) {
+                        sharingDenied = false
+                        applySharing(fromGuide = false)
+                        return@sharingToggle
+                    }
+                }
             } else {
                 selectedSharing.remove(feature)
                 if (feature == Feature.CALLS) selectedSharing.removeAll { it.needsCallAlerts }
@@ -1815,13 +1942,17 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showWirelessInstructions() {
+        val guide = listOf(
+            R.string.s_wireless_prepare to R.string.s_wireless_prepare_detail,
+            R.string.s_wireless_open_code to R.string.s_wireless_open_code_detail,
+            R.string.s_wireless_finish to R.string.s_wireless_finish_detail
+        )
         val steps = stack().apply {
-            addView(sectionTitle(getString(R.string.s_wireless_prepare), R.style.TextAppearance_ezcall_TitleMedium), space())
-            addView(body(getString(R.string.s_wireless_prepare_detail)), space(top = 4))
-            addView(sectionTitle(getString(R.string.s_wireless_open_code), R.style.TextAppearance_ezcall_TitleMedium), space(top = 12))
-            addView(body(getString(R.string.s_wireless_open_code_detail)), space(top = 4))
-            addView(sectionTitle(getString(R.string.s_wireless_finish), R.style.TextAppearance_ezcall_TitleMedium), space(top = 12))
-            addView(body(getString(R.string.s_wireless_finish_detail)), space(top = 4))
+            guide.forEachIndexed { index, (title, detail) ->
+                addView(groupLabel(0, getString(R.string.s_step_of, index + 1, guide.size)), space(top = if (index == 0) 0 else 16))
+                addView(sectionTitle(getString(title), R.style.TextAppearance_ezcall_TitleMedium), space(top = 2))
+                addView(body(getString(detail)), space(top = 4))
+            }
         }
         ModalSheetBuilder(this).setTitle(R.string.s_pair_wireless)
             .setView(steps)
@@ -2006,34 +2137,47 @@ class MainActivity : AppCompatActivity() {
             return
         }
         run {
-            val rows = mutableListOf<SettingsRow>()
+            // Wireless debugging needs no computer or extra app, so it leads; the other methods stay one tap away.
+            val wireless = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
+            val others = mutableListOf<SettingsRow>()
             if (offersRoot && (networkSetup || supportsPstn)) {
-                rows.add(settingsRow(R.drawable.ic_link, getString(R.string.s_audio_root_name),
+                others.add(settingsRow(R.drawable.ic_link, getString(R.string.s_audio_root_name),
                     getString(if (networkSetup) R.string.s_sender_network_setup_detail else R.string.s_audio_root_detail),
                     enabled = !display.busy) {
                     setupAudio(method = CallAudio.Setup.Method.ROOT)
                 })
             }
-            rows.add(settingsRow(R.drawable.ic_link, getString(if (display.shizuku) R.string.s_audio_shizuku_restart
+            others.add(settingsRow(R.drawable.ic_link, getString(if (display.shizuku) R.string.s_audio_shizuku_restart
                 else R.string.s_audio_shizuku), getString(R.string.s_audio_shizuku_detail),
                 enabled = !display.busy, action = ::setupShizukuAudio))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) rows.add(settingsRow(R.drawable.ic_settings,
-                getString(R.string.s_ui_wireless_method),
+            if (wireless && display.canStart) {
+                others.add(settingsRow(R.drawable.ic_link, getString(R.string.s_audio_enter_port),
+                    getString(R.string.s_audio_port_help), enabled = !display.busy) { showConnectPort { setupAudio(it) } })
+            }
+            others.add(settingsRow(R.drawable.ic_devices, getString(R.string.s_ui_usb_method),
+                getString(R.string.s_audio_usb_detail), enabled = !display.busy, action = ::setupUsbAudio))
+            val top = if (panel.childCount == 0) 0 else 12
+            if (!wireless) {
+                panel.addView(settingsGroup(*others.toTypedArray()), space(top = top))
+                return@run
+            }
+            panel.addView(groupLabel(R.string.s_audio_recommended), space(top = top))
+            panel.addView(settingsGroup(settingsRow(R.drawable.ic_settings, getString(R.string.s_ui_wireless_method),
                 getString(if (display.paired) R.string.s_wireless_paired else R.string.s_ui_wireless_method_detail),
                 enabled = !display.busy) {
                 if (display.canStart) setupAudio() else showWirelessInstructions()
-            })
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && display.canStart) {
-                rows.add(settingsRow(R.drawable.ic_link, getString(R.string.s_audio_enter_port),
-                    getString(R.string.s_audio_port_help), enabled = !display.busy) { showConnectPort { setupAudio(it) } })
-            }
-            rows.add(settingsRow(R.drawable.ic_devices, getString(R.string.s_ui_usb_method),
-                getString(R.string.s_audio_usb_detail), enabled = !display.busy, action = ::setupUsbAudio))
-            panel.addView(settingsGroup(*rows.toTypedArray()), space(top = if (panel.childCount == 0) 0 else 12))
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && display.canStart) {
+            }), space(top = 8))
+            if (display.canStart) {
                 panel.addView(textButton(getString(R.string.s_pair_wireless), ::showWirelessInstructions)
                     .apply { isEnabled = !display.busy }, space())
             }
+            val expanded = otherAudioMethods ?: (display.method != null && display.method != CallAudio.Setup.Method.WIRELESS)
+            panel.addView(expandHeader(getString(R.string.s_audio_other_methods), expanded) {
+                otherAudioMethods = !expanded
+                shownAudio = null
+                renderAudio()
+            }, space(top = 12))
+            if (expanded) panel.addView(settingsGroup(*others.toTypedArray()), space(top = 4))
         }
         if (networkSetup) return
         panel.addView(groupLabel(R.string.s_ui_call_controls_group), space(top = 18))
@@ -2336,26 +2480,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun uploadReport() {
         if (connectionReporting) return
-        connectionReporting = true
+        val context = applicationContext
+        val upload = uploadConnectionReport
+        val main = android.os.Handler(mainLooper)
+        SenderTasks.connectionReport.start {
+            val collected = java.util.concurrent.CountDownLatch(1)
+            var receivers = emptyList<JSONObject>()
+            main.post {
+                RelayService.collectDiagnosticReports {
+                    receivers = it
+                    collected.countDown()
+                }
+            }
+            collected.await(10, java.util.concurrent.TimeUnit.SECONDS)
+            val reports = receivers
+            val test = ConnectionCheck.latestReport(context)?.let { JSONObject(it.toString()) }
+            val sent = runCatching { upload(context, test, reports) }.getOrDefault(false)
+            sent to reports.isEmpty()
+        }
         renderLink(RelayState.current)
         renderAudio()
-        val context = applicationContext
-        RelayService.collectDiagnosticReports { receivers ->
-            val test = ConnectionCheck.latestReport(context)?.let { JSONObject(it.toString()) }
-            Thread {
-                val sent = runCatching { uploadConnectionReport(context, test, receivers) }.getOrDefault(false)
-                runOnUiThread {
-                    connectionReporting = false
-                    if (isDestroyed) return@runOnUiThread
-                    renderLink(RelayState.current)
-                    renderAudio()
-                    val message = if (sent) {
-                        if (receivers.isEmpty()) R.string.s_shared_report_sent_sender_only else R.string.s_connection_report_sent
-                    } else R.string.s_connection_report_send_failed
-                    android.widget.Toast.makeText(this, message, android.widget.Toast.LENGTH_LONG).show()
-                }
-            }.start()
-        }
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
@@ -2517,42 +2661,21 @@ class MainActivity : AppCompatActivity() {
             alert(getString(R.string.s_wireless_first))
             return
         }
-        audioBusy = true
-        startingRoot = method == CallAudio.Setup.Method.ROOT
-        rootGranted = false
         setupAudioError = null
-        renderAudio()
         val context = applicationContext
         val enableAudio = detail != Detail.NETWORK_SETUP && supportsPstnCallAudio()
-        Thread {
+        val run = SenderTasks.AudioSetupRun(method, connectPort, usb = false)
+        val main = android.os.Handler(mainLooper)
+        SenderTasks.audioSetupRun = run
+        SenderTasks.audioSetup.start {
             val onRootGranted: (() -> Unit)? = if (method != CallAudio.Setup.Method.ROOT) null else ({
-                runOnUiThread {
-                    if (!isDestroyed && startingRoot) {
-                        rootGranted = true
-                        renderAudio()
-                    }
-                }
+                run.rootGranted = true
+                main.post(SenderTasks::changed)
             })
-            val result = runCatching { CallAudio.Setup.start(context, connectPort, method, enableAudio, onRootGranted) }
-            runOnUiThread {
-                audioBusy = false
-                startingRoot = false
-                rootGranted = false
-                if (result.isSuccess) RelayState.refreshAudio?.invoke()
-                if (isDestroyed) return@runOnUiThread
-                result.onSuccess { status ->
-                    setupAudioReady = status
-                }.onFailure {
-                    setupAudioReady = null
-                    setupAudioError = when {
-                        method == CallAudio.Setup.Method.ROOT -> R.string.s_audio_root_failed
-                        method == CallAudio.Setup.Method.SHIZUKU -> R.string.s_audio_shizuku_failed
-                        else -> wirelessAudioSetupError(it, manualPort = connectPort != null)
-                    }
-                }
-                renderAudio()
-            }
-        }.start()
+            CallAudio.Setup.start(context, connectPort, method, enableAudio, onRootGranted)
+                .also { main.post { RelayState.refreshAudio?.invoke() } }
+        }
+        renderAudio()
     }
 
     private fun setupUsbAudio() {
@@ -2572,32 +2695,36 @@ class MainActivity : AppCompatActivity() {
         dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
             getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("ADB", command))
         }
+        val run = SenderTasks.AudioSetupRun(CallAudio.Setup.Method.USB, null, usb = true)
         cancelUsbSetup = {
             CallAudio.Setup.cancelUsb(request)
             dialog.dismiss()
         }
         dialog.setOnDismissListener {
+            // A dismissed sheet cancels the wait; its failure is not an error to show.
+            if (SenderTasks.audioSetupRun === run && SenderTasks.audioSetup.running) run.canceled = true
             CallAudio.Setup.cancelUsb(request)
             cancelUsbSetup = null
         }
-        audioBusy = true
         setupAudioError = null
-        renderAudio()
         val context = applicationContext
         val enableAudio = detail != Detail.NETWORK_SETUP && supportsPstnCallAudio()
-        Thread {
-            val result = runCatching { CallAudio.Setup.awaitUsb(context, request, enableAudio) }
-            runOnUiThread {
-                audioBusy = false
-                if (result.isSuccess) RelayState.refreshAudio?.invoke()
-                if (isDestroyed) return@runOnUiThread
-                if (dialog.isShowing) {
-                    dialog.dismiss()
-                    result.onSuccess { setupAudioReady = it }.onFailure { setupAudioError = R.string.s_audio_usb_failed }
+        val main = android.os.Handler(mainLooper)
+        SenderTasks.audioSetupRun = run
+        SenderTasks.audioSetup.start {
+            try {
+                CallAudio.Setup.awaitUsb(context, request, enableAudio).also { main.post { RelayState.refreshAudio?.invoke() } }
+            } finally {
+                main.post {
+                    if (SenderTasks.audioSetupRun === run && !run.canceled) {
+                        dialog.setOnDismissListener(null)
+                        cancelUsbSetup = null
+                        if (!isDestroyed && dialog.isShowing) dialog.dismiss()
+                    }
                 }
-                renderAudio()
             }
-        }.start()
+        }
+        renderAudio()
     }
 
     private fun refreshSharing() {
@@ -2725,13 +2852,29 @@ class MainActivity : AppCompatActivity() {
         when (requestCode) {
             NEARBY -> {
                 if (permissions.isNotEmpty() && permissions.all { hasPermission(it) }) ensureBluetooth()
-                else {
+                else if (permissions.any { !hasPermission(it) && shouldShowRequestPermissionRationale(it) }) {
+                    // A first denial can still be answered in Android's own prompt; explain why before asking again.
+                    val retryingAdd = addingReceiver
+                    addingReceiver = false
+                    showLinkIssue(R.string.s_nearby_pair)
+                    ModalSheetBuilder(this).setTitle(R.string.s_nearby_rationale_title)
+                        .setMessage(R.string.s_nearby_rationale)
+                        .setNegativeButton(R.string.s_not_now, null)
+                        .setPositiveButton(R.string.s_allow_permission) { _, _ ->
+                            addingReceiver = retryingAdd
+                            requestPermissions(SharingPermissions.nearby(Build.VERSION.SDK_INT), NEARBY)
+                        }.show()
+                } else {
                     addingReceiver = false
                     showLinkIssue(R.string.s_nearby_pair)
                     appSettings(getString(R.string.s_nearby_pair))
                 }
             }
             NOTICE -> startRelay()
+            CALL_NOTICE -> {
+                renderSharing()
+                if (callNotificationsAllowed()) ensureCallAlerts()
+            }
             WIRELESS_NOTICE -> {
                 if (hasPermission(permission.POST_NOTIFICATIONS)) startWirelessPairing()
                 else appSettings(getString(R.string.s_wireless_allow_notice))
@@ -2824,7 +2967,31 @@ class MainActivity : AppCompatActivity() {
     private fun sectionTitle(value: String, appearance: Int) =
         text(value, appearance).apply { ViewCompat.setAccessibilityHeading(this, true) }
 
-    private fun groupLabel(label: Int) = sectionTitle(getString(label), R.style.TextAppearance_ezcall_LabelLarge)
+    // A Material list header that shows or hides the section below it.
+    private fun expandHeader(label: String, expanded: Boolean, toggle: () -> Unit) = row().apply {
+        minimumHeight = dp(48)
+        gravity = Gravity.CENTER_VERTICAL
+        setPaddingRelative(dp(4), 0, dp(12), 0)
+        isFocusable = true
+        setBackgroundResource(selectableBackground())
+        setOnClickListener { toggle() }
+        contentDescription = label
+        ViewCompat.setStateDescription(this, getString(if (expanded) R.string.s_expanded else R.string.s_collapsed))
+        ViewCompat.replaceAccessibilityAction(this,
+            if (expanded) androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_COLLAPSE
+            else androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_EXPAND,
+            null) { _, _ -> toggle(); true }
+        addView(groupLabel(0, label).apply { importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        addView(ImageView(this@MainActivity).apply {
+            setImageResource(R.drawable.ic_sender_expand)
+            imageTintList = ColorStateList.valueOf(color(MaterialR.attr.colorOnSurfaceVariant))
+            rotation = if (expanded) 180f else 0f
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        }, LinearLayout.LayoutParams(dp(20), dp(20)))
+    }
+
+    private fun groupLabel(label: Int, text: String = getString(label)) = sectionTitle(text, R.style.TextAppearance_ezcall_LabelLarge)
         .apply { setTextColor(color(MaterialR.attr.colorOnSurfaceVariant)) }
 
     private fun artwork(resource: Int) = ImageView(this).apply {
@@ -2842,7 +3009,7 @@ class MainActivity : AppCompatActivity() {
     private fun toolbarSenderMark() = FrameLayout(this).apply {
         contentDescription = "${getString(R.string.ez_brand)} ${getString(R.string.s_sender)}"
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
-        addView(artwork(R.drawable.sender_header_brand), FrameLayout.LayoutParams(dp(38), dp(38), Gravity.LEFT or Gravity.TOP))
+        addView(artwork(R.drawable.sender_header_brand), FrameLayout.LayoutParams(dp(38), dp(38), Gravity.START or Gravity.TOP))
         addView(text("S", R.style.TextAppearance_ezcall_LabelSmall, color(MaterialR.attr.colorOnPrimaryContainer)).apply {
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             gravity = Gravity.CENTER
@@ -2852,7 +3019,7 @@ class MainActivity : AppCompatActivity() {
             background = rounded(color(MaterialR.attr.colorPrimaryContainer), 10).apply {
                 setStroke(dp(1), color(MaterialR.attr.colorSurface))
             }
-        }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.RIGHT or Gravity.BOTTOM))
+        }, FrameLayout.LayoutParams(dp(20), dp(20), Gravity.END or Gravity.BOTTOM))
     }
 
     private fun headerButton(icon: Int, label: String, filled: Boolean = false, action: () -> Unit) =
@@ -2951,11 +3118,16 @@ class MainActivity : AppCompatActivity() {
             minimumHeight = dp(72)
             setPaddingRelative(dp(16), dp(8), dp(16), dp(8))
             ViewCompat.setScreenReaderFocusable(this, true)
-            if (!largeText) {
-                val size = dp(if (tileIcon) 44 else 24)
-                val leadingIcon = if (tileIcon) iconTile(icon) else artwork(icon).apply { setImageDrawable(tinted(icon)) }
-                addView(leadingIcon, LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(16) })
-            }
+            // Large text keeps the leading icon as a landmark, smaller, so the text keeps more of the width.
+            val size = dp(when {
+                tileIcon && largeText -> 32
+                tileIcon -> 44
+                largeText -> 20
+                else -> 24
+            })
+            val leadingIcon = if (tileIcon) iconTile(icon, if (largeText) 32 else 44)
+                else artwork(icon).apply { setImageDrawable(tinted(icon)) }
+            addView(leadingIcon, LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(if (largeText) 12 else 16) })
             addView(stack().apply {
                 addView(text(title, R.style.TextAppearance_ezcall_TitleMedium))
                 addView(description, space(top = 2))
@@ -3016,6 +3188,7 @@ class MainActivity : AppCompatActivity() {
         const val SHARING_SETTINGS = 7
         const val SIM_PERMISSION = 8
         const val TOOLS_PERMISSION = 19
+        const val CALL_NOTICE = 20
     }
 }
 
