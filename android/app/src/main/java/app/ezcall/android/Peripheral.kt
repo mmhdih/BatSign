@@ -46,6 +46,18 @@ internal fun restartGattOnDiscoveryTimeout(serviceAdded: Boolean, hasPeers: Bool
 internal fun fitsAccessoryAdvertisementName(name: String?) =
     name != null && name.toByteArray(Charsets.UTF_8).size in 1..9
 
+// Most recent first. Rotating private addresses would otherwise grow the saved MTU list forever.
+internal fun recentLinkAddresses(recent: List<String>, address: String, limit: Int): List<String> =
+    (listOf(address) + recent.filter { it != address }).take(limit)
+
+// Links that have not authenticated share a few slots. A new one may replace the oldest that never subscribed;
+// authenticated links are never replaced.
+internal fun <T> pendingLinkToReplace(pending: List<T>, subscribed: (T) -> Boolean, limit: Int): T? =
+    if (pending.size < limit) null else pending.firstOrNull { !subscribed(it) }
+
+internal fun admitsPendingLink(pendingCount: Int, unsubscribedPending: Int, limit: Int) =
+    pendingCount < limit || unsubscribedPending > 0
+
 internal fun cccdSubscription(value: ByteArray, audio: Boolean, canEnable: Boolean): Boolean? = when {
     value.contentEquals(byteArrayOf(0, 0)) -> false
     canEnable && value.contentEquals(if (audio) byteArrayOf(1, 0) else byteArrayOf(2, 0)) -> true
@@ -92,6 +104,8 @@ internal class Peripheral(
     private var serviceAdded = false
     private var advertisement: AccessoryAdvertisement? = null
     private var retriedAdvertisingTimeout = false
+    // The Bluetooth name identifies the owner nearby; it is only needed while a pairing code is shown.
+    private var pairingVisible = false
     private var clearingBulk = false
     private var openedAt = 0L
     private val peers = linkedMapOf<BluetoothDevice, Peer>()
@@ -261,7 +275,7 @@ internal class Peripheral(
                     refreshAdvertisingSet()
                     if (device in peers || device in disconnecting) return@post
                     if (retireDisconnectedTransmission(device)) pumpAvailable(null)
-                    if (peers.size >= MAX_LINKS) {
+                    if (!canAdmit()) {
                         active.cancelConnection(device)
                         return@post
                     }
@@ -345,7 +359,7 @@ internal class Peripheral(
                 val characteristic = descriptor.characteristic?.uuid
                 val audio = characteristic == Wire.audioOut
                 val existing = peers[device]
-                val canAdopt = device !in disconnecting && peers.size < MAX_LINKS && serviceAdded
+                val canAdopt = device !in disconnecting && canAdmit() && serviceAdded
                 // Core Bluetooth can reset a cached CCCD before this server has adopted the link.
                 val enabled = if ((audio || characteristic == Wire.transmit) &&
                     !preparedWrite && offset == 0 && descriptor.uuid == Wire.cccd
@@ -981,7 +995,16 @@ internal class Peripheral(
         connection.link?.cocRetryAfter = SystemClock.elapsedRealtime() + 60_000L
     }
 
+    private fun canAdmit(): Boolean {
+        val pending = peers.values.filter { !it.ready }
+        return peers.size < MAX_LINKS &&
+            admitsPendingLink(pending.size, pending.count { !it.controlStarted }, MAX_PENDING_LINKS)
+    }
+
     private fun adopt(device: BluetoothDevice, how: String): Peer {
+        pendingLinkToReplace(peers.values.filter { !it.ready }, { it.controlStarted }, MAX_PENDING_LINKS)?.let {
+            disconnect(it, "Unauthenticated link replaced by a new connection")
+        }
         ConnectionCheck.signal(LinkStage.GATT)
         val connection = Peer(device, initialLinkMtu(linkMtu[device], savedMtu(device), device in carriedLinks))
         peers[device] = connection
@@ -991,14 +1014,23 @@ internal class Peripheral(
         connection.setupDeadline = Runnable {
             if (peers[device] === connection && !connection.ready) handshakeTimedOut(connection)
         }
-        handler.postDelayed(connection.setupDeadline, HANDSHAKE_TIMEOUT_MS)
+        // A link must subscribe soon; the full handshake window starts once it does.
+        handler.postDelayed(connection.setupDeadline, if (connection.controlStarted) HANDSHAKE_TIMEOUT_MS else SUBSCRIBE_TIMEOUT_MS)
         return connection
     }
 
     private fun rememberMtu(connection: Peer) {
         // Only save negotiated MTUs from authenticated devices, for a link that survives the relay process.
         val mtu = linkMtu[connection.device] ?: return
-        if (savedMtu(connection.device) != mtu) mtuStore.edit().putInt(connection.device.address, mtu).apply()
+        val address = connection.device.address
+        val recent = mtuStore.getString(RECENT_MTU_KEY, null)?.split(',')?.filter(String::isNotEmpty).orEmpty()
+        if (savedMtu(connection.device) == mtu && recent.firstOrNull() == address) return
+        val keep = recentLinkAddresses(recent, address, MTU_HISTORY)
+        mtuStore.edit().apply {
+            mtuStore.all.keys.filter { it != RECENT_MTU_KEY && it !in keep }.forEach(::remove)
+            putInt(address, mtu)
+            putString(RECENT_MTU_KEY, keep.joinToString(","))
+        }.apply()
     }
 
     private fun savedMtu(device: BluetoothDevice) = mtuStore.getInt(device.address, 0).takeIf { it in 23..517 }
@@ -1057,7 +1089,13 @@ internal class Peripheral(
         else handler.postDelayed(retryAdvertising, 1_000)
     }
 
-    private fun advertise(includeName: Boolean = fitsAccessoryAdvertisementName(
+    fun setPairingVisible(visible: Boolean) {
+        if (pairingVisible == visible) return
+        pairingVisible = visible
+        if (advertisement != null) recreateAdvertisement()
+    }
+
+    private fun advertise(includeName: Boolean = pairingVisible && fitsAccessoryAdvertisementName(
         runCatching { manager.adapter?.name }.getOrNull()
     )) {
         if (advertisement != null || !canAdvertise()) return
@@ -1351,7 +1389,12 @@ internal class Peripheral(
     }
 
     private companion object {
-        const val MAX_LINKS = PairedReceivers.LIMIT + 2
+        const val MAX_PENDING_LINKS = 3
+        // Every paired receiver, one joining with a pairing code, and the unauthenticated slots.
+        const val MAX_LINKS = PairedReceivers.LIMIT + 1 + MAX_PENDING_LINKS
+        const val SUBSCRIBE_TIMEOUT_MS = 8_000L
+        const val MTU_HISTORY = 32
+        const val RECENT_MTU_KEY = "@recent"
         const val MAX_QUEUE = 5 * 1024 * 1024
         const val DISCOVERY_TIMEOUT_MS = 10_000L
         const val HANDSHAKE_TIMEOUT_MS = 20_000L

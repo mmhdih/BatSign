@@ -414,12 +414,20 @@ class CallAudioServer private constructor(private val token: ByteArray) {
             pauseRelay()
             runCatching { record?.stop() }
             runCatching { track?.stop() }
-            try {
-                workers.forEach { it.join(500) }
-                monitor?.join(500)
-            } finally {
-                runCatching { record?.release() }
-                runCatching { track?.release() }
+            val input = record
+            val sink = track
+            val threads = (workers + listOfNotNull(monitor)).filter { it !== Thread.currentThread() }
+            val release = {
+                runCatching { input?.release() }
+                runCatching { sink?.release() }
+            }
+            val deadline = SystemClock.elapsedRealtime() + CLOSE_JOIN_MS
+            threads.forEach { it.join((deadline - SystemClock.elapsedRealtime()).coerceAtLeast(1)) }
+            // Releasing a stream that a blocked worker still reads or writes can crash in native code.
+            if (threads.none(Thread::isAlive)) release()
+            else thread(name = "xcall-audio-release", isDaemon = true) {
+                threads.forEach(Thread::join)
+                release()
             }
             sendEvidence(evidence)
         }
@@ -1123,6 +1131,8 @@ class CallAudioServer private constructor(private val token: ByteArray) {
         const val PROCESS_NAME = "ezcall_audio"
         private const val CALL_STREAM = AudioManager.STREAM_VOICE_CALL
         private const val AUDIO_READY_POLL_MS = 25L
+        // Total wait for the stopped capture, uplink and monitor workers before release moves off this thread.
+        private const val CLOSE_JOIN_MS = 1_000L
         private const val CALL_AUDIO_OPEN_TIMEOUT_MS = 1_500L
         private const val CALL_AUDIO_RETRY_MS = 150L
         private const val REDIRECT_READY_TIMEOUT_MS = 400L

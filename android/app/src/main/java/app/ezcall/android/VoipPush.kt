@@ -12,15 +12,26 @@ internal object VoipPush {
     private val endpoint = URL("https://ezcall-push.chbkn.dev/v1/ring")
     private val requests = Executors.newFixedThreadPool(2)
 
+    // Takes ownership of the keys and clears each one once its request is done.
     fun ring(id: String, pairings: List<Pair<PairedReceivers.Record, ByteArray>>, connected: Set<String>) {
         val at = System.currentTimeMillis()
-        pairings.filterNot { it.first.id in connected }.forEach { (_, secret) ->
-            requests.execute {
-                if (System.currentTimeMillis() - at > 10_000) return@execute
-                runCatching { ring(id, at, secret) }.onFailure {
-                    Log.w("EzcallPush", "Unable to request a call wake-up: ${it.javaClass.simpleName}")
-                }
+        pairings.forEach { (record, secret) ->
+            if (record.id in connected) {
+                secret.fill(0)
+                return@forEach
             }
+            runCatching {
+                requests.execute {
+                    try {
+                        if (System.currentTimeMillis() - at > 10_000) return@execute
+                        runCatching { ring(id, at, secret) }.onFailure {
+                            Log.w("EzcallPush", "Unable to request a call wake-up: ${it.javaClass.simpleName}")
+                        }
+                    } finally {
+                        secret.fill(0)
+                    }
+                }
+            }.onFailure { secret.fill(0) }
         }
     }
 
