@@ -43,8 +43,13 @@ func ezText(_ rawKey: String, _ arguments: CVarArg...) -> String {
     return arguments.isEmpty ? format : String(format: format, locale: language.locale, arguments: arguments)
 }
 
-/// Older Android Senders name the app "ezcall" or "EasyCall" in the messages they send; match them to the Bat Sign text.
+/// Older Android Senders name the app "ezcall" or "EasyCall" in the messages they send, or "بت ساین"
+/// in Persian; match them to the Bat Sign text. The product name is always written "Bat Sign".
 func legacyBrandText(_ text: String) -> String {
+    var text = text
+    if text.contains("بت") {
+        text = text.replacingOccurrences(of: "بت[ \u{200C}]?ساین", with: "Bat Sign", options: .regularExpression)
+    }
     guard text.contains(" "), text.range(of: "call", options: .caseInsensitive) != nil else { return text }
     return text.replacingOccurrences(of: #"(?<![\w./:@-])(EasyCall|EZcall|ezcall)(?![\w:/@_-]|\.[A-Za-z])"#,
                                      with: "Bat Sign", options: .regularExpression)

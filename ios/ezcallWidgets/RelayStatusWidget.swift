@@ -65,6 +65,7 @@ struct RelayStatusWidget: Widget {
         let badge = RelayStatusBadge(state: state)
         return VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
+                badge.connectionChip
                 if let transport = state.callTransport {
                     CallTransportIcon(transport: transport)
                         .font(.caption.weight(.semibold))

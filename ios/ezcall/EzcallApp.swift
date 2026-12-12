@@ -100,7 +100,7 @@ struct EzcallApp: App {
     @AppStorage(IOSUpdatePolicy.minimumBuildKey) private var minimumSupportedBuild = 0
     @AppStorage(EzcallLanguage.preference) private var language = EzcallLanguage.system
     @AppStorage(EzcallAppearance.preference) private var appearance = EzcallAppearance.system
-    @AppStorage(BatSignAccent.preference) private var accent = BatSignAccent.blue
+    @AppStorage(BatSignAccent.preference) private var accent = BatSignAccent.standard
     @AppStorage(BatSignPhoneLayout.preference) private var phoneLayout = BatSignPhoneLayout.classic
     @Environment(\.scenePhase) private var scenePhase
 
@@ -776,6 +776,7 @@ struct EzcallApp: App {
                     } label: {
                         Label("New Message", systemImage: "square.and.pencil")
                     }
+                    .accessibilityIdentifier("messages.compose")
                     .disabled(!relay.isPaired)
                 }
             }
@@ -1074,15 +1075,17 @@ private struct PairView: View {
         ScrollView {
             VStack(spacing: 36) {
                 VStack(spacing: 14) {
-                    Image(systemName: "iphone.gen3.radiowaves.left.and.right")
-                        .font(.system(size: 64))
-                        .symbolRenderingMode(.hierarchical)
-                        .foregroundStyle(.tint)
+                    // The Bat Sign app icon, flat and unmodified, as in the brand book's setup screen.
+                    Image("BatSignAppBadge")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 76, height: 76)
+                        .padding(.bottom, 6)
                         .accessibilityHidden(true)
                     Text("Link Your Android")
                         .font(.largeTitle.bold())
                         .accessibilityAddTraits(.isHeader)
-                    Text("See calls and texts from your Android on this device.")
+                    Text("Connect the phone with the SIM to call from this phone.")
                         .foregroundStyle(.secondary)
                 }
                 .multilineTextAlignment(.center)
@@ -1194,6 +1197,7 @@ private struct SetupPermissionsView: View {
                 Text(LocalizedStringKey(microphoneStep ? "Talk Through iPhone" : "Get Call and Text Alerts"))
                     .font(.largeTitle.bold())
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityIdentifier("setup.title")
                 Text(LocalizedStringKey(microphoneStep
                      ? "Allow the microphone so callers can hear you on calls you answer or place through your Android."
                      : "Bat Sign can notify you when your Android gets a call or SMS. SMS alerts show the sender and message according to your iPhone’s Show Previews setting."))
@@ -1363,7 +1367,15 @@ private struct RecentsView: View {
                     Image(systemName: "exclamationmark.triangle.fill").foregroundStyle(.orange)
                         .accessibilityHidden(true)
                 }
-                Text(LocalizedStringKey(relay.status.title)).foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(LocalizedStringKey(relay.status.title)).foregroundStyle(.secondary)
+                    if let detail = relay.status.detail {
+                        Text(LocalizedStringKey(detail))
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
                 Spacer(minLength: 0)
                 Image(systemName: "chevron.forward")
                     .font(.footnote.weight(.semibold))
@@ -2353,13 +2365,17 @@ private struct RelaySettings: View {
                 .accessibilityIdentifier("settings.personalization")
             }
 
-            Section("Bat Sign") {
+            Section {
                 EzcallLanguagePicker()
                     .pickerStyle(.navigationLink)
                 if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String,
                    let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String {
                     LabeledContent("Version", value: "\(version) (\(build))")
                 }
+            } header: {
+                Text(verbatim: "Bat Sign")
+            } footer: {
+                Text("Call from this phone with the SIM in your other phone.")
             }
 
             Section("Support") {
@@ -2400,7 +2416,10 @@ private struct RelaySettings: View {
             PhoneToolsView(relay: relay, focus: destination)
         }
         .toolbar {
-            ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
+            ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }
+                    .accessibilityIdentifier("settings.done")
+            }
         }
     }
 
@@ -2408,26 +2427,25 @@ private struct RelaySettings: View {
         HStack(spacing: 12) {
             Image(systemName: "iphone")
                 .font(.title2.weight(.medium))
-                .foregroundStyle(Color(uiColor: .systemBlue))
+                .foregroundStyle(.tint)
                 .frame(width: 44, height: 44)
-                .background(Color(uiColor: .systemBlue).opacity(0.12), in: Circle())
+                .background(TintShapeStyle().opacity(0.12), in: Circle())
                 .accessibilityHidden(true)
 
             VStack(alignment: .leading, spacing: 4) {
                 Text("Android")
                     .font(.headline)
-                HStack(spacing: 6) {
-                    if relay.status.inProgress {
-                        ProgressView().controlSize(.small).accessibilityHidden(true)
+                Group {
+                    if relay.isPaired {
+                        // The state in words, so color is never the only cue.
+                        BatSignStatusChip(connected: relay.status == .connected,
+                                          title: Text(LocalizedStringKey(relay.status.title)),
+                                          showsProgress: relay.status.inProgress)
                     } else {
-                        Circle()
-                            .fill(relay.status == .connected ? Color(uiColor: .systemGreen) : Color(uiColor: .systemGray))
-                            .frame(width: 7, height: 7)
-                            .accessibilityHidden(true)
+                        Text("Link Your Android")
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
                     }
-                    Text(LocalizedStringKey(relay.isPaired ? relay.status.title : "Link Your Android"))
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
                 }
                 .accessibilityAddTraits(.updatesFrequently)
             }
@@ -2438,7 +2456,12 @@ private struct RelaySettings: View {
     private var androidSettings: some View {
         Form {
             Section {
-                LabeledContent("Status") { Text(LocalizedStringKey(relay.status.title)) }
+                LabeledContent("Status") {
+                    BatSignStatusChip(connected: relay.status == .connected,
+                                      title: Text(LocalizedStringKey(relay.status.title)),
+                                      showsProgress: relay.status.inProgress)
+                }
+                .accessibilityElement(children: .combine)
                 if relay.status == .denied {
                     Button(action: openSettings) {
                         Label("Allow Bluetooth in Settings", systemImage: "gearshape")
@@ -2466,9 +2489,12 @@ private struct RelaySettings: View {
                     }
                 }
                 .disabled(relay.testing)
+                .accessibilityIdentifier("android.testConnection")
             } footer: {
                 if relay.status != .connected, let feedback = relay.feedback {
                     Text(LocalizedStringKey(feedback))
+                } else if let detail = relay.status.detail {
+                    Text(LocalizedStringKey(detail))
                 }
                 ForEach(relay.connectionTestAttempts.indices, id: \.self) { index in
                     Text(relay.connectionTestAttempts[index].summary(number: index + 1))
